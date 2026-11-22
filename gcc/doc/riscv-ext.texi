@@ -542,6 +542,10 @@
 @tab 1.0
 @tab Supervisor-mode pointer masking extension
 
+@item @samp{smpmpdeleg}
+@tab 1.0
+@tab PMP delegation to supervisor mode
+
 @item @samp{smrnmi}
 @tab 1.0
 @tab Resumable non-maskable interrupts
@@ -589,6 +593,14 @@
 @item @samp{sspm}
 @tab 1.0
 @tab Supervisor-mode pointer masking extension
+
+@item @samp{sspmp}
+@tab 1.0
+@tab Supervisor-mode physical memory protection
+
+@item @samp{sspmpen}
+@tab 1.0
+@tab SPMP context switching
 
 @item @samp{ssqosid}
 @tab 1.0
