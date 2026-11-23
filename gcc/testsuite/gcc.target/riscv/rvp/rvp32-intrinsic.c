@@ -3352,7 +3352,7 @@ int16x2_t test_pwunzipo_i16x2(int8x4_t a)
 /*
 **test_pwunzipue_u16x2:
 ** ...
-** ppaire.b\ta0,a0,x0
+** pzext.h.b\ta0,a0
 ** ...
 */
 uint16x2_t test_pwunzipue_u16x2(uint8x4_t a)
@@ -3418,7 +3418,7 @@ uint16x2_t test_pwunzipho_u16x2(uint8x4_t a)
 /*
 **test_pwunzipue_u16x4:
 ** ...
-** ppaire.db\ta0,a0,x0
+** pzext.dh.b\ta0,a0
 ** ...
 */
 uint16x4_t test_pwunzipue_u16x4(uint8x8_t a)
@@ -3484,7 +3484,7 @@ int32x2_t test_pwunzipo_i32x2(int16x4_t a)
 /*
 **test_pwunzipue_u32x2:
 ** ...
-** ppaire.dh\ta0,a0,x0
+** pzext.dw.h\ta0,a0
 ** ...
 */
 uint32x2_t test_pwunzipue_u32x2(uint16x4_t a)

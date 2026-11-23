@@ -1940,7 +1940,7 @@
 ;Six variants, each maps to a different underlying instruction:
 ;  pwunzipe  (even, signed)   -> psext.h.b / psext.w.h / psext.dh.b / psext.dw.h
 ;  pwunzipo  (odd,  signed)   -> psrai.h,8 / psrai.w,16 / psrai.dh,8 / psrai.dw,16
-;  pwunzipue (even, unsigned) -> ppaire.b %0,%1,x0  / ppaire.h %0,%1,x0  (rs2=0)
+;  pwunzipue (even, unsigned) -> pzext.h.b / pzext.w.h / pzext.dh.b / pzext.dw.h
 ;  pwunzipuo (odd,  unsigned) -> ppairo.b %0,%1,x0 / ppairo.h %0,%1,x0 (rs2=0)
 ;  pwunziphe (high-even)      -> pslli.h,8 / pslli.w,16 / pslli.dh,8 / pslli.dw,16
 ;  pwunzipho (high-odd)       -> ppairo.b %0,x0,%1 / ppairo.h %0,x0,%1 (rs1=0)
@@ -1972,7 +1972,7 @@
         (unspec:PV2HI [(match_operand:PV4QI 1 "register_operand" "r")]
          UNSPEC_PWUNZIPUE))]
   "TARGET_RVP"
-  "ppaire.b\t%0,%1,x0"
+  "pzext.h.b\t%0,%1"
   [(set_attr "type" "simd")])
 
 (define_insn "riscv_pwunzipuo_u16x2"
@@ -2076,7 +2076,7 @@
   "psrai.h\t%0,%1,8"
   [(set_attr "type" "simd")])
 
-; pwunzipue_u16x4 (unsigned even -> ppaire.b,rs2=0 / ppaire.db,rs2_p=0)
+; pwunzipue_u16x4 (unsigned even -> pzext.h.b / pzext.dh.b)
 (define_expand "riscv_pwunzipue_u16x4"
   [(set (match_operand:PV4HI 0 "register_operand")
         (unspec:PV4HI [(match_operand:PV8QI 1 "register_operand")]
@@ -2095,7 +2095,7 @@
         (unspec:PV4HI [(match_operand:PV8QI 1 "register_operand" "r")]
          UNSPEC_PWUNZIPUE))]
   "TARGET_RVP && !TARGET_64BIT"
-  "ppaire.db\t%0,%1,x0"
+  "pzext.dh.b\t%0,%1"
   [(set_attr "type" "simd")])
 
 (define_insn "riscv_pwunzipue_u16x4_rv64"
@@ -2103,7 +2103,7 @@
         (unspec:PV4HI [(match_operand:PV8QI 1 "register_operand" "r")]
          UNSPEC_PWUNZIPUE))]
   "TARGET_RVP && TARGET_64BIT"
-  "ppaire.b\t%0,%1,x0"
+  "pzext.h.b\t%0,%1"
   [(set_attr "type" "simd")])
 
 ; pwunzipuo_u16x4 (unsigned odd -> ppairo.b,rs2=0 / ppairo.db,rs2_p=0)
@@ -2315,7 +2315,7 @@
   "psrai.w\t%0,%1,16"
   [(set_attr "type" "simd")])
 
-; pwunzipue_u32x2 (unsigned even -> ppaire.h,rs2=0 / ppaire.dh,rs2_p=0)
+; pwunzipue_u32x2 (unsigned even -> pzext.w.h / pzext.dw.h)
 (define_expand "riscv_pwunzipue_u32x2"
   [(set (match_operand:PV2SI 0 "register_operand")
         (unspec:PV2SI [(match_operand:PV4HI 1 "register_operand")]
@@ -2334,7 +2334,7 @@
         (unspec:PV2SI [(match_operand:PV4HI 1 "register_operand" "r")]
          UNSPEC_PWUNZIPUE))]
   "TARGET_RVP && !TARGET_64BIT"
-  "ppaire.dh\t%0,%1,x0"
+  "pzext.dw.h\t%0,%1"
   [(set_attr "type" "simd")])
 
 (define_insn "riscv_pwunzipue_u32x2_rv64"
@@ -2342,7 +2342,7 @@
         (unspec:PV2SI [(match_operand:PV4HI 1 "register_operand" "r")]
          UNSPEC_PWUNZIPUE))]
   "TARGET_RVP && TARGET_64BIT"
-  "ppaire.h\t%0,%1,x0"
+  "pzext.w.h\t%0,%1"
   [(set_attr "type" "simd")])
 
 ; pwunzipuo_u32x2 (unsigned odd -> ppairo.h,rs2=0 / ppairo.dh,rs2_p=0)
