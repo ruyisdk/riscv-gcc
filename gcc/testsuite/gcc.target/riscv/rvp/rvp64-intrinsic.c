@@ -1456,39 +1456,43 @@ int32x2_t test_pasa_x_i32x2(int32x2_t a, int32x2_t b)
 /* Packed Absolute Value and Absolute Difference (32-bit) */
 
 /*
-**test_pabs_i8x4:
-** pabd.b\ta0,a0,x0
+**test_pabs_u8x4:
+** pabd\.b\ta0,a0,x0
+** ret
 */
-uint8x4_t test_pabs_i8x4(int8x4_t a)
+uint8x4_t test_pabs_u8x4(int8x4_t a)
 {
-  return __riscv_pabs_i8x4(a);
+  return __riscv_pabs_u8x4(a);
 }
 
 /*
-**test_pabs_i16x2:
-** pabd.h\ta0,a0,x0
+**test_pabs_u16x2:
+** pabd\.h\ta0,a0,x0
+** ret
 */
-uint16x2_t test_pabs_i16x2(int16x2_t a)
+uint16x2_t test_pabs_u16x2(int16x2_t a)
 {
-  return __riscv_pabs_i16x2(a);
+  return __riscv_pabs_u16x2(a);
 }
 
 /*
-**test_pabd_i8x4:
-** pabd.b\ta0,a0,a1
+**test_pabd_u8x4:
+** pabd\.b\ta0,a0,a1
+** ret
 */
-uint8x4_t test_pabd_i8x4(int8x4_t a, int8x4_t b)
+uint8x4_t test_pabd_u8x4(int8x4_t a, int8x4_t b)
 {
-  return __riscv_pabd_i8x4(a, b);
+  return __riscv_pabd_u8x4(a, b);
 }
 
 /*
-**test_pabd_i16x2:
-** pabd.h\ta0,a0,a1
+**test_pabd_u16x2:
+** pabd\.h\ta0,a0,a1
+** ret
 */
-uint16x2_t test_pabd_i16x2(int16x2_t a, int16x2_t b)
+uint16x2_t test_pabd_u16x2(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pabd_i16x2(a, b);
+  return __riscv_pabd_u16x2(a, b);
 }
 
 /*
@@ -1516,39 +1520,43 @@ uint16x2_t test_pabdu_u16x2(uint16x2_t a, uint16x2_t b)
 /* Packed Absolute Value and Absolute Difference (64-bit) */
 
 /*
-**test_pabs_i8x8:
-** pabd.b\ta0,a0,x0
+**test_pabs_u8x8:
+** pabd\.b\ta0,a0,x0
+** ret
 */
-uint8x8_t test_pabs_i8x8(int8x8_t a)
+uint8x8_t test_pabs_u8x8(int8x8_t a)
 {
-  return __riscv_pabs_i8x8(a);
+  return __riscv_pabs_u8x8(a);
 }
 
 /*
-**test_pabs_i16x4:
-** pabd.h\ta0,a0,x0
+**test_pabs_u16x4:
+** pabd\.h\ta0,a0,x0
+** ret
 */
-uint16x4_t test_pabs_i16x4(int16x4_t a)
+uint16x4_t test_pabs_u16x4(int16x4_t a)
 {
-  return __riscv_pabs_i16x4(a);
+  return __riscv_pabs_u16x4(a);
 }
 
 /*
-**test_pabd_i8x8:
-** pabd.b\ta0,a0,a1
+**test_pabd_u8x8:
+** pabd\.b\ta0,a0,a1
+** ret
 */
-uint8x8_t test_pabd_i8x8(int8x8_t a, int8x8_t b)
+uint8x8_t test_pabd_u8x8(int8x8_t a, int8x8_t b)
 {
-  return __riscv_pabd_i8x8(a, b);
+  return __riscv_pabd_u8x8(a, b);
 }
 
 /*
-**test_pabd_i16x4:
-** pabd.h\ta0,a0,a1
+**test_pabd_u16x4:
+** pabd\.h\ta0,a0,a1
+** ret
 */
-uint16x4_t test_pabd_i16x4(int16x4_t a, int16x4_t b)
+uint16x4_t test_pabd_u16x4(int16x4_t a, int16x4_t b)
 {
-  return __riscv_pabd_i16x4(a, b);
+  return __riscv_pabd_u16x4(a, b);
 }
 
 /*
@@ -5202,375 +5210,375 @@ int64_t test_maccsu_w11_i64(int64_t rd, int32x2_t a, uint32x2_t b)
    64-bit i64 (RV64-only): pm2add.w/etc, pm4add.h/etc.  */
 
 /*
-**test_pm4add_i8x4:
+**test_pm4add_i32:
 ** pm4add.b\ta0,a0,a1
 ** ...
 */
-int32_t test_pm4add_i8x4(int8x4_t a, int8x4_t b)
+int32_t test_pm4add_i32(int8x4_t a, int8x4_t b)
 {
-  return __riscv_pm4add_i8x4(a, b);
+  return __riscv_pm4add_i32(a, b);
 }
 
 /*
-**test_pm2add_i16x2:
+**test_pm2add_i32:
 ** pm2add.h\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2add_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pm2add_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2add_i16x2(a, b);
+  return __riscv_pm2add_i32(a, b);
 }
 
 /*
-**test_pm2add_x_i16x2:
+**test_pm2add_x_i32:
 ** pm2add.hx\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2add_x_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pm2add_x_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2add_x_i16x2(a, b);
+  return __riscv_pm2add_x_i32(a, b);
 }
 
 /*
-**test_pm4addu_u8x4:
+**test_pm4addu_u32:
 ** pm4addu.b\ta0,a0,a1
 ** ...
 */
-uint32_t test_pm4addu_u8x4(uint8x4_t a, uint8x4_t b)
+uint32_t test_pm4addu_u32(uint8x4_t a, uint8x4_t b)
 {
-  return __riscv_pm4addu_u8x4(a, b);
+  return __riscv_pm4addu_u32(a, b);
 }
 
 /*
-**test_pm2addu_u16x2:
+**test_pm2addu_u32:
 ** pm2addu.h\ta0,a0,a1
 ** ...
 */
-uint32_t test_pm2addu_u16x2(uint16x2_t a, uint16x2_t b)
+uint32_t test_pm2addu_u32(uint16x2_t a, uint16x2_t b)
 {
-  return __riscv_pm2addu_u16x2(a, b);
+  return __riscv_pm2addu_u32(a, b);
 }
 
 /*
-**test_pmq2add_i16x2:
+**test_pmq2add_i32:
 ** pmq2add.h\ta0,a0,a1
 ** ...
 */
-int32_t test_pmq2add_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pmq2add_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pmq2add_i16x2(a, b);
+  return __riscv_pmq2add_i32(a, b);
 }
 
 /*
-**test_pmqr2add_i16x2:
+**test_pmqr2add_i32:
 ** pmqr2add.h\ta0,a0,a1
 ** ...
 */
-int32_t test_pmqr2add_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pmqr2add_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pmqr2add_i16x2(a, b);
+  return __riscv_pmqr2add_i32(a, b);
 }
 
 /*
-**test_pm2sadd_i16x2:
+**test_pm2sadd_i32:
 ** pm2sadd.h\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2sadd_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pm2sadd_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2sadd_i16x2(a, b);
+  return __riscv_pm2sadd_i32(a, b);
 }
 
 /*
-**test_pm2sadd_x_i16x2:
+**test_pm2sadd_x_i32:
 ** pm2sadd.hx\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2sadd_x_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pm2sadd_x_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2sadd_x_i16x2(a, b);
+  return __riscv_pm2sadd_x_i32(a, b);
 }
 
 /*
-**test_pm2sub_i16x2:
+**test_pm2sub_i32:
 ** pm2sub.h\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2sub_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pm2sub_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2sub_i16x2(a, b);
+  return __riscv_pm2sub_i32(a, b);
 }
 
 /*
-**test_pm2sub_x_i16x2:
+**test_pm2sub_x_i32:
 ** pm2sub.hx\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2sub_x_i16x2(int16x2_t a, int16x2_t b)
+int32_t test_pm2sub_x_i32(int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2sub_x_i16x2(a, b);
+  return __riscv_pm2sub_x_i32(a, b);
 }
 
 /*
-**test_pm4addsu_i8x4:
+**test_pm4addsu_i32:
 ** pm4addsu.b\ta0,a0,a1
 ** ...
 */
-int32_t test_pm4addsu_i8x4(int8x4_t a, uint8x4_t b)
+int32_t test_pm4addsu_i32(int8x4_t a, uint8x4_t b)
 {
-  return __riscv_pm4addsu_i8x4(a, b);
+  return __riscv_pm4addsu_i32(a, b);
 }
 
 /*
-**test_pm2addsu_i16x2:
+**test_pm2addsu_i32:
 ** pm2addsu.h\ta0,a0,a1
 ** ...
 */
-int32_t test_pm2addsu_i16x2(int16x2_t a, uint16x2_t b)
+int32_t test_pm2addsu_i32(int16x2_t a, uint16x2_t b)
 {
-  return __riscv_pm2addsu_i16x2(a, b);
+  return __riscv_pm2addsu_i32(a, b);
 }
 
 /* 64-bit i32x2 (packed): RV64 single insn */
 /*
-**test_pm4add_i8x8:
+**test_pm4add_i32x2:
 ** pm4add.b\ta0,a0,a1
 ** ...
 */
-int32x2_t test_pm4add_i8x8(int8x8_t a, int8x8_t b)
+int32x2_t test_pm4add_i32x2(int8x8_t a, int8x8_t b)
 {
-  return __riscv_pm4add_i8x8(a, b);
+  return __riscv_pm4add_i32x2(a, b);
 }
 
 /*
-**test_pm2add_i16x4:
+**test_pm2add_i32x2:
 ** pm2add.h\ta0,a0,a1
 ** ...
 */
-int32x2_t test_pm2add_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2add_i16x4(a, b);
-}
-
-/*
-**test_pm2add_x_i16x4:
-** pm2add.hx\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm2add_x_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2add_x_i16x4(a, b);
-}
-
-/*
-**test_pm4addu_u8x8:
-** pm4addu.b\ta0,a0,a1
-** ...
-*/
-uint32x2_t test_pm4addu_u8x8(uint8x8_t a, uint8x8_t b)
-{
-  return __riscv_pm4addu_u8x8(a, b);
-}
-
-/*
-**test_pm2addu_u16x4:
-** pm2addu.h\ta0,a0,a1
-** ...
-*/
-uint32x2_t test_pm2addu_u16x4(uint16x4_t a, uint16x4_t b)
-{
-  return __riscv_pm2addu_u16x4(a, b);
-}
-
-/*
-**test_pmq2add_i16x4:
-** pmq2add.h\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pmq2add_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pmq2add_i16x4(a, b);
-}
-
-/*
-**test_pmqr2add_i16x4:
-** pmqr2add.h\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pmqr2add_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pmqr2add_i16x4(a, b);
-}
-
-/*
-**test_pm2sadd_i16x4:
-** pm2sadd.h\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm2sadd_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2sadd_i16x4(a, b);
-}
-
-/*
-**test_pm2sadd_x_i16x4:
-** pm2sadd.hx\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm2sadd_x_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2sadd_x_i16x4(a, b);
-}
-
-/*
-**test_pm2sub_i16x4:
-** pm2sub.h\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm2sub_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2sub_i16x4(a, b);
-}
-
-/*
-**test_pm2sub_x_i16x4:
-** pm2sub.hx\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm2sub_x_i16x4(int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2sub_x_i16x4(a, b);
-}
-
-/*
-**test_pm4addsu_i8x8:
-** pm4addsu.b\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm4addsu_i8x8(int8x8_t a, uint8x8_t b)
-{
-  return __riscv_pm4addsu_i8x8(a, b);
-}
-
-/*
-**test_pm2addsu_i16x4:
-** pm2addsu.h\ta0,a0,a1
-** ...
-*/
-int32x2_t test_pm2addsu_i16x4(int16x4_t a, uint16x4_t b)
-{
-  return __riscv_pm2addsu_i16x4(a, b);
-}
-
-/* 64-bit i64 (RV64-only): pm2add.w / pm4add.h etc */
-/*
-**test_pm2add_i32x2:
-** pm2add.w\ta0,a0,a1
-** ...
-*/
-int64_t test_pm2add_i32x2(int32x2_t a, int32x2_t b)
+int32x2_t test_pm2add_i32x2(int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2add_i32x2(a, b);
 }
 
 /*
 **test_pm2add_x_i32x2:
-** pm2add.wx\ta0,a0,a1
+** pm2add.hx\ta0,a0,a1
 ** ...
 */
-int64_t test_pm2add_x_i32x2(int32x2_t a, int32x2_t b)
+int32x2_t test_pm2add_x_i32x2(int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2add_x_i32x2(a, b);
 }
 
 /*
-**test_pm2addu_u32x2:
-** pm2addu.w\ta0,a0,a1
+**test_pm4addu_u32x2:
+** pm4addu.b\ta0,a0,a1
 ** ...
 */
-uint64_t test_pm2addu_u32x2(uint32x2_t a, uint32x2_t b)
+uint32x2_t test_pm4addu_u32x2(uint8x8_t a, uint8x8_t b)
+{
+  return __riscv_pm4addu_u32x2(a, b);
+}
+
+/*
+**test_pm2addu_u32x2:
+** pm2addu.h\ta0,a0,a1
+** ...
+*/
+uint32x2_t test_pm2addu_u32x2(uint16x4_t a, uint16x4_t b)
 {
   return __riscv_pm2addu_u32x2(a, b);
 }
 
 /*
 **test_pmq2add_i32x2:
-** pmq2add.w\ta0,a0,a1
+** pmq2add.h\ta0,a0,a1
 ** ...
 */
-int64_t test_pmq2add_i32x2(int32x2_t a, int32x2_t b)
+int32x2_t test_pmq2add_i32x2(int16x4_t a, int16x4_t b)
 {
   return __riscv_pmq2add_i32x2(a, b);
 }
 
 /*
-**test_pm2sub_i32x2:
-** pm2sub.w\ta0,a0,a1
+**test_pmqr2add_i32x2:
+** pmqr2add.h\ta0,a0,a1
 ** ...
 */
-int64_t test_pm2sub_i32x2(int32x2_t a, int32x2_t b)
+int32x2_t test_pmqr2add_i32x2(int16x4_t a, int16x4_t b)
+{
+  return __riscv_pmqr2add_i32x2(a, b);
+}
+
+/*
+**test_pm2sadd_i32x2:
+** pm2sadd.h\ta0,a0,a1
+** ...
+*/
+int32x2_t test_pm2sadd_i32x2(int16x4_t a, int16x4_t b)
+{
+  return __riscv_pm2sadd_i32x2(a, b);
+}
+
+/*
+**test_pm2sadd_x_i32x2:
+** pm2sadd.hx\ta0,a0,a1
+** ...
+*/
+int32x2_t test_pm2sadd_x_i32x2(int16x4_t a, int16x4_t b)
+{
+  return __riscv_pm2sadd_x_i32x2(a, b);
+}
+
+/*
+**test_pm2sub_i32x2:
+** pm2sub.h\ta0,a0,a1
+** ...
+*/
+int32x2_t test_pm2sub_i32x2(int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2sub_i32x2(a, b);
 }
 
 /*
 **test_pm2sub_x_i32x2:
-** pm2sub.wx\ta0,a0,a1
+** pm2sub.hx\ta0,a0,a1
 ** ...
 */
-int64_t test_pm2sub_x_i32x2(int32x2_t a, int32x2_t b)
+int32x2_t test_pm2sub_x_i32x2(int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2sub_x_i32x2(a, b);
 }
 
 /*
-**test_pm2addsu_i32x2:
-** pm2addsu.w\ta0,a0,a1
+**test_pm4addsu_i32x2:
+** pm4addsu.b\ta0,a0,a1
 ** ...
 */
-int64_t test_pm2addsu_i32x2(int32x2_t a, uint32x2_t b)
+int32x2_t test_pm4addsu_i32x2(int8x8_t a, uint8x8_t b)
+{
+  return __riscv_pm4addsu_i32x2(a, b);
+}
+
+/*
+**test_pm2addsu_i32x2:
+** pm2addsu.h\ta0,a0,a1
+** ...
+*/
+int32x2_t test_pm2addsu_i32x2(int16x4_t a, uint16x4_t b)
 {
   return __riscv_pm2addsu_i32x2(a, b);
 }
 
+/* 64-bit i64 (RV64-only): pm2add.w / pm4add.h etc */
 /*
-**test_pmqr2add_i32x2:
+**test_pm2add_i64:
+** pm2add.w\ta0,a0,a1
+** ...
+*/
+int64_t test_pm2add_i64(int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2add_i64(a, b);
+}
+
+/*
+**test_pm2add_x_i64:
+** pm2add.wx\ta0,a0,a1
+** ...
+*/
+int64_t test_pm2add_x_i64(int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2add_x_i64(a, b);
+}
+
+/*
+**test_pm2addu_u64:
+** pm2addu.w\ta0,a0,a1
+** ...
+*/
+uint64_t test_pm2addu_u64(uint32x2_t a, uint32x2_t b)
+{
+  return __riscv_pm2addu_u64(a, b);
+}
+
+/*
+**test_pmq2add_i64:
+** pmq2add.w\ta0,a0,a1
+** ...
+*/
+int64_t test_pmq2add_i64(int32x2_t a, int32x2_t b)
+{
+  return __riscv_pmq2add_i64(a, b);
+}
+
+/*
+**test_pm2sub_i64:
+** pm2sub.w\ta0,a0,a1
+** ...
+*/
+int64_t test_pm2sub_i64(int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2sub_i64(a, b);
+}
+
+/*
+**test_pm2sub_x_i64:
+** pm2sub.wx\ta0,a0,a1
+** ...
+*/
+int64_t test_pm2sub_x_i64(int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2sub_x_i64(a, b);
+}
+
+/*
+**test_pm2addsu_i64:
+** pm2addsu.w\ta0,a0,a1
+** ...
+*/
+int64_t test_pm2addsu_i64(int32x2_t a, uint32x2_t b)
+{
+  return __riscv_pm2addsu_i64(a, b);
+}
+
+/*
+**test_pmqr2add_i64:
 ** pmqr2add.w\ta0,a0,a1
 ** ...
 */
-int64_t test_pmqr2add_i32x2(int32x2_t a, int32x2_t b)
+int64_t test_pmqr2add_i64(int32x2_t a, int32x2_t b)
 {
-  return __riscv_pmqr2add_i32x2(a, b);
+  return __riscv_pmqr2add_i64(a, b);
 }
 
 /*
-**test_pm4add_i16x4:
+**test_pm4add_i64:
 ** pm4add.h\ta0,a0,a1
 ** ...
 */
-int64_t test_pm4add_i16x4(int16x4_t a, int16x4_t b)
+int64_t test_pm4add_i64(int16x4_t a, int16x4_t b)
 {
-  return __riscv_pm4add_i16x4(a, b);
+  return __riscv_pm4add_i64(a, b);
 }
 
 /*
-**test_pm4addu_u16x4:
+**test_pm4addu_u64:
 ** pm4addu.h\ta0,a0,a1
 ** ...
 */
-uint64_t test_pm4addu_u16x4(uint16x4_t a, uint16x4_t b)
+uint64_t test_pm4addu_u64(uint16x4_t a, uint16x4_t b)
 {
-  return __riscv_pm4addu_u16x4(a, b);
+  return __riscv_pm4addu_u64(a, b);
 }
 
 /*
-**test_pm4addsu_i16x4:
+**test_pm4addsu_i64:
 ** pm4addsu.h\ta0,a0,a1
 ** ...
 */
-int64_t test_pm4addsu_i16x4(int16x4_t a, uint16x4_t b)
+int64_t test_pm4addsu_i64(int16x4_t a, uint16x4_t b)
 {
-  return __riscv_pm4addsu_i16x4(a, b);
+  return __riscv_pm4addsu_i64(a, b);
 }
 
 /* Packed Multiplication with Horizontal Addition and Accumulate (RMW)
@@ -5579,335 +5587,335 @@ int64_t test_pm4addsu_i16x4(int16x4_t a, uint16x4_t b)
    64-bit i64 (RV64-only): pm2adda.w/etc, pm4adda.h/etc.  */
 
 /*
-**test_pm4adda_i8x4:
+**test_pm4adda_i32:
 ** pm4adda.b\ta0,a1,a2
 ** ...
 */
-int32_t test_pm4adda_i8x4(int32_t rd, int8x4_t a, int8x4_t b)
+int32_t test_pm4adda_i32(int32_t rd, int8x4_t a, int8x4_t b)
 {
-  return __riscv_pm4adda_i8x4(rd, a, b);
+  return __riscv_pm4adda_i32(rd, a, b);
 }
 
 /*
-**test_pm2adda_i16x2:
+**test_pm2adda_i32:
 ** pm2adda.h\ta0,a1,a2
 ** ...
 */
-int32_t test_pm2adda_i16x2(int32_t rd, int16x2_t a, int16x2_t b)
+int32_t test_pm2adda_i32(int32_t rd, int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2adda_i16x2(rd, a, b);
+  return __riscv_pm2adda_i32(rd, a, b);
 }
 
 /*
-**test_pm2adda_x_i16x2:
+**test_pm2adda_x_i32:
 ** pm2adda.hx\ta0,a1,a2
 ** ...
 */
-int32_t test_pm2adda_x_i16x2(int32_t rd, int16x2_t a, int16x2_t b)
+int32_t test_pm2adda_x_i32(int32_t rd, int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2adda_x_i16x2(rd, a, b);
+  return __riscv_pm2adda_x_i32(rd, a, b);
 }
 
 /*
-**test_pm4addau_u8x4:
+**test_pm4addau_u32:
 ** pm4addau.b\ta0,a1,a2
 ** ...
 */
-uint32_t test_pm4addau_u8x4(uint32_t rd, uint8x4_t a, uint8x4_t b)
+uint32_t test_pm4addau_u32(uint32_t rd, uint8x4_t a, uint8x4_t b)
 {
-  return __riscv_pm4addau_u8x4(rd, a, b);
+  return __riscv_pm4addau_u32(rd, a, b);
 }
 
 /*
-**test_pm2addau_u16x2:
+**test_pm2addau_u32:
 ** pm2addau.h\ta0,a1,a2
 ** ...
 */
-uint32_t test_pm2addau_u16x2(uint32_t rd, uint16x2_t a, uint16x2_t b)
+uint32_t test_pm2addau_u32(uint32_t rd, uint16x2_t a, uint16x2_t b)
 {
-  return __riscv_pm2addau_u16x2(rd, a, b);
+  return __riscv_pm2addau_u32(rd, a, b);
 }
 
 /*
-**test_pmq2adda_i16x2:
+**test_pmq2adda_i32:
 ** pmq2adda.h\ta0,a1,a2
 ** ...
 */
-int32_t test_pmq2adda_i16x2(int32_t rd, int16x2_t a, int16x2_t b)
+int32_t test_pmq2adda_i32(int32_t rd, int16x2_t a, int16x2_t b)
 {
-  return __riscv_pmq2adda_i16x2(rd, a, b);
+  return __riscv_pmq2adda_i32(rd, a, b);
 }
 
 /*
-**test_pmqr2adda_i16x2:
+**test_pmqr2adda_i32:
 ** pmqr2adda.h\ta0,a1,a2
 ** ...
 */
-int32_t test_pmqr2adda_i16x2(int32_t rd, int16x2_t a, int16x2_t b)
+int32_t test_pmqr2adda_i32(int32_t rd, int16x2_t a, int16x2_t b)
 {
-  return __riscv_pmqr2adda_i16x2(rd, a, b);
+  return __riscv_pmqr2adda_i32(rd, a, b);
 }
 
 /*
-**test_pm2suba_i16x2:
+**test_pm2suba_i32:
 ** pm2suba.h\ta0,a1,a2
 ** ...
 */
-int32_t test_pm2suba_i16x2(int32_t rd, int16x2_t a, int16x2_t b)
+int32_t test_pm2suba_i32(int32_t rd, int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2suba_i16x2(rd, a, b);
+  return __riscv_pm2suba_i32(rd, a, b);
 }
 
 /*
-**test_pm2suba_x_i16x2:
+**test_pm2suba_x_i32:
 ** pm2suba.hx\ta0,a1,a2
 ** ...
 */
-int32_t test_pm2suba_x_i16x2(int32_t rd, int16x2_t a, int16x2_t b)
+int32_t test_pm2suba_x_i32(int32_t rd, int16x2_t a, int16x2_t b)
 {
-  return __riscv_pm2suba_x_i16x2(rd, a, b);
+  return __riscv_pm2suba_x_i32(rd, a, b);
 }
 
 /*
-**test_pm4addasu_i8x4:
+**test_pm4addasu_i32:
 ** pm4addasu.b\ta0,a1,a2
 ** ...
 */
-int32_t test_pm4addasu_i8x4(int32_t rd, int8x4_t a, uint8x4_t b)
+int32_t test_pm4addasu_i32(int32_t rd, int8x4_t a, uint8x4_t b)
 {
-  return __riscv_pm4addasu_i8x4(rd, a, b);
+  return __riscv_pm4addasu_i32(rd, a, b);
 }
 
 /*
-**test_pm2addasu_i16x2:
+**test_pm2addasu_i32:
 ** pm2addasu.h\ta0,a1,a2
 ** ...
 */
-int32_t test_pm2addasu_i16x2(int32_t rd, int16x2_t a, uint16x2_t b)
+int32_t test_pm2addasu_i32(int32_t rd, int16x2_t a, uint16x2_t b)
 {
-  return __riscv_pm2addasu_i16x2(rd, a, b);
+  return __riscv_pm2addasu_i32(rd, a, b);
 }
 
 /* 64-bit i32x2 (packed, RMW): RV64 single insn */
 /*
-**test_pm4adda_i8x8:
+**test_pm4adda_i32x2:
 ** pm4adda.b\ta0,a1,a2
 ** ...
 */
-int32x2_t test_pm4adda_i8x8(int32x2_t rd, int8x8_t a, int8x8_t b)
+int32x2_t test_pm4adda_i32x2(int32x2_t rd, int8x8_t a, int8x8_t b)
 {
-  return __riscv_pm4adda_i8x8(rd, a, b);
+  return __riscv_pm4adda_i32x2(rd, a, b);
 }
 
 /*
-**test_pm2adda_i16x4:
+**test_pm2adda_i32x2:
 ** pm2adda.h\ta0,a1,a2
 ** ...
 */
-int32x2_t test_pm2adda_i16x4(int32x2_t rd, int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2adda_i16x4(rd, a, b);
-}
-
-/*
-**test_pm2adda_x_i16x4:
-** pm2adda.hx\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pm2adda_x_i16x4(int32x2_t rd, int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2adda_x_i16x4(rd, a, b);
-}
-
-/*
-**test_pm4addau_u8x8:
-** pm4addau.b\ta0,a1,a2
-** ...
-*/
-uint32x2_t test_pm4addau_u8x8(uint32x2_t rd, uint8x8_t a, uint8x8_t b)
-{
-  return __riscv_pm4addau_u8x8(rd, a, b);
-}
-
-/*
-**test_pm2addau_u16x4:
-** pm2addau.h\ta0,a1,a2
-** ...
-*/
-uint32x2_t test_pm2addau_u16x4(uint32x2_t rd, uint16x4_t a, uint16x4_t b)
-{
-  return __riscv_pm2addau_u16x4(rd, a, b);
-}
-
-/*
-**test_pmq2adda_i16x4:
-** pmq2adda.h\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pmq2adda_i16x4(int32x2_t rd, int16x4_t a, int16x4_t b)
-{
-  return __riscv_pmq2adda_i16x4(rd, a, b);
-}
-
-/*
-**test_pmqr2adda_i16x4:
-** pmqr2adda.h\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pmqr2adda_i16x4(int32x2_t rd, int16x4_t a, int16x4_t b)
-{
-  return __riscv_pmqr2adda_i16x4(rd, a, b);
-}
-
-/*
-**test_pm2suba_i16x4:
-** pm2suba.h\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pm2suba_i16x4(int32x2_t rd, int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2suba_i16x4(rd, a, b);
-}
-
-/*
-**test_pm2suba_x_i16x4:
-** pm2suba.hx\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pm2suba_x_i16x4(int32x2_t rd, int16x4_t a, int16x4_t b)
-{
-  return __riscv_pm2suba_x_i16x4(rd, a, b);
-}
-
-/*
-**test_pm4addasu_i8x8:
-** pm4addasu.b\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pm4addasu_i8x8(int32x2_t rd, int8x8_t a, uint8x8_t b)
-{
-  return __riscv_pm4addasu_i8x8(rd, a, b);
-}
-
-/*
-**test_pm2addasu_i16x4:
-** pm2addasu.h\ta0,a1,a2
-** ...
-*/
-int32x2_t test_pm2addasu_i16x4(int32x2_t rd, int16x4_t a, uint16x4_t b)
-{
-  return __riscv_pm2addasu_i16x4(rd, a, b);
-}
-
-/* 64-bit i64 (RV64-only, RMW): pm2adda.w / pm4adda.h etc */
-/*
-**test_pm2adda_i32x2:
-** pm2adda.w\ta0,a1,a2
-** ...
-*/
-int64_t test_pm2adda_i32x2(int64_t rd, int32x2_t a, int32x2_t b)
+int32x2_t test_pm2adda_i32x2(int32x2_t rd, int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2adda_i32x2(rd, a, b);
 }
 
 /*
 **test_pm2adda_x_i32x2:
-** pm2adda.wx\ta0,a1,a2
+** pm2adda.hx\ta0,a1,a2
 ** ...
 */
-int64_t test_pm2adda_x_i32x2(int64_t rd, int32x2_t a, int32x2_t b)
+int32x2_t test_pm2adda_x_i32x2(int32x2_t rd, int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2adda_x_i32x2(rd, a, b);
 }
 
 /*
-**test_pm2addau_u32x2:
-** pm2addau.w\ta0,a1,a2
+**test_pm4addau_u32x2:
+** pm4addau.b\ta0,a1,a2
 ** ...
 */
-uint64_t test_pm2addau_u32x2(uint64_t rd, uint32x2_t a, uint32x2_t b)
+uint32x2_t test_pm4addau_u32x2(uint32x2_t rd, uint8x8_t a, uint8x8_t b)
+{
+  return __riscv_pm4addau_u32x2(rd, a, b);
+}
+
+/*
+**test_pm2addau_u32x2:
+** pm2addau.h\ta0,a1,a2
+** ...
+*/
+uint32x2_t test_pm2addau_u32x2(uint32x2_t rd, uint16x4_t a, uint16x4_t b)
 {
   return __riscv_pm2addau_u32x2(rd, a, b);
 }
 
 /*
 **test_pmq2adda_i32x2:
-** pmq2adda.w\ta0,a1,a2
+** pmq2adda.h\ta0,a1,a2
 ** ...
 */
-int64_t test_pmq2adda_i32x2(int64_t rd, int32x2_t a, int32x2_t b)
+int32x2_t test_pmq2adda_i32x2(int32x2_t rd, int16x4_t a, int16x4_t b)
 {
   return __riscv_pmq2adda_i32x2(rd, a, b);
 }
 
 /*
-**test_pm2suba_i32x2:
-** pm2suba.w\ta0,a1,a2
+**test_pmqr2adda_i32x2:
+** pmqr2adda.h\ta0,a1,a2
 ** ...
 */
-int64_t test_pm2suba_i32x2(int64_t rd, int32x2_t a, int32x2_t b)
+int32x2_t test_pmqr2adda_i32x2(int32x2_t rd, int16x4_t a, int16x4_t b)
+{
+  return __riscv_pmqr2adda_i32x2(rd, a, b);
+}
+
+/*
+**test_pm2suba_i32x2:
+** pm2suba.h\ta0,a1,a2
+** ...
+*/
+int32x2_t test_pm2suba_i32x2(int32x2_t rd, int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2suba_i32x2(rd, a, b);
 }
 
 /*
 **test_pm2suba_x_i32x2:
-** pm2suba.wx\ta0,a1,a2
+** pm2suba.hx\ta0,a1,a2
 ** ...
 */
-int64_t test_pm2suba_x_i32x2(int64_t rd, int32x2_t a, int32x2_t b)
+int32x2_t test_pm2suba_x_i32x2(int32x2_t rd, int16x4_t a, int16x4_t b)
 {
   return __riscv_pm2suba_x_i32x2(rd, a, b);
 }
 
 /*
-**test_pm2addasu_i32x2:
-** pm2addasu.w\ta0,a1,a2
+**test_pm4addasu_i32x2:
+** pm4addasu.b\ta0,a1,a2
 ** ...
 */
-int64_t test_pm2addasu_i32x2(int64_t rd, int32x2_t a, uint32x2_t b)
+int32x2_t test_pm4addasu_i32x2(int32x2_t rd, int8x8_t a, uint8x8_t b)
+{
+  return __riscv_pm4addasu_i32x2(rd, a, b);
+}
+
+/*
+**test_pm2addasu_i32x2:
+** pm2addasu.h\ta0,a1,a2
+** ...
+*/
+int32x2_t test_pm2addasu_i32x2(int32x2_t rd, int16x4_t a, uint16x4_t b)
 {
   return __riscv_pm2addasu_i32x2(rd, a, b);
 }
 
+/* 64-bit i64 (RV64-only, RMW): pm2adda.w / pm4adda.h etc */
 /*
-**test_pmqr2adda_i32x2:
+**test_pm2adda_i64:
+** pm2adda.w\ta0,a1,a2
+** ...
+*/
+int64_t test_pm2adda_i64(int64_t rd, int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2adda_i64(rd, a, b);
+}
+
+/*
+**test_pm2adda_x_i64:
+** pm2adda.wx\ta0,a1,a2
+** ...
+*/
+int64_t test_pm2adda_x_i64(int64_t rd, int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2adda_x_i64(rd, a, b);
+}
+
+/*
+**test_pm2addau_u64:
+** pm2addau.w\ta0,a1,a2
+** ...
+*/
+uint64_t test_pm2addau_u64(uint64_t rd, uint32x2_t a, uint32x2_t b)
+{
+  return __riscv_pm2addau_u64(rd, a, b);
+}
+
+/*
+**test_pmq2adda_i64:
+** pmq2adda.w\ta0,a1,a2
+** ...
+*/
+int64_t test_pmq2adda_i64(int64_t rd, int32x2_t a, int32x2_t b)
+{
+  return __riscv_pmq2adda_i64(rd, a, b);
+}
+
+/*
+**test_pm2suba_i64:
+** pm2suba.w\ta0,a1,a2
+** ...
+*/
+int64_t test_pm2suba_i64(int64_t rd, int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2suba_i64(rd, a, b);
+}
+
+/*
+**test_pm2suba_x_i64:
+** pm2suba.wx\ta0,a1,a2
+** ...
+*/
+int64_t test_pm2suba_x_i64(int64_t rd, int32x2_t a, int32x2_t b)
+{
+  return __riscv_pm2suba_x_i64(rd, a, b);
+}
+
+/*
+**test_pm2addasu_i64:
+** pm2addasu.w\ta0,a1,a2
+** ...
+*/
+int64_t test_pm2addasu_i64(int64_t rd, int32x2_t a, uint32x2_t b)
+{
+  return __riscv_pm2addasu_i64(rd, a, b);
+}
+
+/*
+**test_pmqr2adda_i64:
 ** pmqr2adda.w\ta0,a1,a2
 ** ...
 */
-int64_t test_pmqr2adda_i32x2(int64_t rd, int32x2_t a, int32x2_t b)
+int64_t test_pmqr2adda_i64(int64_t rd, int32x2_t a, int32x2_t b)
 {
-  return __riscv_pmqr2adda_i32x2(rd, a, b);
+  return __riscv_pmqr2adda_i64(rd, a, b);
 }
 
 /*
-**test_pm4adda_i16x4:
+**test_pm4adda_i64:
 ** pm4adda.h\ta0,a1,a2
 ** ...
 */
-int64_t test_pm4adda_i16x4(int64_t rd, int16x4_t a, int16x4_t b)
+int64_t test_pm4adda_i64(int64_t rd, int16x4_t a, int16x4_t b)
 {
-  return __riscv_pm4adda_i16x4(rd, a, b);
+  return __riscv_pm4adda_i64(rd, a, b);
 }
 
 /*
-**test_pm4addau_u16x4:
+**test_pm4addau_u64:
 ** pm4addau.h\ta0,a1,a2
 ** ...
 */
-uint64_t test_pm4addau_u16x4(uint64_t rd, uint16x4_t a, uint16x4_t b)
+uint64_t test_pm4addau_u64(uint64_t rd, uint16x4_t a, uint16x4_t b)
 {
-  return __riscv_pm4addau_u16x4(rd, a, b);
+  return __riscv_pm4addau_u64(rd, a, b);
 }
 
 /*
-**test_pm4addasu_i16x4:
+**test_pm4addasu_i64:
 ** pm4addasu.h\ta0,a1,a2
 ** ...
 */
-int64_t test_pm4addasu_i16x4(int64_t rd, int16x4_t a, uint16x4_t b)
+int64_t test_pm4addasu_i64(int64_t rd, int16x4_t a, uint16x4_t b)
 {
-  return __riscv_pm4addasu_i16x4(rd, a, b);
+  return __riscv_pm4addasu_i64(rd, a, b);
 }
 
 /* Packed Multiply High Parts

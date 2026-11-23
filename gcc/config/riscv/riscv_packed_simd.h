@@ -674,16 +674,16 @@ CREATE_RVP_INTRINSIC (int32x2_t, paas_x_i32x2, int32x2_t, int32x2_t)
 CREATE_RVP_INTRINSIC (int32x2_t, pasa_x_i32x2, int32x2_t, int32x2_t)
 
 /* Packed Absolute Value and Absolute Difference.  */
-RVP_ABS_OP (pabs_i8x4, int8x4_t, uint8x4_t, 7)
-RVP_ABS_OP (pabs_i16x2, int16x2_t, uint16x2_t, 15)
-RVP_ABD_OP (pabd_i8x4,   int8x4_t,   uint8x4_t)
-RVP_ABD_OP (pabd_i16x2,  int16x2_t,  uint16x2_t)
+RVP_ABS_OP (pabs_u8x4, int8x4_t, uint8x4_t, 7)
+RVP_ABS_OP (pabs_u16x2, int16x2_t, uint16x2_t, 15)
+RVP_ABD_OP (pabd_u8x4,   int8x4_t,   uint8x4_t)
+RVP_ABD_OP (pabd_u16x2,  int16x2_t,  uint16x2_t)
 RVP_ABD_OP (pabdu_u8x4,  uint8x4_t,  uint8x4_t)
 RVP_ABD_OP (pabdu_u16x2, uint16x2_t, uint16x2_t)
-RVP_ABS_OP (pabs_i8x8, int8x8_t, uint8x8_t, 7)
-RVP_ABS_OP (pabs_i16x4, int16x4_t, uint16x4_t, 15)
-RVP_ABD_OP (pabd_i8x8,   int8x8_t,   uint8x8_t)
-RVP_ABD_OP (pabd_i16x4,  int16x4_t,  uint16x4_t)
+RVP_ABS_OP (pabs_u8x8, int8x8_t, uint8x8_t, 7)
+RVP_ABS_OP (pabs_u16x4, int16x4_t, uint16x4_t, 15)
+RVP_ABD_OP (pabd_u8x8,   int8x8_t,   uint8x8_t)
+RVP_ABD_OP (pabd_u16x4,  int16x4_t,  uint16x4_t)
 RVP_ABD_OP (pabdu_u8x8,  uint8x8_t,  uint8x8_t)
 RVP_ABD_OP (pabdu_u16x4, uint16x4_t, uint16x4_t)
 
@@ -1919,65 +1919,91 @@ CREATE_RVP_INTRINSIC(int64_t, maccsu_w11_i64, int64_t, int32x2_t, uint32x2_t)
 
 /* Packed Multiplication with Horizontal Addition.  */
 /* 32-bit (both ISAs, single insn): pm4add.b/pm2add.h/pm2add.hx/etc  */
-CREATE_RVP_INTRINSIC(int32_t, pm4add_i8x4, int8x4_t, int8x4_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2add_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2add_x_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(uint32_t, pm4addu_u8x4, uint8x4_t, uint8x4_t)
-CREATE_RVP_INTRINSIC(uint32_t, pm2addu_u16x2, uint16x2_t, uint16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pmq2add_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pmqr2add_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2sadd_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2sadd_x_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2sub_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2sub_x_i16x2, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm4addsu_i8x4, int8x4_t, uint8x4_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2addsu_i16x2, int16x2_t, uint16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm4add_i32, pm4add_i8x4,
+			   int8x4_t, int8x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2add_i32, pm2add_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2add_x_i32, pm2add_x_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32_t, pm4addu_u32, pm4addu_u8x4,
+			   uint8x4_t, uint8x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32_t, pm2addu_u32, pm2addu_u16x2,
+			   uint16x2_t, uint16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pmq2add_i32, pmq2add_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pmqr2add_i32, pmqr2add_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2sadd_i32, pm2sadd_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2sadd_x_i32, pm2sadd_x_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2sub_i32, pm2sub_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2sub_x_i32, pm2sub_x_i16x2,
+			   int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm4addsu_i32, pm4addsu_i8x4,
+			   int8x4_t, uint8x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2addsu_i32, pm2addsu_i16x2,
+			   int16x2_t, uint16x2_t)
 /* 64-bit i32x2 (packed): RV64 single pm2add.h/etc; RV32 2x  */
-CREATE_RVP_INTRINSIC(int32x2_t, pm4add_i8x8, int8x8_t, int8x8_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2add_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2add_x_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(uint32x2_t, pm4addu_u8x8, uint8x8_t, uint8x8_t)
-CREATE_RVP_INTRINSIC(uint32x2_t, pm2addu_u16x4, uint16x4_t, uint16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pmq2add_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pmqr2add_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2sadd_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2sadd_x_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2sub_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2sub_x_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm4addsu_i8x8, int8x8_t, uint8x8_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2addsu_i16x4, int16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm4add_i32x2, pm4add_i8x8,
+			   int8x8_t, int8x8_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2add_i32x2, pm2add_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2add_x_i32x2, pm2add_x_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32x2_t, pm4addu_u32x2, pm4addu_u8x8,
+			   uint8x8_t, uint8x8_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32x2_t, pm2addu_u32x2, pm2addu_u16x4,
+			   uint16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pmq2add_i32x2, pmq2add_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pmqr2add_i32x2, pmqr2add_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2sadd_i32x2, pm2sadd_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2sadd_x_i32x2, pm2sadd_x_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2sub_i32x2, pm2sub_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2sub_x_i32x2, pm2sub_x_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm4addsu_i32x2, pm4addsu_i8x8,
+			   int8x8_t, uint8x8_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2addsu_i32x2, pm2addsu_i16x4,
+			   int16x4_t, uint16x4_t)
 /* 64-bit i64.  */
 #if __riscv_xlen == 32
 RVP_OP_ATTRS int64_t
-__riscv_pm2add_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pm2add_i64 (int32x2_t __rs1, int32x2_t __rs2)
 {
   int64_t __result = __riscv_mul_w00_i64 (__rs1, __rs2);
   return __riscv_macc_w11_i64 (__result, __rs1, __rs2);
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2add_x_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pm2add_x_i64 (int32x2_t __rs1, int32x2_t __rs2)
 {
   int64_t __result = __riscv_mul_w01_i64 (__rs1, __rs2);
   return __riscv_macc_w01_i64 (__result, __rs2, __rs1);
 }
 
 RVP_OP_ATTRS uint64_t
-__riscv_pm2addu_u32x2 (uint32x2_t __rs1, uint32x2_t __rs2)
+__riscv_pm2addu_u64 (uint32x2_t __rs1, uint32x2_t __rs2)
 {
   uint64_t __result = __riscv_mulu_w00_u64 (__rs1, __rs2);
   return __riscv_maccu_w11_u64 (__result, __rs1, __rs2);
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pmq2add_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pmq2add_i64 (int32x2_t __rs1, int32x2_t __rs2)
 {
   int64_t __result = __riscv_mqacc_w00_i64 (0, __rs1, __rs2);
   return __riscv_mqacc_w11_i64 (__result, __rs1, __rs2);
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2sub_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pm2sub_i64 (int32x2_t __rs1, int32x2_t __rs2)
 {
   uint64_t __lhs = (uint64_t) __riscv_mul_w00_i64 (__rs1, __rs2);
   uint64_t __rhs = (uint64_t) __riscv_mul_w11_i64 (__rs1, __rs2);
@@ -1985,7 +2011,7 @@ __riscv_pm2sub_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2sub_x_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pm2sub_x_i64 (int32x2_t __rs1, int32x2_t __rs2)
 {
   uint64_t __lhs = (uint64_t) __riscv_mul_w01_i64 (__rs1, __rs2);
   uint64_t __rhs = (uint64_t) __riscv_mul_w01_i64 (__rs2, __rs1);
@@ -1993,21 +2019,21 @@ __riscv_pm2sub_x_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2addsu_i32x2 (int32x2_t __rs1, uint32x2_t __rs2)
+__riscv_pm2addsu_i64 (int32x2_t __rs1, uint32x2_t __rs2)
 {
   int64_t __result = __riscv_mulsu_w00_i64 (__rs1, __rs2);
   return __riscv_maccsu_w11_i64 (__result, __rs1, __rs2);
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pmqr2add_i32x2 (int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pmqr2add_i64 (int32x2_t __rs1, int32x2_t __rs2)
 {
   int64_t __result = __riscv_mqracc_w00_i64 (0, __rs1, __rs2);
   return __riscv_mqracc_w11_i64 (__result, __rs1, __rs2);
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm4add_i16x4 (int16x4_t __rs1, int16x4_t __rs2)
+__riscv_pm4add_i64 (int16x4_t __rs1, int16x4_t __rs2)
 {
   int16x2_t __rs1_lo
     = RVP_SUBVECTOR_GET (int16x4_t, int16x2_t, __rs1, 0);
@@ -2022,7 +2048,7 @@ __riscv_pm4add_i16x4 (int16x4_t __rs1, int16x4_t __rs2)
 }
 
 RVP_OP_ATTRS uint64_t
-__riscv_pm4addu_u16x4 (uint16x4_t __rs1, uint16x4_t __rs2)
+__riscv_pm4addu_u64 (uint16x4_t __rs1, uint16x4_t __rs2)
 {
   uint16x2_t __rs1_lo
     = RVP_SUBVECTOR_GET (uint16x4_t, uint16x2_t, __rs1, 0);
@@ -2037,7 +2063,7 @@ __riscv_pm4addu_u16x4 (uint16x4_t __rs1, uint16x4_t __rs2)
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm4addsu_i16x4 (int16x4_t __rs1, uint16x4_t __rs2)
+__riscv_pm4addsu_i64 (int16x4_t __rs1, uint16x4_t __rs2)
 {
   int16x2_t __rs1_lo
     = RVP_SUBVECTOR_GET (int16x4_t, int16x2_t, __rs1, 0);
@@ -2051,48 +2077,81 @@ __riscv_pm4addsu_i16x4 (int16x4_t __rs1, uint16x4_t __rs2)
   return __builtin_riscv_pm2waddasu_i64 (__result, __rs1_hi, __rs2_hi);
 }
 #else
-CREATE_RVP_INTRINSIC(int64_t, pm2add_i32x2, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2add_x_i32x2, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(uint64_t, pm2addu_u32x2, uint32x2_t, uint32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pmq2add_i32x2, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2sub_i32x2, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2sub_x_i32x2, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2addsu_i32x2, int32x2_t, uint32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pmqr2add_i32x2, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm4add_i16x4, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(uint64_t, pm4addu_u16x4, uint16x4_t, uint16x4_t)
-CREATE_RVP_INTRINSIC(int64_t, pm4addsu_i16x4, int16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2add_i64, pm2add_i32x2,
+			   int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2add_x_i64, pm2add_x_i32x2,
+			   int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint64_t, pm2addu_u64, pm2addu_u32x2,
+			   uint32x2_t, uint32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pmq2add_i64, pmq2add_i32x2,
+			   int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2sub_i64, pm2sub_i32x2,
+			   int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2sub_x_i64, pm2sub_x_i32x2,
+			   int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2addsu_i64, pm2addsu_i32x2,
+			   int32x2_t, uint32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pmqr2add_i64, pmqr2add_i32x2,
+			   int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm4add_i64, pm4add_i16x4,
+			   int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint64_t, pm4addu_u64, pm4addu_u16x4,
+			   uint16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm4addsu_i64, pm4addsu_i16x4,
+			   int16x4_t, uint16x4_t)
 #endif
 
 /* Packed Multiplication with Horizontal Addition and Accumulate.  */
 /* 32-bit (both ISAs, single insn, RMW): pm4adda.b/pm2adda.h/etc  */
-CREATE_RVP_INTRINSIC(int32_t, pm4adda_i8x4, int32_t, int8x4_t, int8x4_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2adda_i16x2, int32_t, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2adda_x_i16x2, int32_t, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(uint32_t, pm4addau_u8x4, uint32_t, uint8x4_t, uint8x4_t)
-CREATE_RVP_INTRINSIC(uint32_t, pm2addau_u16x2, uint32_t, uint16x2_t, uint16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pmq2adda_i16x2, int32_t, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pmqr2adda_i16x2, int32_t, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2suba_i16x2, int32_t, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2suba_x_i16x2, int32_t, int16x2_t, int16x2_t)
-CREATE_RVP_INTRINSIC(int32_t, pm4addasu_i8x4, int32_t, int8x4_t, uint8x4_t)
-CREATE_RVP_INTRINSIC(int32_t, pm2addasu_i16x2, int32_t, int16x2_t, uint16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm4adda_i32, pm4adda_i8x4,
+			   int32_t, int8x4_t, int8x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2adda_i32, pm2adda_i16x2,
+			   int32_t, int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2adda_x_i32, pm2adda_x_i16x2,
+			   int32_t, int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32_t, pm4addau_u32, pm4addau_u8x4,
+			   uint32_t, uint8x4_t, uint8x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32_t, pm2addau_u32, pm2addau_u16x2,
+			   uint32_t, uint16x2_t, uint16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pmq2adda_i32, pmq2adda_i16x2,
+			   int32_t, int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pmqr2adda_i32, pmqr2adda_i16x2,
+			   int32_t, int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2suba_i32, pm2suba_i16x2,
+			   int32_t, int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2suba_x_i32, pm2suba_x_i16x2,
+			   int32_t, int16x2_t, int16x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm4addasu_i32, pm4addasu_i8x4,
+			   int32_t, int8x4_t, uint8x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32_t, pm2addasu_i32, pm2addasu_i16x2,
+			   int32_t, int16x2_t, uint16x2_t)
 /* 64-bit i32x2 (packed, RMW): RV64 single pm2adda.h/etc; RV32 2x  */
-CREATE_RVP_INTRINSIC(int32x2_t, pm4adda_i8x8, int32x2_t, int8x8_t, int8x8_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2adda_i16x4, int32x2_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2adda_x_i16x4, int32x2_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(uint32x2_t, pm4addau_u8x8, uint32x2_t, uint8x8_t, uint8x8_t)
-CREATE_RVP_INTRINSIC(uint32x2_t, pm2addau_u16x4, uint32x2_t, uint16x4_t, uint16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pmq2adda_i16x4, int32x2_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pmqr2adda_i16x4, int32x2_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2suba_i16x4, int32x2_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2suba_x_i16x4, int32x2_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm4addasu_i8x8, int32x2_t, int8x8_t, uint8x8_t)
-CREATE_RVP_INTRINSIC(int32x2_t, pm2addasu_i16x4, int32x2_t, int16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm4adda_i32x2, pm4adda_i8x8,
+			   int32x2_t, int8x8_t, int8x8_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2adda_i32x2, pm2adda_i16x4,
+			   int32x2_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2adda_x_i32x2, pm2adda_x_i16x4,
+			   int32x2_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32x2_t, pm4addau_u32x2, pm4addau_u8x8,
+			   uint32x2_t, uint8x8_t, uint8x8_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint32x2_t, pm2addau_u32x2, pm2addau_u16x4,
+			   uint32x2_t, uint16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pmq2adda_i32x2, pmq2adda_i16x4,
+			   int32x2_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pmqr2adda_i32x2, pmqr2adda_i16x4,
+			   int32x2_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2suba_i32x2, pm2suba_i16x4,
+			   int32x2_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2suba_x_i32x2, pm2suba_x_i16x4,
+			   int32x2_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm4addasu_i32x2, pm4addasu_i8x8,
+			   int32x2_t, int8x8_t, uint8x8_t)
+CREATE_RVP_INTRINSIC_ALIAS (int32x2_t, pm2addasu_i32x2, pm2addasu_i16x4,
+			   int32x2_t, int16x4_t, uint16x4_t)
 /* 64-bit i64.  */
 #if __riscv_xlen == 32
 RVP_OP_ATTRS int64_t
-__riscv_pm2adda_i32x2 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pm2adda_i64 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
 {
   int64_t __result = __riscv_macc_w00_i64 (__rd, __rs1, __rs2);
   __result = __builtin_assoc_barrier (__result);
@@ -2100,7 +2159,7 @@ __riscv_pm2adda_i32x2 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2adda_x_i32x2 (int64_t __rd, int32x2_t __rs1,
+__riscv_pm2adda_x_i64 (int64_t __rd, int32x2_t __rs1,
 			  int32x2_t __rs2)
 {
   int64_t __result = __riscv_macc_w01_i64 (__rd, __rs1, __rs2);
@@ -2109,7 +2168,7 @@ __riscv_pm2adda_x_i32x2 (int64_t __rd, int32x2_t __rs1,
 }
 
 RVP_OP_ATTRS uint64_t
-__riscv_pm2addau_u32x2 (uint64_t __rd, uint32x2_t __rs1,
+__riscv_pm2addau_u64 (uint64_t __rd, uint32x2_t __rs1,
 			 uint32x2_t __rs2)
 {
   uint64_t __result = __riscv_maccu_w00_u64 (__rd, __rs1, __rs2);
@@ -2118,14 +2177,14 @@ __riscv_pm2addau_u32x2 (uint64_t __rd, uint32x2_t __rs1,
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pmq2adda_i32x2 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pmq2adda_i64 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
 {
   int64_t __result = __riscv_mqacc_w00_i64 (__rd, __rs1, __rs2);
   return __riscv_mqacc_w11_i64 (__result, __rs1, __rs2);
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2suba_i32x2 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
+__riscv_pm2suba_i64 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
 {
   uint64_t __lhs = (uint64_t) __riscv_macc_w00_i64 (__rd, __rs1, __rs2);
   uint64_t __rhs = (uint64_t) __riscv_mul_w11_i64 (__rs1, __rs2);
@@ -2133,7 +2192,7 @@ __riscv_pm2suba_i32x2 (int64_t __rd, int32x2_t __rs1, int32x2_t __rs2)
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2suba_x_i32x2 (int64_t __rd, int32x2_t __rs1,
+__riscv_pm2suba_x_i64 (int64_t __rd, int32x2_t __rs1,
 			  int32x2_t __rs2)
 {
   uint64_t __lhs = (uint64_t) __riscv_macc_w01_i64 (__rd, __rs1,
@@ -2143,7 +2202,7 @@ __riscv_pm2suba_x_i32x2 (int64_t __rd, int32x2_t __rs1,
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm2addasu_i32x2 (int64_t __rd, int32x2_t __rs1,
+__riscv_pm2addasu_i64 (int64_t __rd, int32x2_t __rs1,
 			  uint32x2_t __rs2)
 {
   int64_t __result = __riscv_maccsu_w00_i64 (__rd, __rs1, __rs2);
@@ -2152,7 +2211,7 @@ __riscv_pm2addasu_i32x2 (int64_t __rd, int32x2_t __rs1,
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pmqr2adda_i32x2 (int64_t __rd, int32x2_t __rs1,
+__riscv_pmqr2adda_i64 (int64_t __rd, int32x2_t __rs1,
 			  int32x2_t __rs2)
 {
   int64_t __result = __riscv_mqracc_w00_i64 (__rd, __rs1, __rs2);
@@ -2160,7 +2219,7 @@ __riscv_pmqr2adda_i32x2 (int64_t __rd, int32x2_t __rs1,
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm4adda_i16x4 (int64_t __rd, int16x4_t __rs1, int16x4_t __rs2)
+__riscv_pm4adda_i64 (int64_t __rd, int16x4_t __rs1, int16x4_t __rs2)
 {
   int16x2_t __rs1_lo
     = RVP_SUBVECTOR_GET (int16x4_t, int16x2_t, __rs1, 0);
@@ -2176,7 +2235,7 @@ __riscv_pm4adda_i16x4 (int64_t __rd, int16x4_t __rs1, int16x4_t __rs2)
 }
 
 RVP_OP_ATTRS uint64_t
-__riscv_pm4addau_u16x4 (uint64_t __rd, uint16x4_t __rs1,
+__riscv_pm4addau_u64 (uint64_t __rd, uint16x4_t __rs1,
 			 uint16x4_t __rs2)
 {
   uint16x2_t __rs1_lo
@@ -2193,7 +2252,7 @@ __riscv_pm4addau_u16x4 (uint64_t __rd, uint16x4_t __rs1,
 }
 
 RVP_OP_ATTRS int64_t
-__riscv_pm4addasu_i16x4 (int64_t __rd, int16x4_t __rs1,
+__riscv_pm4addasu_i64 (int64_t __rd, int16x4_t __rs1,
 			  uint16x4_t __rs2)
 {
   int16x2_t __rs1_lo
@@ -2209,17 +2268,28 @@ __riscv_pm4addasu_i16x4 (int64_t __rd, int16x4_t __rs1,
   return __builtin_riscv_pm2waddasu_i64 (__result, __rs1_hi, __rs2_hi);
 }
 #else
-CREATE_RVP_INTRINSIC(int64_t, pm2adda_i32x2, int64_t, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2adda_x_i32x2, int64_t, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(uint64_t, pm2addau_u32x2, uint64_t, uint32x2_t, uint32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pmq2adda_i32x2, int64_t, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2suba_i32x2, int64_t, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2suba_x_i32x2, int64_t, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm2addasu_i32x2, int64_t, int32x2_t, uint32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pmqr2adda_i32x2, int64_t, int32x2_t, int32x2_t)
-CREATE_RVP_INTRINSIC(int64_t, pm4adda_i16x4, int64_t, int16x4_t, int16x4_t)
-CREATE_RVP_INTRINSIC(uint64_t, pm4addau_u16x4, uint64_t, uint16x4_t, uint16x4_t)
-CREATE_RVP_INTRINSIC(int64_t, pm4addasu_i16x4, int64_t, int16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2adda_i64, pm2adda_i32x2,
+			   int64_t, int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2adda_x_i64, pm2adda_x_i32x2,
+			   int64_t, int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint64_t, pm2addau_u64, pm2addau_u32x2,
+			   uint64_t, uint32x2_t, uint32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pmq2adda_i64, pmq2adda_i32x2,
+			   int64_t, int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2suba_i64, pm2suba_i32x2,
+			   int64_t, int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2suba_x_i64, pm2suba_x_i32x2,
+			   int64_t, int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm2addasu_i64, pm2addasu_i32x2,
+			   int64_t, int32x2_t, uint32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pmqr2adda_i64, pmqr2adda_i32x2,
+			   int64_t, int32x2_t, int32x2_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm4adda_i64, pm4adda_i16x4,
+			   int64_t, int16x4_t, int16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (uint64_t, pm4addau_u64, pm4addau_u16x4,
+			   uint64_t, uint16x4_t, uint16x4_t)
+CREATE_RVP_INTRINSIC_ALIAS (int64_t, pm4addasu_i64, pm4addasu_i16x4,
+			   int64_t, int16x4_t, uint16x4_t)
 #endif
 
 /* Packed Multiply High Parts.  */

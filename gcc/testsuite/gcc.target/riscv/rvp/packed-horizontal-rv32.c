@@ -4,135 +4,135 @@
 #include <riscv_packed_simd.h>
 
 int64_t
-pm2add_i32x2 (int32x2_t rs1, int32x2_t rs2)
+pm2add_i64 (int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2add_i32x2 (rs1, rs2);
+  return __riscv_pm2add_i64 (rs1, rs2);
 }
 
 int64_t
-pm2add_x_i32x2 (int32x2_t rs1, int32x2_t rs2)
+pm2add_x_i64 (int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2add_x_i32x2 (rs1, rs2);
+  return __riscv_pm2add_x_i64 (rs1, rs2);
 }
 
 uint64_t
-pm2addu_u32x2 (uint32x2_t rs1, uint32x2_t rs2)
+pm2addu_u64 (uint32x2_t rs1, uint32x2_t rs2)
 {
-  return __riscv_pm2addu_u32x2 (rs1, rs2);
+  return __riscv_pm2addu_u64 (rs1, rs2);
 }
 
 int64_t
-pmq2add_i32x2 (int32x2_t rs1, int32x2_t rs2)
+pmq2add_i64 (int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pmq2add_i32x2 (rs1, rs2);
+  return __riscv_pmq2add_i64 (rs1, rs2);
 }
 
 int64_t
-pm2sub_i32x2 (int32x2_t rs1, int32x2_t rs2)
+pm2sub_i64 (int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2sub_i32x2 (rs1, rs2);
+  return __riscv_pm2sub_i64 (rs1, rs2);
 }
 
 int64_t
-pm2sub_x_i32x2 (int32x2_t rs1, int32x2_t rs2)
+pm2sub_x_i64 (int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2sub_x_i32x2 (rs1, rs2);
+  return __riscv_pm2sub_x_i64 (rs1, rs2);
 }
 
 int64_t
-pm2addsu_i32x2 (int32x2_t rs1, uint32x2_t rs2)
+pm2addsu_i64 (int32x2_t rs1, uint32x2_t rs2)
 {
-  return __riscv_pm2addsu_i32x2 (rs1, rs2);
+  return __riscv_pm2addsu_i64 (rs1, rs2);
 }
 
 int64_t
-pmqr2add_i32x2 (int32x2_t rs1, int32x2_t rs2)
+pmqr2add_i64 (int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pmqr2add_i32x2 (rs1, rs2);
+  return __riscv_pmqr2add_i64 (rs1, rs2);
 }
 
 int64_t
-pm4add_i16x4 (int16x4_t rs1, int16x4_t rs2)
+pm4add_i64 (int16x4_t rs1, int16x4_t rs2)
 {
-  return __riscv_pm4add_i16x4 (rs1, rs2);
+  return __riscv_pm4add_i64 (rs1, rs2);
 }
 
 uint64_t
-pm4addu_u16x4 (uint16x4_t rs1, uint16x4_t rs2)
+pm4addu_u64 (uint16x4_t rs1, uint16x4_t rs2)
 {
-  return __riscv_pm4addu_u16x4 (rs1, rs2);
+  return __riscv_pm4addu_u64 (rs1, rs2);
 }
 
 int64_t
-pm4addsu_i16x4 (int16x4_t rs1, uint16x4_t rs2)
+pm4addsu_i64 (int16x4_t rs1, uint16x4_t rs2)
 {
-  return __riscv_pm4addsu_i16x4 (rs1, rs2);
+  return __riscv_pm4addsu_i64 (rs1, rs2);
 }
 
 int64_t
-pm2adda_i32x2 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
+pm2adda_i64 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2adda_i32x2 (rd, rs1, rs2);
+  return __riscv_pm2adda_i64 (rd, rs1, rs2);
 }
 
 int64_t
-pm2adda_x_i32x2 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
+pm2adda_x_i64 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2adda_x_i32x2 (rd, rs1, rs2);
+  return __riscv_pm2adda_x_i64 (rd, rs1, rs2);
 }
 
 uint64_t
-pm2addau_u32x2 (uint64_t rd, uint32x2_t rs1, uint32x2_t rs2)
+pm2addau_u64 (uint64_t rd, uint32x2_t rs1, uint32x2_t rs2)
 {
-  return __riscv_pm2addau_u32x2 (rd, rs1, rs2);
+  return __riscv_pm2addau_u64 (rd, rs1, rs2);
 }
 
 int64_t
-pmq2adda_i32x2 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
+pmq2adda_i64 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pmq2adda_i32x2 (rd, rs1, rs2);
+  return __riscv_pmq2adda_i64 (rd, rs1, rs2);
 }
 
 int64_t
-pm2suba_i32x2 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
+pm2suba_i64 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2suba_i32x2 (rd, rs1, rs2);
+  return __riscv_pm2suba_i64 (rd, rs1, rs2);
 }
 
 int64_t
-pm2suba_x_i32x2 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
+pm2suba_x_i64 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pm2suba_x_i32x2 (rd, rs1, rs2);
+  return __riscv_pm2suba_x_i64 (rd, rs1, rs2);
 }
 
 int64_t
-pm2addasu_i32x2 (int64_t rd, int32x2_t rs1, uint32x2_t rs2)
+pm2addasu_i64 (int64_t rd, int32x2_t rs1, uint32x2_t rs2)
 {
-  return __riscv_pm2addasu_i32x2 (rd, rs1, rs2);
+  return __riscv_pm2addasu_i64 (rd, rs1, rs2);
 }
 
 int64_t
-pmqr2adda_i32x2 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
+pmqr2adda_i64 (int64_t rd, int32x2_t rs1, int32x2_t rs2)
 {
-  return __riscv_pmqr2adda_i32x2 (rd, rs1, rs2);
+  return __riscv_pmqr2adda_i64 (rd, rs1, rs2);
 }
 
 int64_t
-pm4adda_i16x4 (int64_t rd, int16x4_t rs1, int16x4_t rs2)
+pm4adda_i64 (int64_t rd, int16x4_t rs1, int16x4_t rs2)
 {
-  return __riscv_pm4adda_i16x4 (rd, rs1, rs2);
+  return __riscv_pm4adda_i64 (rd, rs1, rs2);
 }
 
 uint64_t
-pm4addau_u16x4 (uint64_t rd, uint16x4_t rs1, uint16x4_t rs2)
+pm4addau_u64 (uint64_t rd, uint16x4_t rs1, uint16x4_t rs2)
 {
-  return __riscv_pm4addau_u16x4 (rd, rs1, rs2);
+  return __riscv_pm4addau_u64 (rd, rs1, rs2);
 }
 
 int64_t
-pm4addasu_i16x4 (int64_t rd, int16x4_t rs1, uint16x4_t rs2)
+pm4addasu_i64 (int64_t rd, int16x4_t rs1, uint16x4_t rs2)
 {
-  return __riscv_pm4addasu_i16x4 (rd, rs1, rs2);
+  return __riscv_pm4addasu_i64 (rd, rs1, rs2);
 }
 
 /* { dg-final { scan-assembler-times {\mwmul\M} 8 } } */
