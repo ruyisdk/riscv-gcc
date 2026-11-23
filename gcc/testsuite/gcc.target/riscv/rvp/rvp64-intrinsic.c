@@ -2763,7 +2763,8 @@ uint32x2_t test_pzext_h_u32x2(uint32x2_t a)
 
 /*
 **test_psll_s_u8x4:
-** pslli.b\ta0,a0,3
+** pslli\.b\ta0,a0,3
+** ret
 */
 uint8x4_t test_psll_s_u8x4(uint8x4_t a)
 {
@@ -2772,7 +2773,8 @@ uint8x4_t test_psll_s_u8x4(uint8x4_t a)
 
 /*
 **test_psll_s_i8x4:
-** pslli.b\ta0,a0,3
+** pslli\.b\ta0,a0,3
+** ret
 */
 int8x4_t test_psll_s_i8x4(int8x4_t a)
 {
@@ -2781,7 +2783,8 @@ int8x4_t test_psll_s_i8x4(int8x4_t a)
 
 /*
 **test_psll_s_u16x2:
-** pslli.h\ta0,a0,3
+** pslli\.h\ta0,a0,3
+** ret
 */
 uint16x2_t test_psll_s_u16x2(uint16x2_t a)
 {
@@ -2790,7 +2793,8 @@ uint16x2_t test_psll_s_u16x2(uint16x2_t a)
 
 /*
 **test_psll_s_i16x2:
-** pslli.h\ta0,a0,3
+** pslli\.h\ta0,a0,3
+** ret
 */
 int16x2_t test_psll_s_i16x2(int16x2_t a)
 {
@@ -2799,7 +2803,8 @@ int16x2_t test_psll_s_i16x2(int16x2_t a)
 
 /*
 **test_psrl_s_u8x4:
-** psrli.b\ta0,a0,3
+** psrli\.b\ta0,a0,3
+** ret
 */
 uint8x4_t test_psrl_s_u8x4(uint8x4_t a)
 {
@@ -2808,7 +2813,8 @@ uint8x4_t test_psrl_s_u8x4(uint8x4_t a)
 
 /*
 **test_psrl_s_u16x2:
-** psrli.h\ta0,a0,3
+** psrli\.h\ta0,a0,3
+** ret
 */
 uint16x2_t test_psrl_s_u16x2(uint16x2_t a)
 {
@@ -2817,7 +2823,8 @@ uint16x2_t test_psrl_s_u16x2(uint16x2_t a)
 
 /*
 **test_psra_s_i8x4:
-** psrai.b\ta0,a0,3
+** psrai\.b\ta0,a0,3
+** ret
 */
 int8x4_t test_psra_s_i8x4(int8x4_t a)
 {
@@ -2826,7 +2833,8 @@ int8x4_t test_psra_s_i8x4(int8x4_t a)
 
 /*
 **test_psra_s_i16x2:
-** psrai.h\ta0,a0,3
+** psrai\.h\ta0,a0,3
+** ret
 */
 int16x2_t test_psra_s_i16x2(int16x2_t a)
 {
@@ -2837,7 +2845,8 @@ int16x2_t test_psra_s_i16x2(int16x2_t a)
 
 /*
 **test_psll_s_u8x8:
-** pslli.b\ta0,a0,3
+** pslli\.b\ta0,a0,3
+** ret
 */
 uint8x8_t test_psll_s_u8x8(uint8x8_t a)
 {
@@ -2846,7 +2855,8 @@ uint8x8_t test_psll_s_u8x8(uint8x8_t a)
 
 /*
 **test_psll_s_i8x8:
-** pslli.b\ta0,a0,3
+** pslli\.b\ta0,a0,3
+** ret
 */
 int8x8_t test_psll_s_i8x8(int8x8_t a)
 {
@@ -2855,7 +2865,8 @@ int8x8_t test_psll_s_i8x8(int8x8_t a)
 
 /*
 **test_psll_s_u16x4:
-** pslli.h\ta0,a0,3
+** pslli\.h\ta0,a0,3
+** ret
 */
 uint16x4_t test_psll_s_u16x4(uint16x4_t a)
 {
@@ -2864,7 +2875,8 @@ uint16x4_t test_psll_s_u16x4(uint16x4_t a)
 
 /*
 **test_psll_s_i16x4:
-** pslli.h\ta0,a0,3
+** pslli\.h\ta0,a0,3
+** ret
 */
 int16x4_t test_psll_s_i16x4(int16x4_t a)
 {
@@ -2873,7 +2885,8 @@ int16x4_t test_psll_s_i16x4(int16x4_t a)
 
 /*
 **test_psll_s_u32x2:
-** pslli.w\ta0,a0,3
+** pslli\.w\ta0,a0,3
+** ret
 */
 uint32x2_t test_psll_s_u32x2(uint32x2_t a)
 {
@@ -2882,7 +2895,8 @@ uint32x2_t test_psll_s_u32x2(uint32x2_t a)
 
 /*
 **test_psll_s_i32x2:
-** pslli.w\ta0,a0,3
+** pslli\.w\ta0,a0,3
+** ret
 */
 int32x2_t test_psll_s_i32x2(int32x2_t a)
 {
@@ -2891,7 +2905,8 @@ int32x2_t test_psll_s_i32x2(int32x2_t a)
 
 /*
 **test_psrl_s_u8x8:
-** psrli.b\ta0,a0,3
+** psrli\.b\ta0,a0,3
+** ret
 */
 uint8x8_t test_psrl_s_u8x8(uint8x8_t a)
 {
@@ -2900,7 +2915,8 @@ uint8x8_t test_psrl_s_u8x8(uint8x8_t a)
 
 /*
 **test_psrl_s_u16x4:
-** psrli.h\ta0,a0,3
+** psrli\.h\ta0,a0,3
+** ret
 */
 uint16x4_t test_psrl_s_u16x4(uint16x4_t a)
 {
@@ -2909,7 +2925,8 @@ uint16x4_t test_psrl_s_u16x4(uint16x4_t a)
 
 /*
 **test_psrl_s_u32x2:
-** psrli.w\ta0,a0,3
+** psrli\.w\ta0,a0,3
+** ret
 */
 uint32x2_t test_psrl_s_u32x2(uint32x2_t a)
 {
@@ -2918,7 +2935,8 @@ uint32x2_t test_psrl_s_u32x2(uint32x2_t a)
 
 /*
 **test_psra_s_i8x8:
-** psrai.b\ta0,a0,3
+** psrai\.b\ta0,a0,3
+** ret
 */
 int8x8_t test_psra_s_i8x8(int8x8_t a)
 {
@@ -2927,7 +2945,8 @@ int8x8_t test_psra_s_i8x8(int8x8_t a)
 
 /*
 **test_psra_s_i16x4:
-** psrai.h\ta0,a0,3
+** psrai\.h\ta0,a0,3
+** ret
 */
 int16x4_t test_psra_s_i16x4(int16x4_t a)
 {
@@ -2936,7 +2955,8 @@ int16x4_t test_psra_s_i16x4(int16x4_t a)
 
 /*
 **test_psra_s_i32x2:
-** psrai.w\ta0,a0,3
+** psrai\.w\ta0,a0,3
+** ret
 */
 int32x2_t test_psra_s_i32x2(int32x2_t a)
 {

@@ -2578,6 +2578,9 @@ Test target architecture has support for the A extension.
 @item riscv_b_ok
 Test target architecture can execute code with B extension enabled.
 
+@item riscv_p
+Test target architecture has support for the P extension.
+
 @item riscv_v_ok
 Test target architecture can execute code with V extension enabled.
 

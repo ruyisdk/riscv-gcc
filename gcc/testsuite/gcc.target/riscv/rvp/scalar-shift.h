@@ -16,8 +16,12 @@ test_##NAME##_##SUFFIX (ARG rs1)                                           \
 
 TEST_VARIABLE (ssha_i32, int32_t, int32_t)
 TEST_VARIABLE (sshar_i32, int32_t, int32_t)
-TEST_VARIABLE (sshl_u32, uint32_t, int32_t)
-TEST_VARIABLE (sshlr_u32, uint32_t, int32_t)
+_Static_assert (__builtin_types_compatible_p (__typeof__ (__riscv_sshl_u32),
+					      uint32_t (uint32_t, int)), "");
+_Static_assert (__builtin_types_compatible_p (__typeof__ (__riscv_sshlr_u32),
+					      uint32_t (uint32_t, int)), "");
+TEST_VARIABLE (sshl_u32, uint32_t, uint32_t)
+TEST_VARIABLE (sshlr_u32, uint32_t, uint32_t)
 TEST_IMMEDIATE (ssha_i32, int32_t, int32_t, left, 3)
 TEST_IMMEDIATE (ssha_i32, int32_t, int32_t, right, -3)
 TEST_IMMEDIATE (sshar_i32, int32_t, int32_t, left, 3)

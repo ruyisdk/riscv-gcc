@@ -21,6 +21,52 @@
 ;; Packed-SIMD extension.
 ;; Scalar saturating and rounding shifts.
 
+;; Unlike C vector shifts, the P intrinsics define every count: the low
+;; five bits select the shift, including shifts past the lane width.
+(define_c_enum "unspec" [UNSPEC_PSLL UNSPEC_PSRL UNSPEC_PSRA])
+(define_mode_iterator P_SHIFT_MODE [PV4QI PV2HI PV8QI PV4HI PV2SI])
+(define_int_iterator P_SHIFT [UNSPEC_PSLL UNSPEC_PSRL UNSPEC_PSRA])
+(define_int_attr p_shift_name
+  [(UNSPEC_PSLL "psll") (UNSPEC_PSRL "psrl") (UNSPEC_PSRA "psra")])
+(define_int_attr p_shift_code
+  [(UNSPEC_PSLL "ASHIFT") (UNSPEC_PSRL "LSHIFTRT") (UNSPEC_PSRA "ASHIFTRT")])
+(define_mode_attr p_shift_suffix
+  [(PV4QI "b") (PV2HI "h") (PV8QI "%d0") (PV4HI "%d0") (PV2SI "%d0")])
+
+(define_expand "riscv_<p_shift_name>_<mode>"
+  [(set (match_operand:P_SHIFT_MODE 0 "register_operand")
+	(unspec:P_SHIFT_MODE [(match_operand:P_SHIFT_MODE 1 "register_operand")
+			(match_operand:SI 2 "reg_or_int_operand")]
+		       P_SHIFT))]
+  "TARGET_RVP"
+{
+  if (CONST_INT_P (operands[2]))
+    {
+      unsigned int count = UINTVAL (operands[2]) & 31;
+      unsigned int width = GET_MODE_UNIT_BITSIZE (<MODE>mode);
+      if (<p_shift_code> != ASHIFTRT && count >= width)
+	emit_move_insn (operands[0], CONST0_RTX (<MODE>mode));
+      else
+	{
+	  count = MIN (count, width - 1);
+	  rtx shifted = simplify_gen_binary (<p_shift_code>, <MODE>mode,
+					     operands[1], GEN_INT (count));
+	  emit_insn (gen_rtx_SET (operands[0], shifted));
+	}
+      DONE;
+    }
+})
+
+(define_insn "*riscv_<p_shift_name>_<mode>_reg"
+  [(set (match_operand:P_SHIFT_MODE 0 "register_operand" "=r")
+	(unspec:P_SHIFT_MODE [(match_operand:P_SHIFT_MODE 1 "register_operand" "r")
+			(match_operand:SI 2 "register_operand" "r")]
+		       P_SHIFT))]
+  "TARGET_RVP"
+  "<p_shift_name>.<p_shift_suffix>s\t%0,%1,%2"
+  [(set_attr "type" "shift")
+   (set_attr "mode" "<MODE>")])
+
 (define_expand "riscv_ssha_i32"
   [(set (match_operand:SI 0 "register_operand")
 	(unspec:SI [(match_operand:SI 1 "register_operand")

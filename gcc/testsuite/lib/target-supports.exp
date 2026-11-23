@@ -2115,6 +2115,16 @@ proc check_effective_target_riscv_d { } {
     }]
 }
 
+# Return 1 if the target arch enables the packed SIMD extension.
+
+proc check_effective_target_riscv_p { } {
+    return [check_no_compiler_messages riscv_ext_p assembly {
+       #ifndef __riscv_p
+       #error "Not __riscv_p"
+       #endif
+    }]
+}
+
 # Return 1 if the target arch supports the vector extension, 0 otherwise.
 # Cache the result.
 

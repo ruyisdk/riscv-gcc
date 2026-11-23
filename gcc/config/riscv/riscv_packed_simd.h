@@ -171,9 +171,6 @@ RVP_OP_ATTRS ty __riscv_##name (ty __rs1, scalar_ty __rs2)                 \
     return __rs1 op splat (ty, __rs2);                                     \
   }
 
-#define RVP_SCALAR_SHIFT_OP(name, ty, scalar_ty, op)                       \
-  RVP_VECTOR_OP (name, ty, scalar_ty, ty, op)
-
 #define RVP_CMP_OP(name, ty, rty, op)                                      \
   RVP_VECTOR_OP (name, ty, ty, rty, op)
 
@@ -510,8 +507,8 @@ CREATE_RVP_INTRINSIC (uint64_t, usati_u64, int64_t, const unsigned)
 /* Scalar saturating and rounding shifts.  */
 CREATE_RVP_INTRINSIC (int32_t, ssha_i32, int32_t, int)
 CREATE_RVP_INTRINSIC (int32_t, sshar_i32, int32_t, int)
-CREATE_RVP_INTRINSIC (uint32_t, sshl_u32, int32_t, int)
-CREATE_RVP_INTRINSIC (uint32_t, sshlr_u32, int32_t, int)
+CREATE_RVP_INTRINSIC (uint32_t, sshl_u32, uint32_t, int)
+CREATE_RVP_INTRINSIC (uint32_t, sshlr_u32, uint32_t, int)
 #if __riscv_xlen == 64
 CREATE_RVP_INTRINSIC (int64_t, sha_i64, int64_t, int)
 CREATE_RVP_INTRINSIC (int64_t, shar_i64, int64_t, int)
@@ -845,26 +842,26 @@ CREATE_RVP_INTRINSIC (int16x4_t, psati_i16x4, int16x4_t, unsigned)
 CREATE_RVP_INTRINSIC (int32x2_t, psati_i32x2, int32x2_t, unsigned)
 
 /* Packed Shifts.  */
-RVP_SCALAR_SHIFT_OP (psll_s_u8x4,  uint8x4_t,  unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_i8x4,  int8x4_t,   unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_u16x2, uint16x2_t, unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_i16x2, int16x2_t,  unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psrl_s_u8x4,  uint8x4_t,  unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psrl_s_u16x2, uint16x2_t, unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psra_s_i8x4,  int8x4_t,   unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psra_s_i16x2, int16x2_t,  unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psll_s_u8x8,  uint8x8_t,  unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_i8x8,  int8x8_t,   unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_u16x4, uint16x4_t, unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_i16x4, int16x4_t,  unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_u32x2, uint32x2_t, unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psll_s_i32x2, int32x2_t,  unsigned, <<)
-RVP_SCALAR_SHIFT_OP (psrl_s_u8x8,  uint8x8_t,  unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psrl_s_u16x4, uint16x4_t, unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psrl_s_u32x2, uint32x2_t, unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psra_s_i8x8,  int8x8_t,   unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psra_s_i16x4, int16x4_t,  unsigned, >>)
-RVP_SCALAR_SHIFT_OP (psra_s_i32x2, int32x2_t,  unsigned, >>)
+CREATE_RVP_INTRINSIC (uint8x4_t, psll_s_u8x4, uint8x4_t, unsigned)
+CREATE_RVP_INTRINSIC (int8x4_t, psll_s_i8x4, int8x4_t, unsigned)
+CREATE_RVP_INTRINSIC (uint16x2_t, psll_s_u16x2, uint16x2_t, unsigned)
+CREATE_RVP_INTRINSIC (int16x2_t, psll_s_i16x2, int16x2_t, unsigned)
+CREATE_RVP_INTRINSIC (uint8x4_t, psrl_s_u8x4, uint8x4_t, unsigned)
+CREATE_RVP_INTRINSIC (uint16x2_t, psrl_s_u16x2, uint16x2_t, unsigned)
+CREATE_RVP_INTRINSIC (int8x4_t, psra_s_i8x4, int8x4_t, unsigned)
+CREATE_RVP_INTRINSIC (int16x2_t, psra_s_i16x2, int16x2_t, unsigned)
+CREATE_RVP_INTRINSIC (uint8x8_t, psll_s_u8x8, uint8x8_t, unsigned)
+CREATE_RVP_INTRINSIC (int8x8_t, psll_s_i8x8, int8x8_t, unsigned)
+CREATE_RVP_INTRINSIC (uint16x4_t, psll_s_u16x4, uint16x4_t, unsigned)
+CREATE_RVP_INTRINSIC (int16x4_t, psll_s_i16x4, int16x4_t, unsigned)
+CREATE_RVP_INTRINSIC (uint32x2_t, psll_s_u32x2, uint32x2_t, unsigned)
+CREATE_RVP_INTRINSIC (int32x2_t, psll_s_i32x2, int32x2_t, unsigned)
+CREATE_RVP_INTRINSIC (uint8x8_t, psrl_s_u8x8, uint8x8_t, unsigned)
+CREATE_RVP_INTRINSIC (uint16x4_t, psrl_s_u16x4, uint16x4_t, unsigned)
+CREATE_RVP_INTRINSIC (uint32x2_t, psrl_s_u32x2, uint32x2_t, unsigned)
+CREATE_RVP_INTRINSIC (int8x8_t, psra_s_i8x8, int8x8_t, unsigned)
+CREATE_RVP_INTRINSIC (int16x4_t, psra_s_i16x4, int16x4_t, unsigned)
+CREATE_RVP_INTRINSIC (int32x2_t, psra_s_i32x2, int32x2_t, unsigned)
 
 /* Packed Saturating and Rounding Shifts.  */
 CREATE_RVP_INTRINSIC (int16x2_t, pssha_s_i16x2, int16x2_t, int)
