@@ -682,6 +682,58 @@
 @tab 1.0
 @tab Core-V SIMD extension
 
+@item @samp{xamept}
+@tab 0.4
+@tab Explicitly typed AME draft a993880
+
+@item @samp{xamepte}
+@tab 0.4
+@tab Embedded explicitly typed AME
+
+@item @samp{xameptc}
+@tab 0.4
+@tab Compact explicitly typed AME
+
+@item @samp{xameptg}
+@tab 0.4
+@tab AME matrix register groups
+
+@item @samp{xameptn}
+@tab 0.4
+@tab AME non-transposed multiply
+
+@item @samp{xameptfp64mm}
+@tab 0.4
+@tab AME FP64 accumulation
+
+@item @samp{xameptfp32fp64mm}
+@tab 0.4
+@tab AME FP32 to FP64 accumulation
+
+@item @samp{xamepti16i64mm}
+@tab 0.4
+@tab AME integer 64-bit accumulation
+
+@item @samp{xameptxofp8fp32mm}
+@tab 0.4
+@tab AME block-32 scaled FP8
+
+@item @samp{xameptxofp4fp32mm}
+@tab 0.4
+@tab AME block-32 scaled FP4
+
+@item @samp{xameptxnofp8fp32mm}
+@tab 0.4
+@tab AME block-16 scaled FP8
+
+@item @samp{xameptxnofp4fp32mm}
+@tab 0.4
+@tab AME block-16 scaled FP4
+
+@item @samp{xzl}
+@tab 0.1
+@tab Long instructions, experimental Zl draft 65c377a
+
 @item @samp{xsfcease}
 @tab 1.0
 @tab SiFive CEASE instruction extension

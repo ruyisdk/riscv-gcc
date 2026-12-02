@@ -1,0 +1,47 @@
+/* Explicitly typed AME experimental extension.
+   Copyright (C) 2026 Free Software Foundation, Inc.
+   This file is part of GCC, distributed under GPL version 3 or
+   (at your option) any later version.  See COPYING3.  */
+
+DEFINE_RISCV_EXT(
+  /* NAME */ xamept,
+  /* UPPERCASE_NAME */ XAMEPT,
+  /* FULL_NAME */ "Explicitly typed AME draft a993880",
+  /* DESC */ "",
+  /* URL */ ,
+  /* DEP_EXTS */ ({"xameptg", "xameptn"}),
+  /* SUPPORTED_VERSIONS */ ({{0, 4}}),
+  /* FLAG_GROUP */ xamept,
+  /* BITMASK_GROUP_ID */ BITMASK_NOT_YET_ALLOCATED,
+  /* BITMASK_BIT_POSITION */ BITMASK_NOT_YET_ALLOCATED,
+  /* EXTRA_EXTENSION_FLAGS */ 0)
+
+#define AMEPT_SUBEXT(NAME, UPPER, DESCRIPTION, DEPS) \
+  DEFINE_RISCV_EXT (NAME, UPPER, DESCRIPTION, "", , DEPS, ({{0, 4}}), \
+                    xamept, BITMASK_NOT_YET_ALLOCATED, \
+                    BITMASK_NOT_YET_ALLOCATED, 0)
+AMEPT_SUBEXT (xamepte, XAMEPTE, "Embedded explicitly typed AME", ({"c", "zicsr"}))
+AMEPT_SUBEXT (xameptc, XAMEPTC, "Compact explicitly typed AME", ({"xamepte"}))
+AMEPT_SUBEXT (xameptg, XAMEPTG, "AME matrix register groups", ({"xameptc"}))
+AMEPT_SUBEXT (xameptn, XAMEPTN, "AME non-transposed multiply", ({"xameptc", "f"}))
+AMEPT_SUBEXT (xameptfp64mm, XAMEPTFP64MM, "AME FP64 accumulation", ({"xameptg", "d"}))
+AMEPT_SUBEXT (xameptfp32fp64mm, XAMEPTFP32FP64MM, "AME FP32 to FP64 accumulation", ({"xameptg", "d"}))
+AMEPT_SUBEXT (xamepti16i64mm, XAMEPTI16I64MM, "AME integer 64-bit accumulation", ({"xameptc"}))
+AMEPT_SUBEXT (xameptxofp8fp32mm, XAMEPTXOFP8FP32MM, "AME block-32 scaled FP8", ({"xameptc", "f"}))
+AMEPT_SUBEXT (xameptxofp4fp32mm, XAMEPTXOFP4FP32MM, "AME block-32 scaled FP4", ({"xameptc", "f"}))
+AMEPT_SUBEXT (xameptxnofp8fp32mm, XAMEPTXNOFP8FP32MM, "AME block-16 scaled FP8", ({"xameptxofp8fp32mm"}))
+AMEPT_SUBEXT (xameptxnofp4fp32mm, XAMEPTXNOFP4FP32MM, "AME block-16 scaled FP4", ({"xameptxofp4fp32mm"}))
+#undef AMEPT_SUBEXT
+
+DEFINE_RISCV_EXT(
+  /* NAME */ xzl,
+  /* UPPERCASE_NAME */ XZL,
+  /* FULL_NAME */ "Long instructions, experimental Zl draft 65c377a",
+  /* DESC */ "",
+  /* URL */ ,
+  /* DEP_EXTS */ ({"c"}),
+  /* SUPPORTED_VERSIONS */ ({{0, 1}}),
+  /* FLAG_GROUP */ xzl,
+  /* BITMASK_GROUP_ID */ BITMASK_NOT_YET_ALLOCATED,
+  /* BITMASK_BIT_POSITION */ BITMASK_NOT_YET_ALLOCATED,
+  /* EXTRA_EXTENSION_FLAGS */ 0)

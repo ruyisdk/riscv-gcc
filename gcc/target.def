@@ -4643,6 +4643,15 @@ A target only needs to define this hook if it sets\n\
  unsigned int, (unsigned int i, unsigned int *factor, int *offset),
  default_dwarf_poly_indeterminate_value)
 
+DEFHOOK
+(dwarf_poly_indeterminate_power,
+ "Return the positive integer exponent for @code{poly_int} indeterminate\n\
+@var{i}.  If defined, the expression supplied by\n\
+@code{TARGET_DWARF_POLY_INDETERMINATE_VALUE} becomes\n\
+@samp{(value_of(R) / factor) ** power - offset}.  The default exponent\n\
+is one.  The exponent is applied before subtracting the offset.",
+ unsigned int, (unsigned int i), NULL)
+
 /* ??? Documenting this hook requires a GFDL license grant.  */
 DEFHOOK_UNDOC
 (stdarg_optimize_hook,

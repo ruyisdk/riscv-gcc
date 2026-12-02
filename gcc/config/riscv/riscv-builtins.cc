@@ -121,6 +121,9 @@ AVAIL (zbb64, TARGET_ZBB && TARGET_64BIT)
 AVAIL (zbb64_or_zbkb64, (TARGET_ZBKB || TARGET_ZBB) && TARGET_64BIT)
 AVAIL (zbb_or_zbkb, (TARGET_ZBKB || TARGET_ZBB))
 AVAIL (hint_pause, (!0))
+AVAIL (amept, TARGET_XAMEPTE)
+AVAIL (amept32, TARGET_XAMEPTE && !TARGET_64BIT)
+AVAIL (amept64, TARGET_XAMEPTE && TARGET_64BIT)
 
 // CORE-V AVAIL
 AVAIL (cvmac, TARGET_XCVMAC && !TARGET_64BIT)
@@ -172,6 +175,7 @@ AVAIL (andesbfhcvt, TARGET_XANDESBFHCVT)
 #define RISCV_ATYPE_SI intSI_type_node
 #define RISCV_ATYPE_DI intDI_type_node
 #define RISCV_ATYPE_VOID_PTR ptr_type_node
+#define RISCV_ATYPE_CONST_VOID_PTR const_ptr_type_node
 #define RISCV_ATYPE_INT_PTR integer_ptr_type_node
 #define RISCV_ATYPE_BF bfloat16_type_node
 #define RISCV_ATYPE_SF float_type_node
@@ -199,6 +203,11 @@ static struct riscv_builtin_description riscv_builtins[] = {
   DIRECT_BUILTIN (frflags, RISCV_USI_FTYPE, hard_float),
   DIRECT_BUILTIN (fsflags, RISCV_VOID_FTYPE_USI, hard_float),
   RISCV_BUILTIN (pause, "pause", RISCV_VOID_FTYPE, hint_pause),
+  RISCV_BUILTIN (amept_nlenbsi, "amept_nlenb", RISCV_USI_FTYPE, amept32),
+  RISCV_BUILTIN (amept_nlenbdi, "amept_nlenb", RISCV_UDI_FTYPE, amept64),
+  RISCV_BUILTIN (amept_rowssi, "amept_rows", RISCV_USI_FTYPE, amept32),
+  RISCV_BUILTIN (amept_rowsdi, "amept_rows", RISCV_UDI_FTYPE, amept64),
+  #include "riscv-amept-builtins.def"
 };
 
 /* Index I is the function declaration for riscv_builtins[I], or null if the
@@ -280,6 +289,7 @@ void
 riscv_init_builtins (void)
 {
   riscv_init_builtin_types ();
+  riscv_amept::init_builtins ();
   riscv_vector::init_builtins ();
 
   for (size_t i = 0; i < ARRAY_SIZE (riscv_builtins); i++)
@@ -315,6 +325,8 @@ riscv_builtin_decl (unsigned int code, bool initialize_p ATTRIBUTE_UNUSED)
 
     case RISCV_BUILTIN_VECTOR:
       return riscv_vector::builtin_decl (subcode, initialize_p);
+    case RISCV_BUILTIN_AMEPT:
+      return riscv_amept::builtin_decl (subcode);
     }
   return error_mark_node;
 }
@@ -387,6 +399,7 @@ riscv_gimple_fold_builtin (gimple_stmt_iterator *gsi)
   switch (code & RISCV_BUILTIN_CLASS)
     {
     case RISCV_BUILTIN_GENERAL:
+    case RISCV_BUILTIN_AMEPT:
       new_stmt = NULL;
       break;
 
@@ -416,6 +429,8 @@ riscv_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
     {
       case RISCV_BUILTIN_VECTOR:
 	return riscv_vector::expand_builtin (subcode, exp, target);
+      case RISCV_BUILTIN_AMEPT:
+	return riscv_amept::expand_builtin (subcode, exp, target);
       case RISCV_BUILTIN_GENERAL: {
 	const struct riscv_builtin_description *d = &riscv_builtins[subcode];
 

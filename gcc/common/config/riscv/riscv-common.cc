@@ -1164,6 +1164,18 @@ riscv_subset_list::check_conflict_ext ()
   if (!m_loc)
     return;
 
+  riscv_subset_t *zl = lookup ("xzl");
+  if (zl && (zl->major_version != 0 || zl->minor_version != 1))
+    error_at (*m_loc, "%<-march=%s%>: xzl requires experimental encoding version 0.1",
+	      m_arch);
+  for (riscv_subset_t *ext = m_head; ext; ext = ext->next)
+    if (ext->name.compare (0, 6, "xamept") == 0
+	&& (ext->major_version != 0 || ext->minor_version != 4))
+      error_at (*m_loc, "%<-march=%s%>: %s requires experimental encoding version 0.4",
+		m_arch, ext->name.c_str ());
+  if (lookup ("xamepte") && lookup ("ztt"))
+    error_at (*m_loc, "%<-march=%s%>: xamept and ztt cannot be mixed", m_arch);
+
   if (lookup ("zcf") && m_xlen == 64)
     error_at (*m_loc, "%<-march=%s%>: zcf extension supports in rv32 only",
 	      m_arch);

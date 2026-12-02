@@ -14789,20 +14789,39 @@ int_loc_descriptor (poly_int64 poly_i)
 	      int bias;
 	      unsigned int regno = targetm.dwarf_poly_indeterminate_value
 		(j, &factor, &bias);
+	      unsigned int power = targetm.dwarf_poly_indeterminate_power
+		? targetm.dwarf_poly_indeterminate_power (j) : 1;
+	      gcc_assert (power > 0);
 
-	      /* Add COEFF * ((REGNO / FACTOR) - BIAS) to the value:
-		 add COEFF * (REGNO / FACTOR) now and subtract
+	      /* Add COEFF * ((REGNO / FACTOR)^POWER - BIAS):
+		 add the powered term now and subtract
 		 COEFF * BIAS from the final constant part.  */
 	      constant -= coeff * bias;
 	      add_loc_descr (&ret, new_reg_loc_descr (regno, 0));
-	      if (coeff % factor == 0)
+	      if (power == 1 && coeff % factor == 0)
 		coeff /= factor;
-	      else
+	      else if (factor != 1)
 		{
 		  int amount = exact_log2 (factor);
 		  gcc_assert (amount >= 0);
 		  add_loc_descr (&ret, int_loc_descriptor (amount));
 		  add_loc_descr (&ret, new_loc_descr (DW_OP_shr, 0, 0));
+		}
+	      if (power == 2)
+		{
+		  add_loc_descr (&ret, new_loc_descr (DW_OP_dup, 0, 0));
+		  add_loc_descr (&ret, new_loc_descr (DW_OP_mul, 0, 0));
+		}
+	      else if (power > 2)
+		{
+		  add_loc_descr (&ret, new_loc_descr (DW_OP_dup, 0, 0));
+		  for (unsigned int k = 1; k < power; ++k)
+		    {
+		      add_loc_descr (&ret, new_loc_descr (DW_OP_over, 0, 0));
+		      add_loc_descr (&ret, new_loc_descr (DW_OP_mul, 0, 0));
+		    }
+		  add_loc_descr (&ret, new_loc_descr (DW_OP_swap, 0, 0));
+		  add_loc_descr (&ret, new_loc_descr (DW_OP_drop, 0, 0));
 		}
 	      if (coeff != 1)
 		{

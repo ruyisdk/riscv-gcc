@@ -175,13 +175,10 @@ enum rvv_builtin_partition
   NUM_RVV_EXT_PARTITIONS
 };
 
-/* Partition encoding for builtin function codes.
-     Bit 0:       RISCV_BUILTIN_VECTOR (class bit)
-     Bits 1-8:    Partition (rvv_builtin_partition enum)
-     Bits 9+:     Index within partition.
-     */
+/* Builtin codes contain the target class in the low RISCV_BUILTIN_SHIFT
+   bits, followed by the eight-bit partition and the per-partition index.  */
 const unsigned int RVV_EXT_PARTITION_BITS = 8;
-const unsigned int RVV_EXT_PARTITION_SHIFT = 1; /* Class Bit.  */
+const unsigned int RVV_EXT_PARTITION_SHIFT = RISCV_BUILTIN_SHIFT;
 const unsigned int RVV_SUBCODE_SHIFT = RVV_EXT_PARTITION_SHIFT
 				       + RVV_EXT_PARTITION_BITS;
 

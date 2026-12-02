@@ -11073,6 +11073,12 @@ pop_init_level (location_t loc, int implicit,
 	      error_init (loc, "invalid initializer");
 	      ret.value = error_mark_node;
 	    }
+	  else if (OPAQUE_TYPE_P (constructor_type))
+	    {
+	      error_init (loc, "empty initializer for opaque type %qT",
+			  constructor_type);
+	      ret.value = error_mark_node;
+	    }
 	  else if (TREE_CODE (constructor_type) == POINTER_TYPE)
 	    /* Ensure this is a null pointer constant in the case of a
 	       'constexpr' object initialized with {}.  */

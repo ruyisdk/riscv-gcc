@@ -58,6 +58,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "df.h"
 #include "function-abi.h"
 #include "diagnostic.h"
+#include "intl.h"
 #include "builtins.h"
 #include "predict.h"
 #include "tree-pass.h"
@@ -79,6 +80,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "tree-dfa.h"
 #include "target-globals.h"
 #include "riscv-v.h"
+#include "riscv-amept.h"
 #include "cgraph.h"
 #include "langhooks.h"
 #include "gimplify.h"
@@ -389,6 +391,16 @@ const enum reg_class riscv_regno_to_class[FIRST_PSEUDO_REGISTER] = {
   VD_REGS,	VD_REGS,	VD_REGS,	VD_REGS,
   VD_REGS,	VD_REGS,	VD_REGS,	VD_REGS,
   VD_REGS,	VD_REGS,	VD_REGS,	VD_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS, AMEPT_M_REGS,
+  AMEPT_ACC_REGS, AMEPT_ACC_REGS, AMEPT_ACC_REGS, AMEPT_ACC_REGS,
+  AMEPT_ACC_REGS, AMEPT_ACC_REGS, AMEPT_ACC_REGS, AMEPT_ACC_REGS,
 };
 
 /* RVV costs for VLS vector operations.   */
@@ -2063,9 +2075,36 @@ riscv_split_integer_cost (HOST_WIDE_INT val)
 static int
 riscv_integer_cost (HOST_WIDE_INT val, bool allow_new_pseudos)
 {
+  if (riscv_zl_const_p (GEN_INT (val)))
+    return sext_hwi (val, 46) == val ? 1 : 2;
   struct riscv_integer_op codes[RISCV_MAX_INTEGER_OPS];
   return MIN (riscv_build_integer (codes, val, VOIDmode, allow_new_pseudos),
 	      riscv_split_integer_cost (val));
+}
+
+bool
+riscv_zl_const_p (rtx value)
+{
+  if (!TARGET_XZL || !CONST_INT_P (value))
+    return false;
+  HOST_WIDE_INT val = INTVAL (value);
+  bool short_p = sext_hwi (val, 32) == val;
+  if (!short_p && !TARGET_64BIT)
+    return false;
+  bool pair_p = sext_hwi (val, 46) != val;
+  riscv_integer_op codes[RISCV_MAX_INTEGER_OPS];
+  int count = riscv_build_integer (codes, val, word_mode, false);
+  /* Under -Os, use a lower bound of two bytes per original instruction.  */
+  return count >= (optimize_size ? (short_p ? 3 : pair_p ? 6 : 4)
+				: pair_p ? 3 : 2);
+}
+
+bool
+riscv_zl_arith_p (rtx value)
+{
+  return TARGET_XZL && !TARGET_ZBS && !TARGET_ZBB
+	 && CONST_INT_P (value) && !SMALL_OPERAND (INTVAL (value))
+	 && sext_hwi (INTVAL (value), 26) == INTVAL (value);
 }
 
 /* Try to split a 64b integer into 32b parts, then reassemble.  */
@@ -2499,6 +2538,11 @@ riscv_valid_base_register_p (rtx x, machine_mode mode, bool strict_p)
 static bool
 riscv_valid_offset_p (rtx x, machine_mode mode)
 {
+  if (TARGET_XZL && CONST_INT_P (x)
+      && (mode == QImode || mode == HImode || mode == SImode
+	  || (TARGET_64BIT && mode == DImode))
+      && sext_hwi (INTVAL (x), 26) == INTVAL (x))
+    return true;
   /* Check that X is a signed 12-bit number.  */
   if (!const_arith_operand (x, Pmode))
     return false;
@@ -2764,6 +2808,14 @@ static bool
 riscv_classify_address (struct riscv_address_info *info, rtx x,
 			machine_mode mode, bool strict_p)
 {
+  if (riscv_amept::value_mode_p (mode))
+    {
+      info->type = ADDRESS_REG;
+      info->reg = x;
+      info->offset = const0_rtx;
+      return REG_P (x) && riscv_valid_base_register_p (x, mode, strict_p);
+    }
+
   if (th_classify_address (info, x, mode, strict_p))
     return true;
 
@@ -2914,6 +2966,13 @@ riscv_address_insns (rtx x, machine_mode mode, bool might_split_p)
 	 most expensive symbol.  This prevents constant propagation from
 	 preferring symbols over register plus offset.  */
       return 3;
+    }
+
+  if (riscv_amept::value_mode_p (mode))
+    {
+      unsigned int count = riscv_amept::m_nregs (mode)
+			   + riscv_amept::acc_nregs (mode);
+      return count == 1 ? 1 : 2 * count + 6;
     }
 
   /* BLKmode is used for single unaligned loads and stores and should
@@ -3129,6 +3188,9 @@ riscv_load_store_insns (rtx mem, rtx_insn *insn)
   gcc_assert (MEM_P (mem));
   mode = GET_MODE (mem);
 
+  if (riscv_amept::value_mode_p (mode))
+    return riscv_address_insns (XEXP (mem, 0), mode, true);
+
   /* Try to prove that INSN does not need to be split.  */
   might_split_p = true;
   if (GET_MODE_BITSIZE (mode).to_constant () <= 32)
@@ -3323,6 +3385,13 @@ riscv_split_symbol (rtx temp, rtx addr, machine_mode mode, rtx *low_out)
       || !riscv_split_symbol_type (symbol_type))
     return false;
 
+  if (riscv_zl_symbol_operand (addr, Pmode))
+    {
+      if (low_out)
+	*low_out = riscv_force_temporary (temp, addr);
+      return true;
+    }
+
   if (low_out)
     switch (symbol_type)
       {
@@ -3382,6 +3451,9 @@ riscv_split_symbol (rtx temp, rtx addr, machine_mode mode, rtx *low_out)
 static rtx
 riscv_add_offset (rtx temp, rtx reg, HOST_WIDE_INT offset)
 {
+  if (riscv_zl_arith_p (GEN_INT (offset)))
+    return riscv_force_temporary (temp,
+				 gen_rtx_PLUS (Pmode, reg, GEN_INT (offset)));
   if (!SMALL_OPERAND (offset))
     {
       rtx high;
@@ -3629,6 +3701,12 @@ riscv_move_integer (rtx temp, rtx dest, HOST_WIDE_INT value)
   rtx x = NULL_RTX;
 
   mode = GET_MODE (dest);
+  if ((mode == SImode || (TARGET_64BIT && mode == DImode))
+      && riscv_zl_const_p (GEN_INT (value)))
+    {
+      riscv_emit_set (dest, GEN_INT (value));
+      return;
+    }
   /* This originally passed in a mode prior to promotions, but what we really
      need to do is pass in the mode of the destination, that's what ultimately
      determines how a constant needs to be canonicalized.  */
@@ -3735,6 +3813,12 @@ static void
 riscv_legitimize_const_move (machine_mode mode, rtx dest, rtx src)
 {
   rtx base, offset;
+
+  if (mode == Pmode && riscv_zl_symbol_operand (src, mode))
+    {
+      riscv_emit_set (dest, src);
+      return;
+    }
 
   /* Split moves of big integers into smaller pieces.  */
   if (splittable_const_int_operand (src, mode))
@@ -3966,6 +4050,72 @@ riscv_expand_mult_with_const_int (machine_mode mode, rtx dest, rtx multiplicand,
   return false;
 }
 
+poly_int64
+riscv_amept_adjust_nunits (bool acc)
+{
+  unsigned int factor = 16 / riscv_amept_row_bits;
+  if (acc)
+    factor *= factor;
+  return poly_int64 (factor, 0, factor);
+}
+
+/* Accumulate FACTOR * TMP without requiring a third scratch register.  */
+static void
+riscv_amept_add_scaled (machine_mode mode, rtx dest, rtx tmp,
+			HOST_WIDE_INT factor)
+{
+  bool negative = factor < 0;
+  unsigned HOST_WIDE_INT bits = factor;
+  if (negative)
+    bits = -bits;
+  unsigned int previous = 0;
+  while (bits)
+    {
+      unsigned int bit = ctz_hwi (bits);
+      if (bit != previous)
+	riscv_expand_op (ASHIFT, mode, tmp, tmp, GEN_INT (bit - previous));
+      riscv_expand_op (negative ? MINUS : PLUS, mode, dest, dest, tmp);
+      previous = bit;
+      bits &= bits - 1;
+    }
+}
+
+static void
+riscv_amept_poly_move (machine_mode mode, rtx dest, rtx tmp, poly_int64 value)
+{
+  gcc_assert (TARGET_XAMEPTE && (TARGET_MUL || TARGET_ZMMUL));
+  gcc_assert (!reg_overlap_mentioned_p (dest, tmp));
+  bool wide = mode != Pmode;
+  gcc_assert (!wide || (!TARGET_64BIT && mode == DImode
+		       && can_create_pseudo_p ()));
+  rtx base = wide ? gen_reg_rtx (Pmode) : tmp;
+  emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (base)
+			: gen_riscv_amept_nlenbsi (base));
+  riscv_expand_op (LSHIFTRT, Pmode, base, base, GEN_INT (3));
+  if (wide)
+    emit_insn (gen_umulsidi3 (tmp, base, base));
+  else
+    riscv_expand_op (MULT, mode, tmp, tmp, tmp);
+
+  unsigned HOST_WIDE_INT constant = value.coeffs[0];
+  constant -= (unsigned HOST_WIDE_INT) value.coeffs[1];
+  constant -= (unsigned HOST_WIDE_INT) value.coeffs[2];
+  riscv_emit_move (dest, gen_int_mode (constant, mode));
+  riscv_amept_add_scaled (mode, dest, tmp, value.coeffs[2]);
+
+  if (value.coeffs[1])
+    {
+      gcc_assert (TARGET_VECTOR && BYTES_PER_RISCV_VECTOR.coeffs[1]);
+      emit_move_insn (base, gen_int_mode (BYTES_PER_RISCV_VECTOR, Pmode));
+      unsigned int shift = exact_log2 (BYTES_PER_RISCV_VECTOR.coeffs[1]);
+      if (shift)
+	riscv_expand_op (LSHIFTRT, Pmode, base, base, GEN_INT (shift));
+      if (wide)
+	convert_move (tmp, base, true);
+      riscv_amept_add_scaled (mode, dest, tmp, value.coeffs[1]);
+    }
+}
+
 /* Analyze src and emit const_poly_int mov sequence.
 
    Essentially we want to generate (set (dest) (src)), where SRC is
@@ -3976,6 +4126,11 @@ void
 riscv_legitimize_poly_move (machine_mode mode, rtx dest, rtx tmp, rtx src)
 {
   poly_int64 value = rtx_to_poly_int64 (src);
+  if (value.coeffs[2])
+    {
+      riscv_amept_poly_move (mode, dest, tmp, value);
+      return;
+    }
   /* It use HOST_WIDE_INT instead of int since 32bit type is not enough
      for e.g. (const_poly_int:DI [549755813888, 549755813888]).  */
   HOST_WIDE_INT offset = value.coeffs[0];
@@ -4086,6 +4241,37 @@ riscv_legitimize_poly_move (machine_mode mode, rtx dest, rtx tmp, rtx src)
     }
 }
 
+void
+riscv_amept_split_whole_move (rtx *operands)
+{
+  bool load = MEM_P (operands[1]);
+  rtx mem = operands[load ? 1 : 0];
+  rtx reg = operands[load ? 0 : 1];
+  machine_mode mode = GET_MODE (reg);
+  unsigned int count = riscv_amept::m_nregs (mode);
+  machine_mode unit_mode = E_AMEPTM1mode;
+  if (!count)
+    {
+      count = riscv_amept::acc_nregs (mode);
+      unit_mode = E_AMEPTA1mode;
+    }
+  gcc_assert (count > 1 && reload_completed);
+  rtx size = operands[2], addr = operands[3];
+  gcc_assert (!reg_overlap_mentioned_p (size, mem)
+	      && !reg_overlap_mentioned_p (addr, mem));
+  poly_int64 bytes = GET_MODE_SIZE (unit_mode);
+  riscv_legitimize_poly_move (Pmode, size, addr, gen_int_mode (bytes, Pmode));
+  emit_move_insn (addr, XEXP (mem, 0));
+  for (unsigned int i = 0; i < count; ++i)
+    {
+      rtx part = gen_rtx_REG (unit_mode, REGNO (reg) + i);
+      rtx memory = adjust_automodify_address_nv (mem, unit_mode, addr, bytes * i);
+      emit_move_insn (load ? part : memory, load ? memory : part);
+      if (i + 1 < count)
+	emit_insn (gen_add3_insn (addr, addr, size));
+    }
+}
+
 /* Take care below subreg const_poly_int move:
 
    1. (set (subreg:DI (reg:TI 237) 8)
@@ -4146,7 +4332,14 @@ riscv_legitimize_move (machine_mode mode, rtx dest, rtx src)
 	  return true;
 	}
       poly_int64 value = rtx_to_poly_int64 (src);
-      if (!value.is_constant () && !TARGET_VECTOR)
+      if (value.coeffs[2]
+	  && (!TARGET_XAMEPTE || !(TARGET_MUL || TARGET_ZMMUL)))
+	{
+	  error ("dynamic AMEPT sizes require %<xamept0p4%> and %<m%> or %<zmmul%>");
+	  emit_move_insn (dest, CONST0_RTX (mode));
+	  return true;
+	}
+      if (value.coeffs[1] && !TARGET_VECTOR)
 	{
 	  riscv_report_v_required ();
 	  return false;
@@ -7773,6 +7966,10 @@ riscv_libcall_value (machine_mode mode, const_rtx fun ATTRIBUTE_UNUSED)
 static bool
 riscv_pass_by_reference (cumulative_args_t cum_v, const function_arg_info &arg)
 {
+  if (riscv_amept::type_p (arg.type))
+    /* Intrinsic results are register values; ameptcheck rejects ordinary
+       calls and definitions with typed parameters or returns.  */
+    return false;
   HOST_WIDE_INT size = arg.type_size_in_bytes ().to_constant ();
   struct riscv_arg_info info;
   CUMULATIVE_ARGS *cum = get_cumulative_args (cum_v);
@@ -9617,6 +9814,9 @@ riscv_can_inline_p (tree caller, tree callee)
   struct cl_target_option *callee_opts = TREE_TARGET_OPTION (callee_tree);
   struct cl_target_option *caller_opts = TREE_TARGET_OPTION (caller_tree);
 
+  if (callee_opts->x_riscv_amept_row_bits != caller_opts->x_riscv_amept_row_bits)
+    return false;
+
   /* Callee and caller should have the same target options.  */
   int callee_target_flags = callee_opts->x_target_flags;
   int caller_target_flags = caller_opts->x_target_flags;
@@ -10033,7 +10233,7 @@ riscv_first_stack_step (struct riscv_frame_info *frame, poly_int64 remaining_siz
   if (!remaining_size.is_constant ())
     remaining_const_size
       = riscv_stack_align (remaining_size.coeffs[0])
-	- riscv_stack_align (remaining_size.coeffs[1]);
+	- riscv_stack_align (remaining_size.coeffs[1] + remaining_size.coeffs[2]);
   else
     remaining_const_size = remaining_size.to_constant ();
 
@@ -10230,7 +10430,74 @@ riscv_allocate_and_probe_stack_loop (rtx tmp, enum rtx_code code,
   emit_insn (gen_blockage ());
 }
 
-/* Adjust scalable frame of vector for prologue && epilogue. */
+static bool
+riscv_amept_function_uses_values_p ()
+{
+  if (TARGET_XAMEPTE)
+    for (int regno = FIRST_PSEUDO_REGISTER; regno < max_reg_num (); ++regno)
+      if (regno_reg_rtx[regno]
+	  && riscv_amept::value_mode_p (GET_MODE (regno_reg_rtx[regno])))
+	return true;
+  return false;
+}
+
+static void
+riscv_amept_frame_assert (rtx_code code, rtx lhs, rtx rhs)
+{
+  rtx condition = gen_rtx_fmt_ee (reverse_condition (code), VOIDmode, lhs, rhs);
+  emit_insn (gen_riscv_amept_stack_check (Pmode, condition, lhs, rhs));
+}
+
+/* Bound each nonnegative term before evaluating the sum in Pmode.  */
+void
+riscv_amept_frame_size (rtx size, rtx tmp, poly_int64 offset)
+{
+  HOST_WIDE_INT constant = offset.coeffs[0] - offset.coeffs[1] - offset.coeffs[2];
+  unsigned HOST_WIDE_INT maximum = (HOST_WIDE_INT_1U << (BITS_PER_WORD - 1)) - 1;
+  if (!(TARGET_MUL || TARGET_ZMMUL) || constant < 0
+      || offset.coeffs[1] < 0 || offset.coeffs[2] <= 0
+      || (unsigned HOST_WIDE_INT) constant > maximum)
+    {
+      error ("unsupported AMEPT stack size or missing %<m%>/%<zmmul%>");
+      emit_move_insn (size, const0_rtx);
+      return;
+    }
+  unsigned HOST_WIDE_INT limit = maximum - constant;
+  unsigned HOST_WIDE_INT quotient = limit / offset.coeffs[2];
+  unsigned HOST_WIDE_INT low = 0, high = HOST_WIDE_INT_1U << (HOST_BITS_PER_WIDE_INT / 2);
+  while (low + 1 < high)
+    {
+      unsigned HOST_WIDE_INT middle = low + (high - low) / 2;
+      if (middle <= quotient / middle)
+	low = middle;
+      else
+	high = middle;
+    }
+  emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (tmp)
+			: gen_riscv_amept_nlenbsi (tmp));
+  emit_move_insn (size, gen_int_mode (low * 8, Pmode));
+  riscv_amept_frame_assert (LEU, tmp, size);
+  if (offset.coeffs[1])
+    {
+      emit_move_insn (tmp, gen_int_mode (BYTES_PER_RISCV_VECTOR, Pmode));
+      riscv_expand_op (LSHIFTRT, Pmode, tmp, tmp,
+	GEN_INT (exact_log2 (BYTES_PER_RISCV_VECTOR.coeffs[1])));
+      emit_move_insn (size, gen_int_mode (limit / offset.coeffs[1], Pmode));
+      riscv_amept_frame_assert (LEU, tmp, size);
+    }
+  riscv_legitimize_poly_move (Pmode, size, tmp, gen_int_mode (offset, Pmode));
+  emit_move_insn (tmp, gen_int_mode (maximum, Pmode));
+  riscv_amept_frame_assert (LEU, size, tmp);
+  riscv_amept_frame_assert (LEU, size, stack_pointer_rtx);
+  if (crtl->limit_stack)
+    {
+      emit_move_insn (tmp, stack_limit_rtx);
+      riscv_amept_frame_assert (GEU, stack_pointer_rtx, tmp);
+      emit_insn (gen_sub3_insn (tmp, stack_pointer_rtx, tmp));
+      riscv_amept_frame_assert (LEU, size, tmp);
+    }
+  emit_insn (gen_blockage ());
+}
 
 static void
 riscv_v_adjust_scalable_frame (rtx target, poly_int64 offset, bool epilogue)
@@ -10239,8 +10506,11 @@ riscv_v_adjust_scalable_frame (rtx target, poly_int64 offset, bool epilogue)
   rtx adjust_size = RISCV_PROLOGUE_TEMP2 (Pmode);
   rtx insn, dwarf, adjust_frame_rtx;
 
-  riscv_legitimize_poly_move (Pmode, adjust_size, tmp,
-			      gen_int_mode (offset, Pmode));
+  if (offset.coeffs[2] && !epilogue)
+    riscv_amept_frame_size (adjust_size, tmp, offset);
+  else
+    riscv_legitimize_poly_move (Pmode, adjust_size, tmp,
+				gen_int_mode (offset, Pmode));
 
   /* If doing stack clash protection then we use a loop to allocate and probe
      the stack.  */
@@ -10281,8 +10551,18 @@ riscv_v_adjust_scalable_frame (rtx target, poly_int64 offset, bool epilogue)
 	  RTX_FRAME_RELATED_P (insn) = 1;
 	}
 
+      rtx_code_label *residual = NULL;
+      if (offset.coeffs[2])
+	{
+	  residual = gen_label_rtx ();
+	  emit_move_insn (tmp, GEN_INT (min_probe_threshold));
+	  riscv_expand_conditional_branch (residual, LTU, adjust_size, tmp);
+	  JUMP_LABEL (get_last_insn ()) = residual;
+	}
       riscv_allocate_and_probe_stack_loop (tmp, GE, adjust_size, tmp, true,
 					   min_probe_threshold);
+      if (residual)
+	emit_label (residual);
 
       /* Allocate the residual.  */
       insn = emit_insn (gen_sub3_insn (target, target, adjust_size));
@@ -10304,6 +10584,9 @@ riscv_v_adjust_scalable_frame (rtx target, poly_int64 offset, bool epilogue)
     insn = gen_sub3_insn (target, target, adjust_size);
 
   insn = emit_insn (insn);
+
+  if (offset.coeffs[2] && frame_pointer_needed)
+    return;
 
   RTX_FRAME_RELATED_P (insn) = 1;
 
@@ -10536,6 +10819,21 @@ riscv_expand_prologue (void)
   if (cfun->machine->naked_p)
     return;
 
+  if (riscv_amept_function_uses_values_p () && !TARGET_XAMEPTC)
+    {
+      rtx rows = RISCV_PROLOGUE_TEMP (Pmode);
+      rtx bytes = RISCV_PROLOGUE_TEMP2 (Pmode);
+      emit_insn (TARGET_64BIT ? gen_riscv_amept_rowsdi (rows)
+			      : gen_riscv_amept_rowssi (rows));
+      emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (bytes)
+			      : gen_riscv_amept_nlenbsi (bytes));
+      riscv_expand_op (LSHIFTRT, Pmode, rows, rows,
+		      GEN_INT (6 - exact_log2 (riscv_amept_row_bits)));
+      riscv_expand_op (LSHIFTRT, Pmode, bytes, bytes, GEN_INT (3));
+      riscv_amept_frame_assert (EQ, rows, bytes);
+      emit_insn (gen_blockage ());
+    }
+
   if (need_shadow_stack_push_pop_p ())
     emit_insn (gen_sspush (Pmode, gen_rtx_REG (Pmode, RETURN_ADDR_REGNUM)));
 
@@ -10658,6 +10956,13 @@ riscv_expand_prologue (void)
   /* Allocate the rest of the frame.  */
   if (known_gt (remaining_size, 0))
     {
+      if (remaining_size.coeffs[2])
+	{
+	  riscv_v_adjust_scalable_frame (stack_pointer_rtx, remaining_size, false);
+	  riscv_emit_stack_tie (hard_frame_pointer_rtx);
+	  emit_insn (gen_riscv_amept_raw_fence ());
+	  return;
+	}
       /* Two step adjustment:
 	 1.scalable frame. 2.constant frame.  */
       poly_int64 scalable_frame (0, 0);
@@ -10665,7 +10970,7 @@ riscv_expand_prologue (void)
 	{
 	  /* First for scalable frame.  */
 	  poly_int64 scalable_frame = remaining_size;
-	  scalable_frame.coeffs[0] = remaining_size.coeffs[1];
+	  scalable_frame.coeffs[0] = remaining_size.coeffs[1] + remaining_size.coeffs[2];
 	  riscv_v_adjust_scalable_frame (stack_pointer_rtx, scalable_frame, false);
 	  remaining_size -= scalable_frame;
 	}
@@ -10824,6 +11129,9 @@ riscv_expand_epilogue (int style)
   /* Reset the epilogue cfa info before starting to emit the epilogue.  */
   epilogue_cfa_sp_offset = 0;
 
+  if (frame->total_size.coeffs[2])
+    emit_insn (gen_riscv_amept_raw_fence ());
+
   /* Move past any dynamic stack allocations.  */
   if (cfun->calls_alloca)
     {
@@ -10876,9 +11184,11 @@ riscv_expand_epilogue (int style)
       rtx cfa_adjust_rtx = gen_rtx_SET (stack_pointer_rtx, cfa_adjust_value);
       dwarf = alloc_reg_note (REG_CFA_ADJUST_CFA, cfa_adjust_rtx, dwarf);
 
-      RTX_FRAME_RELATED_P (insn) = 1;
-
-      REG_NOTES (insn) = dwarf;
+      if (!frame->total_size.coeffs[2])
+	{
+	  RTX_FRAME_RELATED_P (insn) = 1;
+	  REG_NOTES (insn) = dwarf;
+	}
 
       if (sum_of_two_s12)
 	{
@@ -10929,7 +11239,7 @@ riscv_expand_epilogue (int style)
       if (!step1.is_constant ())
 	{
 	  poly_int64 scalable_frame = step1;
-	  scalable_frame.coeffs[0] = step1.coeffs[1];
+	  scalable_frame.coeffs[0] = step1.coeffs[1] + step1.coeffs[2];
 	  riscv_v_adjust_scalable_frame (stack_pointer_rtx, scalable_frame,
 					 true);
 	  step1 -= scalable_frame;
@@ -11006,6 +11316,8 @@ riscv_expand_epilogue (int style)
 
   /* Restore the registers.  */
   riscv_for_each_saved_v_reg (step2, riscv_restore_reg, false);
+  if (frame->total_size.coeffs[2] && frame_pointer_needed)
+    epilogue_cfa_sp_offset = step2;
   riscv_for_each_saved_reg (frame->total_size - step2 - libcall_size
 			      - multipop_size,
 			    riscv_restore_reg, true, style == EXCEPTION_RETURN,
@@ -11474,6 +11786,9 @@ static bool
 riscv_secondary_memory_needed (machine_mode mode, reg_class_t class1,
 			       reg_class_t class2)
 {
+  if (riscv_amept::value_mode_p (mode))
+    return class1 != class2;
+
   bool class1_is_fpr = reg_class_subset_p (class1, FP_REGS);
   bool class2_is_fpr = reg_class_subset_p (class2, FP_REGS);
   return (!riscv_vector_mode_p (mode)
@@ -11489,6 +11804,10 @@ int
 riscv_register_move_cost (machine_mode mode,
 			  reg_class_t from, reg_class_t to)
 {
+  if (riscv_amept::value_mode_p (mode))
+    return (from == to ? 2 : 8)
+      * (riscv_amept::m_nregs (mode) + riscv_amept::acc_nregs (mode));
+
   bool from_is_fpr = reg_class_subset_p (from, FP_REGS);
   bool from_is_gpr = reg_class_subset_p (from, GR_REGS);
   bool to_is_fpr = reg_class_subset_p (to, FP_REGS);
@@ -11524,6 +11843,12 @@ riscv_register_move_cost (machine_mode mode,
 unsigned int
 riscv_hard_regno_nregs (unsigned int regno, machine_mode mode)
 {
+  if (riscv_amept::value_mode_p (mode))
+    return riscv_amept::m_nregs (mode) + riscv_amept::acc_nregs (mode);
+
+  if (AMEPT_M_REG_P (regno) || AMEPT_ACC_REG_P (regno))
+    return 1;
+
   if (riscv_vla_mode_p (mode))
     {
       /* Handle fractional LMUL, it only occupy part of vector register but
@@ -11582,6 +11907,23 @@ riscv_hard_regno_nregs (unsigned int regno, machine_mode mode)
 static bool
 riscv_hard_regno_mode_ok (unsigned int regno, machine_mode mode)
 {
+  if (AMEPT_M_REG_P (regno))
+    {
+      unsigned int nregs = riscv_amept::m_nregs (mode);
+      return TARGET_XAMEPTE && nregs && (nregs == 1 || TARGET_XAMEPTG)
+	&& regno % nregs == 0
+	&& AMEPT_M_REG_P (regno + nregs - 1);
+    }
+  if (AMEPT_ACC_REG_P (regno))
+    {
+      unsigned int nregs = riscv_amept::acc_nregs (mode);
+      return TARGET_XAMEPTE && nregs && regno % nregs == 0
+	&& regno + nregs <= AMEPT_ACC_REG_FIRST + (TARGET_XAMEPTC ? 8 : 4)
+	&& AMEPT_ACC_REG_P (regno + nregs - 1);
+    }
+  if (riscv_amept::value_mode_p (mode))
+    return false;
+
   unsigned int nregs = riscv_hard_regno_nregs (regno, mode);
 
   if (GP_REG_P (regno))
@@ -11655,6 +11997,9 @@ riscv_hard_regno_mode_ok (unsigned int regno, machine_mode mode)
 static bool
 riscv_modes_tieable_p (machine_mode mode1, machine_mode mode2)
 {
+  if (riscv_amept::value_mode_p (mode1) || riscv_amept::value_mode_p (mode2))
+    return mode1 == mode2;
+
   /* We don't allow different REG_CLASS modes tieable since it
      will cause ICE in register allocation (RA).
      E.g. V2SI and DI are not tieable.  */
@@ -11697,6 +12042,9 @@ riscv_modes_tieable_p (machine_mode mode1, machine_mode mode2)
 static unsigned char
 riscv_class_max_nregs (reg_class_t rclass, machine_mode mode)
 {
+  if (riscv_amept::value_mode_p (mode))
+    return riscv_amept::m_nregs (mode) + riscv_amept::acc_nregs (mode);
+
   if (reg_class_subset_p (rclass, FP_REGS))
     return riscv_hard_regno_nregs (FP_REG_FIRST, mode);
 
@@ -12504,6 +12852,14 @@ riscv_override_options_after_change (void)
 void
 riscv_option_override (void)
 {
+  if (riscv_amept_row_bits != 2 && riscv_amept_row_bits != 4
+      && riscv_amept_row_bits != 8 && riscv_amept_row_bits != 16)
+    {
+      error ("%<-mamept-row-bits-per-n=%> must be 2, 4, 8, or 16");
+      riscv_amept_row_bits = 16;
+    }
+  if (riscv_amept_row_bits != 16 && (!TARGET_XAMEPTE || TARGET_XAMEPTC))
+    error ("short AME rows require the embedded extension without xameptc");
 #ifdef SUBTARGET_OVERRIDE_OPTIONS
   SUBTARGET_OVERRIDE_OPTIONS;
 #endif
@@ -12724,6 +13080,10 @@ riscv_option_restore (struct gcc_options *opts,
 		      struct gcc_options * /* opts_set */,
 		      struct cl_target_option * /* ptr */)
 {
+  if (target_option_default_node
+      && opts->x_riscv_amept_row_bits
+	 != TREE_TARGET_OPTION (target_option_default_node)->x_riscv_amept_row_bits)
+    error ("incompatible AMEPT row geometry; use the same %<-mamept-row-bits-per-n=%> for all LTO units and the link");
   riscv_override_options_internal (opts);
 }
 
@@ -12767,6 +13127,13 @@ riscv_option_print (FILE *file, int indent, struct cl_target_option *ptr)
 static void
 riscv_conditional_register_usage (void)
 {
+  if (!TARGET_XAMEPTE)
+    for (int regno = AMEPT_M_REG_FIRST; regno <= AMEPT_ACC_REG_LAST; ++regno)
+      fixed_regs[regno] = call_used_regs[regno] = 1;
+  else if (!TARGET_XAMEPTC)
+    for (int regno = AMEPT_ACC_REG_FIRST + 4; regno <= AMEPT_ACC_REG_LAST; ++regno)
+      fixed_regs[regno] = call_used_regs[regno] = 1;
+
   /* We have only x0~x15 on RV32E/RV64E.  */
   if (TARGET_RVE)
     {
@@ -13304,6 +13671,16 @@ riscv_reorg (void)
   /* Do nothing unless we have -msave-restore */
   if (TARGET_SAVE_RESTORE)
     riscv_remove_unneeded_save_restore_calls ();
+
+  /* Order matrix spills and reloads with a callee's scalar memory stream.  */
+  if (riscv_amept_function_uses_values_p ())
+    for (rtx_insn *insn = get_insns (); insn; insn = NEXT_INSN (insn))
+      if (CALL_P (insn))
+	{
+	  emit_insn_before (gen_riscv_amept_raw_fence (), insn);
+	  if (!SIBLING_CALL_P (insn) && !find_reg_note (insn, REG_NORETURN, NULL_RTX))
+	    emit_insn_after (gen_riscv_amept_raw_fence (), insn);
+	}
 }
 
 /* Return nonzero if register FROM_REGNO can be renamed to register
@@ -13450,6 +13827,8 @@ riscv_asan_dynamic_shadow_offset_p (void)
 static const char *
 riscv_mangle_type (const_tree type)
 {
+  if (riscv_amept::type_p (type))
+    return riscv_amept::mangle_type (type);
   /* Half-precision float, _Float16 is "DF16_" and __bf16 is "DF16b".  */
   if (SCALAR_FLOAT_TYPE_P (type) && TYPE_PRECISION (type) == 16)
     {
@@ -13643,7 +14022,17 @@ static bool
 riscv_verify_type_context (location_t loc, type_context_kind context,
 			   const_tree type, bool silent_p)
 {
-  return riscv_vector::verify_type_context (loc, context, type, silent_p);
+  return riscv_amept::verify_type_context (loc, context, type, silent_p)
+    && riscv_vector::verify_type_context (loc, context, type, silent_p);
+}
+
+static const char *
+riscv_invalid_conversion (const_tree from, const_tree to)
+{
+  if ((riscv_amept::type_p (from) || riscv_amept::type_p (to))
+      && TYPE_MAIN_VARIANT (from) != TYPE_MAIN_VARIANT (to))
+    return N_("invalid conversion involving an AMEPT typed value");
+  return NULL;
 }
 
 /* Implement TARGET_VECTOR_ALIGNMENT.  */
@@ -13669,6 +14058,11 @@ riscv_vector_alignment (const_tree type)
 poly_uint64
 riscv_regmode_natural_size (machine_mode mode)
 {
+  if (riscv_amept::m_nregs (mode))
+    return GET_MODE_SIZE (E_AMEPTM1mode);
+  if (riscv_amept::acc_nregs (mode))
+    return GET_MODE_SIZE (E_AMEPTA1mode);
+
   /* The natural size for RVV data modes is one RVV data vector,
      and similarly for predicates.  We can't independently modify
      anything smaller than that.  */
@@ -13695,6 +14089,12 @@ static unsigned int
 riscv_dwarf_poly_indeterminate_value (unsigned int i, unsigned int *factor,
 				      int *offset)
 {
+  if (i == 2)
+    {
+      *factor = 8;
+      *offset = 1;
+      return RISCV_DWARF_AMEPT_NLENB;
+    }
   /* Polynomial invariant 1 == (VLENB / BYTES_PER_RISCV_VECTOR) - 1.
      1. TARGET_MIN_VLEN == 32, polynomial invariant 1 == (VLENB / 4) - 1.
      2. TARGET_MIN_VLEN > 32, polynomial invariant 1 == (VLENB / 8) - 1.
@@ -13710,6 +14110,12 @@ riscv_dwarf_poly_indeterminate_value (unsigned int i, unsigned int *factor,
 
   *offset = 1;
   return RISCV_DWARF_VLENB;
+}
+
+static unsigned int
+riscv_dwarf_poly_indeterminate_power (unsigned int i)
+{
+  return i == 2 ? 2 : 1;
 }
 
 /* Implement TARGET_ESTIMATED_POLY_VALUE.  */
@@ -14346,6 +14752,8 @@ riscv_vectorize_vec_perm_const (machine_mode vmode, machine_mode op_mode,
 static bool
 riscv_frame_pointer_required (void)
 {
+  if (riscv_amept_function_uses_values_p ())
+    return true;
   return riscv_save_frame_pointer && !crtl->is_leaf;
 }
 
@@ -16082,6 +16490,12 @@ bool need_shadow_stack_push_pop_p ()
 bool
 synthesize_ior_xor (rtx_code code, rtx operands[3])
 {
+  if (GET_MODE (operands[0]) == word_mode && riscv_zl_arith_p (operands[2]))
+    {
+      riscv_emit_set (operands[0], gen_rtx_fmt_ee (code, word_mode,
+						operands[1], operands[2]));
+      return true;
+    }
   /* Trivial cases that don't need synthesis.  */
   if (SMALL_OPERAND (INTVAL (operands[2]))
      || (TARGET_ZBS
@@ -16326,6 +16740,13 @@ synthesize_ior_xor (rtx_code code, rtx operands[3])
 bool
 synthesize_and (rtx operands[3])
 {
+  if (GET_MODE (operands[0]) == word_mode && riscv_zl_arith_p (operands[2])
+      && UINTVAL (operands[2]) != GET_MODE_MASK (HImode))
+    {
+      riscv_emit_set (operands[0], gen_rtx_AND (word_mode, operands[1],
+					     operands[2]));
+      return true;
+    }
   /* Trivial cases that don't need synthesis.  */
   if (SMALL_OPERAND (INTVAL (operands[2]))
      || (TARGET_ZBS && not_single_bit_mask_operand (operands[2], word_mode)))
@@ -16614,6 +17035,12 @@ synthesize_and (rtx operands[3])
 bool
 synthesize_add (rtx operands[3])
 {
+  if (GET_MODE (operands[0]) == word_mode && riscv_zl_arith_p (operands[2]))
+    {
+      riscv_emit_set (operands[0], gen_rtx_PLUS (word_mode, operands[1],
+					      operands[2]));
+      return true;
+    }
   /* Trivial cases that don't need synthesis.  */
   if (SMALL_OPERAND (INTVAL (operands[2])))
     return false;
@@ -17233,6 +17660,9 @@ riscv_memtag_tag_bitsize ()
 #undef TARGET_VERIFY_TYPE_CONTEXT
 #define TARGET_VERIFY_TYPE_CONTEXT riscv_verify_type_context
 
+#undef TARGET_INVALID_CONVERSION
+#define TARGET_INVALID_CONVERSION riscv_invalid_conversion
+
 #undef TARGET_ESTIMATED_POLY_VALUE
 #define TARGET_ESTIMATED_POLY_VALUE riscv_estimated_poly_value
 
@@ -17250,6 +17680,9 @@ riscv_memtag_tag_bitsize ()
 
 #undef TARGET_DWARF_POLY_INDETERMINATE_VALUE
 #define TARGET_DWARF_POLY_INDETERMINATE_VALUE riscv_dwarf_poly_indeterminate_value
+
+#undef TARGET_DWARF_POLY_INDETERMINATE_POWER
+#define TARGET_DWARF_POLY_INDETERMINATE_POWER riscv_dwarf_poly_indeterminate_power
 
 #undef TARGET_ZERO_CALL_USED_REGS
 #define TARGET_ZERO_CALL_USED_REGS riscv_zero_call_used_regs

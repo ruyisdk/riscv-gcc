@@ -176,6 +176,10 @@ momit-leaf-frame-pointer
 Target Mask(OMIT_LEAF_FRAME_POINTER) Save
 Omit the frame pointer in leaf functions.
 
+mamept-row-bits-per-n=
+Target RejectNegative Joined UInteger Var(riscv_amept_row_bits) Init(16) Save
+Set the embedded AME row-width/N ratio (2, 4, 8, or 16).
+
 TargetVariable
 int riscv_isa_flags
 

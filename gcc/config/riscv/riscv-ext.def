@@ -2227,6 +2227,7 @@ DEFINE_RISCV_EXT(
 
 
 #include "riscv-ext-corev.def"
+#include "riscv-ext-amept.def"
 #include "riscv-ext-sifive.def"
 #include "riscv-ext-thead.def"
 #include "riscv-ext-ventana.def"

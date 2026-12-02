@@ -3442,6 +3442,14 @@ A target only needs to define this hook if it sets
 @samp{NUM_POLY_INT_COEFFS} to a value greater than 1.
 @end deftypefn
 
+@deftypefn {Target Hook} {unsigned int} TARGET_DWARF_POLY_INDETERMINATE_POWER (unsigned int @var{i})
+Return the positive integer exponent for @code{poly_int} indeterminate
+@var{i}.  If defined, the expression supplied by
+@code{TARGET_DWARF_POLY_INDETERMINATE_VALUE} becomes
+@samp{(value_of(R) / factor) ** power - offset}.  The default exponent
+is one.  The exponent is applied before subtracting the offset.
+@end deftypefn
+
 @defmac INCOMING_FRAME_SP_OFFSET
 A C expression whose value is an integer giving the offset, in bytes,
 from the value of the stack pointer register to the top of the stack

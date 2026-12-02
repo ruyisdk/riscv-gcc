@@ -2347,6 +2347,13 @@ process_init_constructor (tree type, tree init, int nested, int flags,
 
   gcc_assert (BRACE_ENCLOSED_INITIALIZER_P (init));
 
+  if (OPAQUE_TYPE_P (type))
+    {
+      if (complain & tf_error)
+	error ("brace-enclosed initializer for opaque type %qT", type);
+      return error_mark_node;
+    }
+
   if (TREE_CODE (type) == ARRAY_TYPE || VECTOR_TYPE_P (type))
     picflags = process_init_constructor_array (type, init, nested, flags,
 					       complain);

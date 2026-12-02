@@ -4701,6 +4701,27 @@ test_general ()
   test_known_size_p<N, C, T> ();
 }
 
+/* Test conservative equality with two independent indeterminates.  */
+
+template<typename C>
+static void
+test_maybe_eq_3 ()
+{
+  typedef poly_helper<poly_int<3, C> > p;
+  typedef coeff_helper<C> ch;
+  ASSERT_TRUE (maybe_eq (p::make (32, 0, 32), ch::make (288)));
+  ASSERT_FALSE (maybe_eq (p::make (32, 0, 32), ch::make (289)));
+  ASSERT_TRUE (maybe_eq (ch::make (288), p::make (32, 0, 32)));
+  ASSERT_FALSE (maybe_eq (ch::make (289), p::make (32, 0, 32)));
+  ASSERT_TRUE (maybe_eq (p::make (8, 8, 0), p::make (32, 0, 32)));
+  ASSERT_FALSE (maybe_eq (p::make (8, 8, 0), p::make (32, 8, 32)));
+  ASSERT_FALSE (maybe_eq (p::make (32, 8, 32), p::make (8, 8, 0)));
+  ASSERT_TRUE (maybe_eq (p::make (32, 8, 32), p::make (32, 0, 0)));
+  ASSERT_FALSE (maybe_eq (p::make (2, 7, 5), p::make (3, 7, 5)));
+  ASSERT_FALSE (maybe_eq (p::make (2, 7, 5), p::make (3, 7, 7)));
+  ASSERT_TRUE (maybe_eq (p::make (2, 7, 5), p::make (3, 8, 4)));
+}
+
 /* Test things that work for poly_int<2, C>, given that C is signed.  */
 
 template<typename C>
@@ -4708,6 +4729,7 @@ static void
 test_ordered_2 ()
 {
   test_maybe_eq_2<C> ();
+  test_maybe_eq_3<C> ();
   test_known_ne_2<C> ();
 }
 

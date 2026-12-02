@@ -1,0 +1,18 @@
+/* Explicitly typed AME raw builtin descriptions.
+   Copyright (C) 2026 Free Software Foundation, Inc.
+   This file is part of GCC, distributed under GPL version 3 or
+   (at your option) any later version.  See COPYING3.  */
+
+#define AMEPT_MEMORY(NAME, PTR) \
+  RISCV_BUILTIN (amept_raw_ ## NAME ## si, "amept_raw_" #NAME, \
+		 RISCV_VOID_FTYPE_USI_ ## PTR ## _USI, amept32), \
+  RISCV_BUILTIN (amept_raw_ ## NAME ## di, "amept_raw_" #NAME, \
+		 RISCV_VOID_FTYPE_USI_ ## PTR ## _UDI, amept64)
+AMEPT_MEMORY (load_i8, CONST_VOID_PTR),
+AMEPT_MEMORY (load_t_i8, CONST_VOID_PTR),
+AMEPT_MEMORY (store_i32, VOID_PTR),
+#undef AMEPT_MEMORY
+DIRECT_BUILTIN (amept_raw_zero, RISCV_VOID_FTYPE_USI, amept),
+DIRECT_BUILTIN (amept_raw_mmacc_i8_i32, RISCV_VOID_FTYPE_USI_USI_USI, amept),
+DIRECT_BUILTIN (amept_raw_fence, RISCV_VOID_FTYPE, amept),
+DIRECT_BUILTIN (amept_raw_discard, RISCV_VOID_FTYPE, amept),

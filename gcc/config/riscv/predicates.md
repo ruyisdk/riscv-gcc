@@ -350,6 +350,42 @@
     }
 })
 
+(define_predicate "riscv_zl_const_operand"
+  (and (match_code "const_int")
+       (match_test "riscv_zl_const_p (op)")))
+
+(define_predicate "riscv_zl_arith_operand"
+  (and (match_code "const_int")
+       (match_test "riscv_zl_arith_p (op)")))
+
+(define_predicate "riscv_zl_memory_operand"
+  (match_code "mem")
+{
+  if (!TARGET_XZL || !memory_operand (op, mode))
+    return false;
+  rtx addr = XEXP (op, 0);
+  return GET_CODE (addr) == PLUS && CONST_INT_P (XEXP (addr, 1))
+         && !SMALL_OPERAND (INTVAL (XEXP (addr, 1)))
+         && sext_hwi (INTVAL (XEXP (addr, 1)), 26)
+            == INTVAL (XEXP (addr, 1));
+})
+
+(define_predicate "riscv_zl_symbol_operand"
+  (match_code "symbol_ref,label_ref,const")
+{
+  if (!TARGET_XZL || flag_pic
+      || (riscv_cmodel != CM_MEDLOW && riscv_cmodel != CM_MEDANY))
+    return false;
+  enum riscv_symbol_type type;
+  if (!riscv_symbolic_constant_p (op, &type)
+      || (type != SYMBOL_ABSOLUTE && type != SYMBOL_PCREL))
+    return false;
+  rtx base, offset;
+  split_const (op, &base, &offset);
+  return (SYMBOL_REF_P (base) || LABEL_REF_P (base))
+         && (type != SYMBOL_PCREL || nonzero_address_p (base));
+})
+
 (define_predicate "symbolic_operand"
   (match_code "const,symbol_ref,label_ref")
 {
@@ -794,3 +830,11 @@
 (define_predicate "riscv_atomic_memory_operand"
   (and (match_code "mem")
        (match_test "register_operand (XEXP (op, 0), Pmode)")))
+
+(define_predicate "amept_m_selector_operand"
+  (and (match_code "const_int")
+       (match_test "IN_RANGE (INTVAL (op), 0, 31)")))
+
+(define_predicate "amept_acc_selector_operand"
+  (and (match_code "const_int")
+       (match_test "IN_RANGE (INTVAL (op), 0, TARGET_XAMEPTC ? 7 : 3)")))

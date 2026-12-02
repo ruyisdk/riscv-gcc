@@ -266,6 +266,7 @@ riscv_check_builtin_call (location_t loc, vec<location_t> arg_loc, tree fndecl,
   switch (code & RISCV_BUILTIN_CLASS)
     {
     case RISCV_BUILTIN_GENERAL:
+    case RISCV_BUILTIN_AMEPT:
       return true;
 
     case RISCV_BUILTIN_VECTOR:
@@ -292,6 +293,7 @@ riscv_resolve_overloaded_builtin (location_t loc, tree fndecl,
   switch (code & RISCV_BUILTIN_CLASS)
     {
     case RISCV_BUILTIN_GENERAL:
+    case RISCV_BUILTIN_AMEPT:
       break;
     case RISCV_BUILTIN_VECTOR:
       new_fndecl = riscv_vector::resolve_overloaded_builtin (loc, subcode,

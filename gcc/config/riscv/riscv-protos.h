@@ -134,6 +134,8 @@ extern void riscv_asm_output_external (FILE *, const tree, const char *);
 extern bool
 riscv_zcmp_valid_stack_adj_bytes_p (HOST_WIDE_INT, int);
 extern void riscv_legitimize_poly_move (machine_mode, rtx, rtx, rtx);
+extern void riscv_amept_split_whole_move (rtx *);
+extern void riscv_amept_frame_size (rtx, rtx, poly_int64);
 extern void riscv_expand_usadd (rtx, rtx, rtx);
 extern void riscv_expand_ssadd (rtx, rtx, rtx);
 extern void riscv_expand_ussub (rtx, rtx, rtx);
@@ -144,6 +146,8 @@ extern void riscv_expand_sstrunc (rtx, rtx);
 extern int riscv_register_move_cost (machine_mode, reg_class_t, reg_class_t);
 extern bool synthesize_ior_xor (rtx_code, rtx [3]);
 extern bool synthesize_and (rtx [3]);
+extern bool riscv_zl_const_p (rtx);
+extern bool riscv_zl_arith_p (rtx);
 extern bool synthesize_add (rtx [3]);
 extern bool synthesize_add_extended (rtx [3]);
 
@@ -200,6 +204,20 @@ extern rtx riscv_expand_builtin (tree, rtx, rtx, machine_mode, int);
 extern tree riscv_builtin_decl (unsigned int, bool);
 extern void riscv_init_builtins (void);
 
+namespace riscv_amept {
+const char *output_raw_word (rtx, bool);
+const char *output_raw_memory (rtx *);
+const char *output_wide_mm (rtx *);
+unsigned int raw_memory_length (rtx);
+void init_builtins ();
+bool type_p (const_tree);
+tree builtin_decl (unsigned int);
+rtx expand_builtin (unsigned int, tree, rtx);
+#ifdef GCC_TARGET_H
+bool verify_type_context (location_t, type_context_kind, const_tree, bool);
+#endif
+}
+
 /* Routines implemented in riscv-common.cc.  */
 extern std::string riscv_arch_str (bool version_p = true);
 extern void riscv_parse_arch_string (const char *, struct gcc_options *, location_t);
@@ -215,6 +233,8 @@ rtl_opt_pass * make_pass_insert_landing_pad (gcc::context *ctxt);
 rtl_opt_pass * make_pass_vector_permconst (gcc::context *ctxt);
 rtl_opt_pass * make_pass_bclr_lowest_set_bit (gcc::context *ctxt);
 rtl_opt_pass * make_pass_combine_popretz (gcc::context *ctxt);
+class gimple_opt_pass;
+gimple_opt_pass * make_pass_amept_check (gcc::context *ctxt);
 
 /* Routines implemented in riscv-vsetvl.cc.  */
 extern bool has_vtype_op (rtx_insn *);
@@ -839,10 +859,11 @@ bool riscv_v_widen_non_overlap_constraint_ok (unsigned int, machine_mode,
 enum riscv_builtin_class
 {
   RISCV_BUILTIN_GENERAL,
-  RISCV_BUILTIN_VECTOR
+  RISCV_BUILTIN_VECTOR,
+  RISCV_BUILTIN_AMEPT
 };
 
-const unsigned int RISCV_BUILTIN_SHIFT = 1;
+const unsigned int RISCV_BUILTIN_SHIFT = 2;
 
 /* Mask that selects the riscv_builtin_class part of a function code.  */
 const unsigned int RISCV_BUILTIN_CLASS = (1 << RISCV_BUILTIN_SHIFT) - 1;

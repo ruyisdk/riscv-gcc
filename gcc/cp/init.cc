@@ -400,6 +400,12 @@ build_value_init (tree type, tsubst_flags_t complain)
 tree
 build_value_init_noctor (tree type, tsubst_flags_t complain)
 {
+  if (OPAQUE_TYPE_P (type))
+    {
+      if (complain & tf_error)
+	error ("value-initialization of opaque type %qT", type);
+      return error_mark_node;
+    }
   if (!COMPLETE_TYPE_P (type))
     {
       if (complain & tf_error)

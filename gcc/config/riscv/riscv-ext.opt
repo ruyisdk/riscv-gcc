@@ -44,6 +44,9 @@ TargetVariable
 int riscv_sv_subext
 
 TargetVariable
+int riscv_xamept_subext
+
+TargetVariable
 int riscv_xandes_subext
 
 TargetVariable
@@ -63,6 +66,9 @@ int riscv_xthead_subext
 
 TargetVariable
 int riscv_xventana_subext
+
+TargetVariable
+int riscv_xzl_subext
 
 TargetVariable
 int riscv_za_subext
@@ -92,6 +98,9 @@ TargetVariable
 int riscv_zt_subext
 
 TargetVariable
+int riscv_zvabd_subext
+
+TargetVariable
 int riscv_zvb_subext
 
 TargetVariable
@@ -105,9 +114,6 @@ int riscv_zvk_subext
 
 TargetVariable
 int riscv_zvl_subext
-
-TargetVariable
-int riscv_zvabd_subext
 
 Mask(RVE) Var(riscv_base_subext)
 
@@ -440,6 +446,32 @@ Mask(XCVELW) Var(riscv_xcv_subext)
 Mask(XCVMAC) Var(riscv_xcv_subext)
 
 Mask(XCVSIMD) Var(riscv_xcv_subext)
+
+Mask(XAMEPT) Var(riscv_xamept_subext)
+
+Mask(XAMEPTE) Var(riscv_xamept_subext)
+
+Mask(XAMEPTC) Var(riscv_xamept_subext)
+
+Mask(XAMEPTG) Var(riscv_xamept_subext)
+
+Mask(XAMEPTN) Var(riscv_xamept_subext)
+
+Mask(XAMEPTFP64MM) Var(riscv_xamept_subext)
+
+Mask(XAMEPTFP32FP64MM) Var(riscv_xamept_subext)
+
+Mask(XAMEPTI16I64MM) Var(riscv_xamept_subext)
+
+Mask(XAMEPTXOFP8FP32MM) Var(riscv_xamept_subext)
+
+Mask(XAMEPTXOFP4FP32MM) Var(riscv_xamept_subext)
+
+Mask(XAMEPTXNOFP8FP32MM) Var(riscv_xamept_subext)
+
+Mask(XAMEPTXNOFP4FP32MM) Var(riscv_xamept_subext)
+
+Mask(XZL) Var(riscv_xzl_subext)
 
 Mask(XSFCEASE) Var(riscv_xsf_subext)
 

@@ -21,6 +21,23 @@ along with GCC; see the file COPYING3.  If not see
 
 INT_MODE (OI, 32);
 
+/* The second indeterminate is (amenlenb / 8)^2 - 1, independent of RVV.  */
+OPAQUE_MODE (AMEPTM1, 32);
+ADJUST_NUNITS (AMEPTM1, riscv_amept_adjust_nunits (false));
+ADJUST_ALIGNMENT (AMEPTM1, 16);
+OPAQUE_MODE (AMEPTM2, 64);
+ADJUST_NUNITS (AMEPTM2, riscv_amept_adjust_nunits (false));
+ADJUST_ALIGNMENT (AMEPTM2, 16);
+OPAQUE_MODE (AMEPTM4, 128);
+ADJUST_NUNITS (AMEPTM4, riscv_amept_adjust_nunits (false));
+ADJUST_ALIGNMENT (AMEPTM4, 16);
+OPAQUE_MODE (AMEPTA1, 64);
+ADJUST_NUNITS (AMEPTA1, riscv_amept_adjust_nunits (true));
+ADJUST_ALIGNMENT (AMEPTA1, 16);
+OPAQUE_MODE (AMEPTA2, 128);
+ADJUST_NUNITS (AMEPTA2, riscv_amept_adjust_nunits (true));
+ADJUST_ALIGNMENT (AMEPTA2, 16);
+
 FLOAT_MODE (HF, 2, ieee_half_format);
 FLOAT_MODE (TF, 16, ieee_quad_format);
 FLOAT_MODE (BF, 2, 0);
@@ -441,4 +458,4 @@ VLS_MODES (4096); /* V4096QI V2048HI V1024SI V512DI V2048HF V2048BF V1024SF V512
 
 /* Coefficient 1 is multiplied by the number of 64-bit/32-bit chunks in a vector
    minus one.  */
-#define NUM_POLY_INT_COEFFS 2
+#define NUM_POLY_INT_COEFFS 3

@@ -1,0 +1,90 @@
+/* Explicitly typed AME builtin names, signatures and RV32/RV64 patterns.
+   Copyright (C) 2026 Free Software Foundation, Inc.
+   This file is part of GCC, distributed under GPL version 3 or
+   (at your option) any later version.  See COPYING3.  */
+
+/* Keep the established subcodes in order and append new entries.  */
+AMEPT_BUILTIN (load_i8, M_LOAD, riscv_amept_load_i8si, riscv_amept_load_i8di)
+AMEPT_BUILTIN (load_t_i8, M_LOAD, riscv_amept_load_t_i8si, riscv_amept_load_t_i8di)
+AMEPT_SAME (zero_i32, ACC_ZERO, riscv_amept_zero_i32)
+AMEPT_SAME (mmacc_i8_i32, ACC_MMACC, riscv_amept_mmacc_i8_i32)
+AMEPT_BUILTIN (store_i32, ACC_STORE, riscv_amept_store_i32si, riscv_amept_store_i32di)
+AMEPT_BUILTIN (load_partial_i8, M_PARTIAL_LOAD,
+               riscv_amept_load_partial_i8si, riscv_amept_load_partial_i8di)
+AMEPT_BUILTIN (load_t_partial_i8, M_PARTIAL_LOAD,
+               riscv_amept_load_t_partial_i8si, riscv_amept_load_t_partial_i8di)
+AMEPT_BUILTIN (store_partial_i32, ACC_PARTIAL_STORE,
+               riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
+AMEPT_SAME (add_i8, M_BINARY, riscv_amept_add_i8)
+AMEPT_SAME (sub_i8, M_BINARY, riscv_amept_sub_i8)
+AMEPT_SAME (mul_i8, M_BINARY, riscv_amept_mul_i8)
+AMEPT_SAME (max_i8, M_BINARY, riscv_amept_max_i8)
+AMEPT_SAME (min_i8, M_BINARY, riscv_amept_min_i8)
+AMEPT_SAME (neg_i8, M_UNARY, riscv_amept_neg_i8)
+AMEPT_SAME (abs_i8, M_UNARY, riscv_amept_abs_i8)
+AMEPT_SAME (add_acc_i32, ACC_BINARY, riscv_amept_add_acc_i32)
+AMEPT_SAME (mul_acc_i32, ACC_BINARY, riscv_amept_mul_acc_i32)
+AMEPT_SAME (redmax_row_i32, ACC_BINARY, riscv_amept_redmax_row_i32)
+AMEPT_SAME (redmax_col_i32, ACC_BINARY, riscv_amept_redmax_col_i32)
+AMEPT_SAME (redmin_row_i32, ACC_BINARY, riscv_amept_redmin_row_i32)
+AMEPT_SAME (redmin_col_i32, ACC_BINARY, riscv_amept_redmin_col_i32)
+AMEPT_BUILTIN (store_i8, M_STORE, riscv_amept_store_i8si, riscv_amept_store_i8di)
+AMEPT_BUILTIN (store_partial_i8, M_PARTIAL_STORE,
+               riscv_amept_store_partial_i8si, riscv_amept_store_partial_i8di)
+AMEPT_SAME (raw_mmacc, RAW_MM, riscv_amept_raw_word64)
+AMEPT_SAME (raw_cvt, RAW_CVT, riscv_amept_raw_word64)
+AMEPT_BUILTIN (raw_memory, RAW_MEMORY,
+               riscv_amept_raw_memorysi, riscv_amept_raw_memorydi)
+AMEPT_BUILTIN (load_bf16, BF16_LOAD, riscv_amept_load_bf16si, riscv_amept_load_bf16di)
+AMEPT_BUILTIN (load_t_bf16, BF16_LOAD, riscv_amept_load_t_bf16si, riscv_amept_load_t_bf16di)
+AMEPT_BUILTIN (load_f32x2, FP32X2_LOAD, riscv_amept_load_f32x2si, riscv_amept_load_f32x2di)
+AMEPT_BUILTIN (load_t_f32x2, FP32X2_LOAD, riscv_amept_load_t_f32x2si, riscv_amept_load_t_f32x2di)
+AMEPT_SAME (zero_f32, FP32_ZERO, riscv_amept_zero_i32)
+AMEPT_SAME (mmacc_bf16_f32, BF16_MMACC, riscv_amept_mmacc_bf16_f32)
+AMEPT_SAME (mmacc_f32x2_f32, FP32X2_MMACC, riscv_amept_mmacc_f32x2_f32)
+AMEPT_BUILTIN (store_f32, FP32_STORE, riscv_amept_store_i32si, riscv_amept_store_i32di)
+AMEPT_BUILTIN (load_partial_bf16, BF16_PARTIAL_LOAD,
+               riscv_amept_load_partial_bf16si, riscv_amept_load_partial_bf16di)
+AMEPT_BUILTIN (load_t_partial_bf16, BF16_PARTIAL_LOAD,
+               riscv_amept_load_t_partial_bf16si, riscv_amept_load_t_partial_bf16di)
+AMEPT_BUILTIN (load_partial_f32x2, FP32X2_PARTIAL_LOAD,
+               riscv_amept_load_partial_f32x2si, riscv_amept_load_partial_f32x2di)
+AMEPT_BUILTIN (load_t_partial_f32x2, FP32X2_PARTIAL_LOAD,
+               riscv_amept_load_t_partial_f32x2si, riscv_amept_load_t_partial_f32x2di)
+AMEPT_BUILTIN (store_partial_f32, FP32_PARTIAL_STORE,
+               riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
+
+#define WIDE_INPUTS(TYPE, ID, LOAD) \
+  AMEPT_WIDE (load_##TYPE, WIDE_INPUT, ID, NO_TILE, NO_TILE, riscv_amept_load_##LOAD##si, riscv_amept_load_##LOAD##di) \
+  AMEPT_WIDE (load_t_##TYPE, WIDE_INPUT, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LOAD##si, riscv_amept_load_t_##LOAD##di)
+WIDE_INPUTS (i16, M_I16, bf16)
+WIDE_INPUTS (u16, M_U16, bf16)
+WIDE_INPUTS (tf32x2, M_TF32X2, f32x2)
+WIDE_INPUTS (f64x4, M_F64X4, f64x4)
+#undef WIDE_INPUTS
+
+#define WIDE_ACC(TYPE, ID) \
+  AMEPT_WIDE (load_acc_##TYPE, WIDE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_acc64si, riscv_amept_load_acc64di) \
+  AMEPT_WIDE (zero_##TYPE, WIDE_ZERO, ID, NO_TILE, NO_TILE, riscv_amept_zero_acc64, riscv_amept_zero_acc64) \
+  AMEPT_WIDE (store_##TYPE, WIDE_STORE, ID, NO_TILE, NO_TILE, riscv_amept_store_acc64si, riscv_amept_store_acc64di)
+WIDE_ACC (i64, A_I64)
+WIDE_ACC (u64, A_U64)
+WIDE_ACC (f64, A_F64)
+#undef WIDE_ACC
+
+#define WIDE_MM(NAME, D, A, B, INSN) \
+  AMEPT_WIDE (mmacc_##NAME, WIDE_MM, D, A, B, riscv_amept_mmacc_##INSN, riscv_amept_mmacc_##INSN)
+WIDE_MM (i16_i64, A_I64, M_I16, M_I16, int_acc64)
+WIDE_MM (i16_u16_i64, A_I64, M_I16, M_U16, int_acc64)
+WIDE_MM (u16_i16_i64, A_I64, M_U16, M_I16, int_acc64)
+WIDE_MM (u16_i64, A_I64, M_U16, M_U16, int_acc64)
+WIDE_MM (i16_u64, A_U64, M_I16, M_I16, int_acc64)
+WIDE_MM (i16_u16_u64, A_U64, M_I16, M_U16, int_acc64)
+WIDE_MM (u16_i16_u64, A_U64, M_U16, M_I16, int_acc64)
+WIDE_MM (u16_u64, A_U64, M_U16, M_U16, int_acc64)
+WIDE_MM (tf32x2_f64, A_F64, M_TF32X2, M_TF32X2, ameptm2_acc64)
+WIDE_MM (tf32x2_f32x2_f64, A_F64, M_TF32X2, M_F32X2, ameptm2_acc64)
+WIDE_MM (f32x2_tf32x2_f64, A_F64, M_F32X2, M_TF32X2, ameptm2_acc64)
+WIDE_MM (f32x2_f64, A_F64, M_F32X2, M_F32X2, ameptm2_acc64)
+WIDE_MM (f64x4_f64, A_F64, M_F64X4, M_F64X4, ameptm4_acc64)
+#undef WIDE_MM

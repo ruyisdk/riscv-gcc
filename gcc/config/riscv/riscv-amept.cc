@@ -1,0 +1,655 @@
+/* Explicitly typed AME C/C++ values and builtins.
+   Copyright (C) 2026 Free Software Foundation, Inc.
+   This file is part of GCC, distributed under GPL version 3 or
+   (at your option) any later version.  See COPYING3.  */
+
+#define IN_TARGET_CODE 1
+#include "config.h"
+#include "system.h"
+#include "coretypes.h"
+#include "backend.h"
+#include "tm.h"
+#include "rtl.h"
+#include "tree.h"
+#include "fold-const.h"
+#include "target.h"
+#include "memmodel.h"
+#include "tm_p.h"
+#include "langhooks.h"
+#include "stringpool.h"
+#include "diagnostic-core.h"
+#include "expr.h"
+#include "explow.h"
+#include "emit-rtl.h"
+#include "optabs.h"
+#include "recog.h"
+#include "function.h"
+#include "gimple.h"
+#include "gimple-iterator.h"
+#include "tree-pass.h"
+#include "context.h"
+#include "basic-block.h"
+#include "attribs.h"
+#include "riscv-amept.h"
+
+namespace riscv_amept {
+
+using insn_t = uint64_t;
+static unsigned int
+riscv_insn_length (insn_t word)
+{
+  return (word & 0x7f) == 0x5f ? 8 : 4;
+}
+#include "riscv-amept-encoding.h"
+
+enum prototype
+{
+  M_LOAD, ACC_ZERO, ACC_MMACC, ACC_STORE, M_PARTIAL_LOAD, ACC_PARTIAL_STORE,
+  M_BINARY, M_UNARY, ACC_BINARY, M_STORE, M_PARTIAL_STORE,
+  BF16_LOAD, FP32X2_LOAD, FP32_ZERO, BF16_MMACC, FP32X2_MMACC, FP32_STORE,
+  BF16_PARTIAL_LOAD, FP32X2_PARTIAL_LOAD, FP32_PARTIAL_STORE,
+  RAW_MM, RAW_CVT, RAW_MEMORY, NUM_PROTOTYPES,
+  WIDE_INPUT, WIDE_LOAD, WIDE_ZERO, WIDE_MM, WIDE_STORE
+};
+
+enum tile_id {
+  M_I8, A_I32, M_BF16, A_F32, M_F32X2, M_I16, M_U16, M_TF32X2,
+  M_F64X4, A_I64, A_U64, A_F64, NO_TILE
+};
+
+static bool
+raw_signature_p (prototype p)
+{
+  return p >= RAW_MM && p <= RAW_MEMORY;
+}
+
+struct builtin_description
+{
+  const char *name;
+  prototype signature;
+  insn_code code32, code64;
+  tile_id value, lhs, rhs;
+};
+
+static const builtin_description descriptions[] = {
+#define AMEPT_BUILTIN(NAME, SIG, RV32, RV64) \
+  { #NAME, SIG, CODE_FOR_##RV32, CODE_FOR_##RV64, NO_TILE, NO_TILE, NO_TILE },
+#define AMEPT_WIDE(NAME, SIG, TYPE, A, B, RV32, RV64) \
+  { #NAME, SIG, CODE_FOR_##RV32, CODE_FOR_##RV64, TYPE, A, B },
+#define AMEPT_SAME(NAME, SIG, INSN) AMEPT_BUILTIN (NAME, SIG, INSN, INSN)
+#include "riscv-amept-typed-builtins.def"
+#undef AMEPT_SAME
+#undef AMEPT_WIDE
+#undef AMEPT_BUILTIN
+};
+
+static const struct {
+  const char *name, *mangling;
+  machine_mode mode;
+  unsigned int datatype;
+} nominal[] = {
+  { "__amept_m_i8_t", "u14__amept_m_i8_t", E_AMEPTM1mode, 4 },
+  { "__amept_acc_i32_t", "u17__amept_acc_i32_t", E_AMEPTA1mode, 8 },
+  { "__amept_m_bf16_t", "u16__amept_m_bf16_t", E_AMEPTM1mode, 25 },
+  { "__amept_acc_f32_t", "u17__amept_acc_f32_t", E_AMEPTA1mode, 28 },
+  { "__amept_m_f32x2_t", "u17__amept_m_f32x2_t", E_AMEPTM2mode, 28 },
+  { "__amept_m_i16_t", "u15__amept_m_i16_t", E_AMEPTM1mode, 6 },
+  { "__amept_m_u16_t", "u15__amept_m_u16_t", E_AMEPTM1mode, 7 },
+  { "__amept_m_tf32x2_t", "u18__amept_m_tf32x2_t", E_AMEPTM2mode, 27 },
+  { "__amept_m_f64x4_t", "u17__amept_m_f64x4_t", E_AMEPTM4mode, 29 },
+  { "__amept_acc_i64_t", "u17__amept_acc_i64_t", E_AMEPTA2mode, 10 },
+  { "__amept_acc_u64_t", "u17__amept_acc_u64_t", E_AMEPTA2mode, 11 },
+  { "__amept_acc_f64_t", "u17__amept_acc_f64_t", E_AMEPTA2mode, 29 }
+};
+static_assert (ARRAY_SIZE (nominal) == NO_TILE, "missing AMEPT nominal type");
+static GTY(()) tree types[ARRAY_SIZE (nominal)];
+static GTY(()) tree decls[ARRAY_SIZE (descriptions)];
+
+bool
+type_p (const_tree type)
+{
+  return type && type != error_mark_node && TREE_CODE (type) == OPAQUE_TYPE
+    && value_mode_p (TYPE_MODE (type));
+}
+
+const char *
+mangle_type (const_tree type)
+{
+  for (unsigned int i = 0; i < ARRAY_SIZE (types); ++i)
+    if (types[i] == TYPE_MAIN_VARIANT (type))
+      return nominal[i].mangling;
+  return NULL;
+}
+
+void
+init_builtins ()
+{
+  if (!TARGET_XAMEPTE)
+    return;
+  for (unsigned int i = 0; i < ARRAY_SIZE (types); ++i)
+    {
+      tree t = make_node (OPAQUE_TYPE);
+      machine_mode mode = nominal[i].mode;
+      SET_TYPE_MODE (t, mode);
+      TYPE_SIZE (t) = bitsize_int (GET_MODE_BITSIZE (mode));
+      TYPE_SIZE_UNIT (t) = size_int (GET_MODE_SIZE (mode));
+      TYPE_PRECISION (t) = GET_MODE_BITSIZE (mode).coeffs[0];
+      SET_TYPE_ALIGN (t, 128);
+      TYPE_USER_ALIGN (t) = 0;
+      TYPE_ARTIFICIAL (t) = 1;
+      TYPE_INDIVISIBLE_P (t) = 1;
+      types[i] = t;
+      lang_hooks.types.register_builtin_type (t, nominal[i].name);
+    }
+  tree m = types[M_I8], acc = types[A_I32];
+  tree bf = types[M_BF16], fpacc = types[A_F32], fp2 = types[M_F32X2];
+  tree u = unsigned_type_node;
+  tree signatures[NUM_PROTOTYPES] = {
+    build_function_type_list (m, const_ptr_type_node, long_integer_type_node, NULL_TREE),
+    build_function_type_list (acc, NULL_TREE),
+    build_function_type_list (acc, acc, m, m, NULL_TREE),
+    build_function_type_list (void_type_node, ptr_type_node, acc,
+			      long_integer_type_node, NULL_TREE),
+    build_function_type_list (m, const_ptr_type_node, long_integer_type_node,
+			      long_unsigned_type_node, long_unsigned_type_node,
+			      NULL_TREE),
+    build_function_type_list (void_type_node, ptr_type_node, acc,
+			      long_integer_type_node, long_unsigned_type_node,
+			      long_unsigned_type_node, NULL_TREE),
+    build_function_type_list (m, m, m, NULL_TREE),
+    build_function_type_list (m, m, NULL_TREE),
+    build_function_type_list (acc, acc, acc, NULL_TREE),
+    build_function_type_list (void_type_node, ptr_type_node, m,
+			      long_integer_type_node, NULL_TREE),
+    build_function_type_list (void_type_node, ptr_type_node, m,
+			      long_integer_type_node, long_unsigned_type_node,
+			      long_unsigned_type_node, NULL_TREE),
+    build_function_type_list (bf, const_ptr_type_node, long_integer_type_node, NULL_TREE),
+    build_function_type_list (fp2, const_ptr_type_node, long_integer_type_node, NULL_TREE),
+    build_function_type_list (fpacc, NULL_TREE),
+    build_function_type_list (fpacc, fpacc, bf, bf, NULL_TREE),
+    build_function_type_list (fpacc, fpacc, fp2, fp2, NULL_TREE),
+    build_function_type_list (void_type_node, ptr_type_node, fpacc,
+			      long_integer_type_node, NULL_TREE),
+    build_function_type_list (bf, const_ptr_type_node, long_integer_type_node,
+			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
+    build_function_type_list (fp2, const_ptr_type_node, long_integer_type_node,
+			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
+    build_function_type_list (void_type_node, ptr_type_node, fpacc, long_integer_type_node,
+			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
+    build_function_type_list (void_type_node, u, u, u, u, u, u, u,
+			      u, u, u, u, u, u, NULL_TREE),
+    build_function_type_list (void_type_node, u, u, u, u, u, u, u,
+			      u, u, u, NULL_TREE),
+    build_function_type_list (void_type_node, u, u, u, u, ptr_type_node,
+			      long_integer_type_node, NULL_TREE)
+  };
+  for (unsigned int i = 0; i < ARRAY_SIZE (decls); ++i)
+  {
+    const builtin_description &desc = descriptions[i];
+    tree sig;
+    switch (desc.signature)
+      {
+      case WIDE_INPUT: case WIDE_LOAD:
+	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
+					long_integer_type_node, NULL_TREE);
+	break;
+      case WIDE_ZERO:
+	sig = build_function_type_list (types[desc.value], NULL_TREE);
+	break;
+      case WIDE_MM:
+	sig = build_function_type_list (types[desc.value], types[desc.value],
+					types[desc.lhs], types[desc.rhs], NULL_TREE);
+	break;
+      case WIDE_STORE:
+	sig = build_function_type_list (void_type_node, ptr_type_node,
+					types[desc.value], long_integer_type_node, NULL_TREE);
+	break;
+      default:
+	sig = signatures[desc.signature];
+      }
+    for (const char *prefix : { "__builtin_riscv_amept_", "__riscv_amept_" })
+      {
+	char *name = concat (prefix, desc.name, NULL);
+	tree decl = add_builtin_function (name, sig,
+	  (i << RISCV_BUILTIN_SHIFT) | RISCV_BUILTIN_AMEPT,
+	  BUILT_IN_MD, NULL, NULL);
+	TREE_NOTHROW (decl) = 1;
+	decls[i] = decl;
+	free (name);
+      }
+  }
+}
+
+tree
+builtin_decl (unsigned int code)
+{
+  return code < ARRAY_SIZE (decls) && decls[code] ? decls[code] : error_mark_node;
+}
+
+static bool
+raw_features (insn_t word)
+{
+  unsigned int req = amept_requirements (word);
+  const bool enabled[] = {
+    TARGET_XAMEPTC, TARGET_XAMEPTG, TARGET_XAMEPTN, TARGET_XAMEPTFP64MM,
+    TARGET_XAMEPTFP32FP64MM, TARGET_XAMEPTI16I64MM,
+    TARGET_XAMEPTXOFP8FP32MM, TARGET_XAMEPTXOFP4FP32MM,
+    TARGET_XAMEPTXNOFP8FP32MM, TARGET_XAMEPTXNOFP4FP32MM
+  };
+  for (unsigned int i = 0; i < ARRAY_SIZE (enabled); ++i)
+    if ((req & (1U << i)) && !enabled[i])
+      {
+	error ("AMEPT operation requires %qs", amept_feature_names[i]);
+	return false;
+      }
+  if ((req & AMEPT_ANY64) && !enabled[3] && !enabled[4] && !enabled[5])
+    {
+      error ("AMEPT operation requires a 64-bit accumulation extension");
+      return false;
+    }
+  unsigned int fp = amept_fp_requirement (word);
+  if ((fp == 2 && !TARGET_DOUBLE_FLOAT) || (fp && !TARGET_HARD_FLOAT))
+    {
+      error ("AMEPT floating operation requires %qs", fp == 2 ? "d" : "f");
+      return false;
+    }
+  return true;
+}
+
+static rtx
+expand_raw (prototype signature, tree exp)
+{
+  unsigned int args[13] = {};
+  unsigned int count = signature == RAW_MEMORY ? 4 : call_expr_nargs (exp);
+  for (unsigned int i = 0; i < count; ++i)
+    {
+      tree arg = CALL_EXPR_ARG (exp, i);
+      if (!tree_fits_uhwi_p (arg) || tree_to_uhwi (arg) > 127)
+	{
+	  error ("AMEPT raw argument %u must be an integer constant in [0, 127]",
+		 i + 1);
+	  return const0_rtx;
+	}
+      args[i] = tree_to_uhwi (arg);
+    }
+  insn_t word = 0;
+  if (signature == RAW_MM)
+    {
+      /* form, destination, A, B, Td, Ta, Tb, kc, rm, sat, ss, r1, r2.  */
+      const unsigned int limits[] = {3, 31, 31, 31, 31, 31, 31, 7, 7, 1, 1, 3, 3};
+      for (unsigned int i = 0; i < ARRAY_SIZE (limits); ++i)
+	if (args[i] > limits[i])
+	  goto invalid;
+      if (args[0] < 2 && (args[10] || args[11] || args[12]))
+	goto invalid;
+      word = AMEPT_MM_MATCH | ((insn_t) args[0] << 25)
+	| ((insn_t) args[1] << 7) | ((insn_t) args[2] << 15)
+	| ((insn_t) args[3] << 20) | ((insn_t) args[4] << 39)
+	| ((insn_t) args[5] << 48) | ((insn_t) args[6] << 53)
+	| ((insn_t) args[7] << 58) | ((insn_t) args[8] << 44)
+	| ((insn_t) args[9] << 47) | ((insn_t) args[10] << 63)
+	| ((insn_t) args[11] << 37) | ((insn_t) args[12] << 61);
+    }
+  else if (signature == RAW_CVT)
+    {
+      /* kind, destination, Td, destination slot/part, source, Ta,
+	 source slot/part, kc, rm, sat.  */
+      const unsigned int limits[] = {3, 31, 31, 7, 31, 31, 7, 7, 7, 1};
+      for (unsigned int i = 0; i < ARRAY_SIZE (limits); ++i)
+	if (args[i] > limits[i])
+	  goto invalid;
+      word = AMEPT_CVT_MATCH | ((insn_t) args[0] << 25)
+	| ((insn_t) args[1] << 7) | ((insn_t) args[2] << 39)
+	| ((insn_t) args[3] << 61) | ((insn_t) args[4] << 15)
+	| ((insn_t) args[5] << 48) | ((insn_t) args[6] << 53)
+	| ((insn_t) args[7] << 58) | ((insn_t) args[8] << 44)
+	| ((insn_t) args[9] << 47);
+    }
+  else
+    {
+      if (args[0] > 15 || args[1] > 31 || args[2] > 6 || args[3] > 2)
+	goto invalid;
+      /* The published raw API numbers P6 before E8, unlike the wire field.  */
+      static const unsigned char es[] = { AMEPT_ES_E2, AMEPT_ES_E4, AMEPT_ES_P6,
+	AMEPT_ES_E8, AMEPT_ES_E16, AMEPT_ES_E32, AMEPT_ES_E64 };
+      word = AMEPT_PARTIAL_MATCH | ((insn_t) args[0] << 25)
+	| ((insn_t) args[1] << 7) | ((insn_t) es[args[2]] << 41)
+	| ((insn_t) args[3] << 39);
+      if (!amept_valid_partial (word))
+	goto invalid;
+      if (!raw_features (word))
+	return const0_rtx;
+      rtx base = force_reg (Pmode, expand_normal (CALL_EXPR_ARG (exp, 4)));
+      rtx stride = force_reg (Pmode, expand_normal (CALL_EXPR_ARG (exp, 5)));
+      emit_insn (TARGET_64BIT
+	? gen_riscv_amept_raw_memorydi (GEN_INT (word), base, stride)
+	: gen_riscv_amept_raw_memorysi (GEN_INT (word), base, stride));
+      return const0_rtx;
+    }
+  if (!amept_valid (word))
+    goto invalid;
+  if (raw_features (word))
+    {
+      insn_t short_word = amept_shorten_mm (word);
+      emit_insn (short_word ? gen_riscv_amept_raw_word32 (GEN_INT (short_word))
+			    : gen_riscv_amept_raw_word64 (GEN_INT (word)));
+    }
+  return const0_rtx;
+invalid:
+  error ("invalid AMEPT raw operand, datatype, group, or modifier combination");
+  return const0_rtx;
+}
+
+const char *
+output_raw_word (rtx value, bool short_p)
+{
+  static char text[80];
+  snprintf (text, sizeof (text), ".insn %u,0x%" PRIx64,
+	    short_p ? 4 : 8, (uint64_t) UINTVAL (value));
+  return text;
+}
+
+const char *
+output_wide_mm (rtx *operands)
+{
+  unsigned int types = UINTVAL (operands[4]);
+  unsigned int nregs = m_nregs (GET_MODE (operands[2]));
+  const char *group = nregs == 4 ? "x4" : nregs == 2 ? "x2" : "";
+  static char text[80];
+  snprintf (text, sizeof (text), "mmacc\t%%0.%s,%%2%s.%s,%%3%s.%s",
+	    amept_type_name (types & 31), group, amept_type_name ((types >> 5) & 31),
+	    group, amept_type_name (types >> 10));
+  return text;
+}
+
+const char *
+output_raw_memory (rtx *operands)
+{
+  static char text[100];
+  insn_t word = UINTVAL (operands[0]);
+  unsigned int op = amept_field (word, 25, 15);
+  unsigned int group = 1U << amept_field (word, 39, 3);
+  static const char *const size[] = { "e2", "e4", "e8", "e16", "e32", "e64", "p6" };
+  snprintf (text, sizeof (text), "%s.%s%s.%s\t%s%u%s,(%%1),%%2",
+	    (op & 4) ? ((op & 1) ? "msa" : "mla") : ((op & 1) ? "mss" : "mls"),
+	    (op & 8) ? "p" : "", (op & 2) ? "tst" : "st",
+	    size[amept_field (word, 41, 7)], (op & 4) ? "acc" : "m",
+	    amept_field (word, 7, 31), group == 4 ? "x4" : group == 2 ? "x2" : "");
+  return text;
+}
+
+unsigned int
+raw_memory_length (rtx value)
+{
+  insn_t word = UINTVAL (value);
+  unsigned int op = amept_field (word, 25, 15);
+  unsigned int size = amept_field (word, 41, 7);
+  unsigned int group = amept_field (word, 39, 3);
+  return (op & 8) || size < AMEPT_ES_E8 || size == AMEPT_ES_P6
+    || (!(op & 4) && size == AMEPT_ES_E32 && group != 1)
+    || (!(op & 4) && size == AMEPT_ES_E64 && group != 2) ? 8 : 4;
+}
+
+static rtx
+partial_count (rtx value, rtx dimension)
+{
+  rtx result = copy_to_mode_reg (Pmode, value);
+  rtx_code_label *bounded = gen_label_rtx ();
+  emit_cmp_and_jump_insns (result, dimension, LTU, NULL_RTX, Pmode, 1, bounded);
+  emit_move_insn (result, const0_rtx);
+  emit_label (bounded);
+  rtx limit = force_reg (Pmode, GEN_INT (TARGET_64BIT ? 65535 : 255));
+  emit_insn (gen_riscv_amept_stack_check
+	     (Pmode, gen_rtx_GTU (VOIDmode, result, limit), result, limit));
+  return result;
+}
+
+enum class partial_shape { none, i8_m, fp_m, acc };
+
+static partial_shape
+descriptor_shape (prototype sig)
+{
+  switch (sig)
+    {
+    case M_PARTIAL_LOAD: case M_PARTIAL_STORE:
+      return partial_shape::i8_m;
+    case BF16_PARTIAL_LOAD: case FP32X2_PARTIAL_LOAD:
+      return partial_shape::fp_m;
+    case ACC_PARTIAL_STORE: case FP32_PARTIAL_STORE:
+      return partial_shape::acc;
+    default:
+      return partial_shape::none;
+    }
+}
+
+/* Count zero is the ISA full-dimension sentinel, not an empty rectangle.  */
+static rtx
+partial_descriptor (rtx stride, rtx rows, rtx cols, partial_shape shape)
+{
+  stride = force_reg (Pmode, stride);
+  rtx limit = force_reg (Pmode, gen_int_mode (TARGET_64BIT ? 0xffffffffULL : 65535,
+					    Pmode));
+  emit_insn (gen_riscv_amept_stack_check
+	     (Pmode, gen_rtx_GTU (VOIDmode, stride, limit), stride, limit));
+  rtx n = gen_reg_rtx (Pmode), columns = gen_reg_rtx (Pmode);
+  emit_insn (TARGET_64BIT ? gen_riscv_amept_rowsdi (n)
+			  : gen_riscv_amept_rowssi (n));
+  if (shape == partial_shape::acc)
+    columns = n;
+  else
+    {
+      emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (columns)
+			      : gen_riscv_amept_nlenbsi (columns));
+      /* BF16 in one M and FP32 in two M both hold RLEN/16 columns.  */
+      if (shape == partial_shape::fp_m)
+	columns = expand_simple_binop (Pmode, LSHIFTRT, columns, const1_rtx,
+				       NULL_RTX, 1, OPTAB_DIRECT);
+    }
+  rows = partial_count (rows, n);
+  cols = partial_count (cols, columns);
+  rtx high = expand_simple_binop (Pmode, ASHIFT, rows,
+				  GEN_INT (TARGET_64BIT ? 32 : 16), NULL_RTX, 1,
+				  OPTAB_DIRECT);
+  rtx last = expand_simple_binop (Pmode, ASHIFT, cols,
+				  GEN_INT (TARGET_64BIT ? 48 : 24), NULL_RTX, 1,
+				  OPTAB_DIRECT);
+  high = expand_simple_binop (Pmode, IOR, high, last, NULL_RTX, 1, OPTAB_DIRECT);
+  return expand_simple_binop (Pmode, IOR, stride, high, NULL_RTX, 1, OPTAB_DIRECT);
+}
+
+rtx
+expand_builtin (unsigned int code, tree exp, rtx target)
+{
+  gcc_assert (code < ARRAY_SIZE (decls));
+  bool output = TREE_TYPE (exp) != void_type_node;
+  const builtin_description &desc = descriptions[code];
+  if (raw_signature_p (desc.signature))
+    {
+      if (!TARGET_XAMEPTE)
+	error ("AMEPT raw operations require %<xamepte0p4%>");
+      else
+	return expand_raw (desc.signature, exp);
+      return const0_rtx;
+    }
+  if (!TARGET_XAMEPTE || !(TARGET_MUL || TARGET_ZMMUL))
+    {
+      error ("AMEPT typed operations require %<xamept0p4%> and %<m%> or %<zmmul%>");
+      return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
+    }
+  if (desc.signature == ACC_BINARY && !TARGET_XAMEPTC)
+    {
+      error ("AME accumulator arithmetic and reductions require %<xameptc%>");
+      return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
+    }
+  if ((desc.signature == FP32X2_LOAD || desc.signature == FP32X2_MMACC
+       || desc.signature == FP32X2_PARTIAL_LOAD)
+      && !TARGET_XAMEPTG)
+    {
+      error ("AMEPT FP32 group operands require %<xameptg%>");
+      return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
+    }
+  if ((desc.signature == BF16_MMACC || desc.signature == FP32X2_MMACC)
+      && !TARGET_HARD_FLOAT)
+    {
+      error ("AMEPT floating multiply requires %<f%>");
+      return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
+    }
+  partial_shape shape = descriptor_shape (desc.signature);
+  if (desc.value != NO_TILE)
+    {
+      const char *missing = NULL;
+      if (desc.signature == WIDE_MM || desc.signature == WIDE_INPUT)
+	{
+	  tile_id input = desc.signature == WIDE_MM ? desc.lhs : desc.value;
+	  if ((input == M_I16 || input == M_U16) && !TARGET_XAMEPTI16I64MM)
+	    missing = "xamepti16i64mm";
+	  else if ((input == M_TF32X2 || input == M_F32X2)
+		   && !TARGET_XAMEPTFP32FP64MM)
+	    missing = "xameptfp32fp64mm";
+	  else if (input == M_F64X4 && !TARGET_XAMEPTFP64MM)
+	    missing = "xameptfp64mm";
+	}
+      else if (!TARGET_XAMEPTI16I64MM && !TARGET_XAMEPTFP32FP64MM
+	       && !TARGET_XAMEPTFP64MM)
+	missing = "a 64-bit accumulation extension";
+      if (missing)
+	{
+	  error ("AMEPT operation requires %qs", missing);
+	  return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
+	}
+    }
+  expand_operand ops[5];
+  unsigned int nops = 0;
+  if (output)
+    create_output_operand (&ops[nops++], target, TYPE_MODE (TREE_TYPE (exp)));
+  for (int i = 0; i < call_expr_nargs (exp); ++i)
+    {
+      if (shape != partial_shape::none && i == call_expr_nargs (exp) - 3)
+	{
+	  rtx stride = expand_normal (CALL_EXPR_ARG (exp, i));
+	  rtx rows = expand_normal (CALL_EXPR_ARG (exp, i + 1));
+	  rtx cols = expand_normal (CALL_EXPR_ARG (exp, i + 2));
+	  rtx descriptor = partial_descriptor (stride, rows, cols, shape);
+	  create_input_operand (&ops[nops++], descriptor, Pmode);
+	  break;
+	}
+      tree arg = CALL_EXPR_ARG (exp, i);
+      create_input_operand (&ops[nops++], expand_normal (arg), TYPE_MODE (TREE_TYPE (arg)));
+    }
+  if (desc.signature == WIDE_MM)
+    create_integer_operand (&ops[nops++], nominal[desc.value].datatype
+			    | (nominal[desc.lhs].datatype << 5)
+			    | (nominal[desc.rhs].datatype << 10));
+  if (!maybe_expand_insn (TARGET_64BIT ? desc.code64 : desc.code32, nops, ops))
+    error ("invalid argument to AMEPT typed operation");
+  return output ? ops[0].value : const0_rtx;
+}
+
+bool
+verify_type_context (location_t loc, type_context_kind context, const_tree type,
+		     bool silent)
+{
+  const_tree subject = omp_type_context (context) ? strip_pointer_types (type) : type;
+  if (!type_p (subject))
+    return true;
+  if (!silent)
+    error_at (loc, "AMEPT sizeless type %qT is not permitted in this context", type);
+  return false;
+}
+
+namespace {
+const pass_data check_data = {
+  GIMPLE_PASS, "ameptcheck", OPTGROUP_NONE, TV_NONE, PROP_cfg, 0, 0, 0, 0
+};
+
+class pass_check : public gimple_opt_pass
+{
+public:
+  pass_check (gcc::context *ctxt) : gimple_opt_pass (check_data, ctxt) {}
+  opt_pass *clone () override { return new pass_check (m_ctxt); }
+
+  unsigned int execute (function *fun) override
+  {
+    bool used = type_p (TREE_TYPE (TREE_TYPE (fun->decl)));
+    if (used)
+      error_at (DECL_SOURCE_LOCATION (fun->decl), "AMEPT typed function returns are not supported");
+    for (tree arg = DECL_ARGUMENTS (fun->decl); arg; arg = DECL_CHAIN (arg))
+      if (type_p (TREE_TYPE (arg)))
+	{
+	  used = true;
+	  error_at (DECL_SOURCE_LOCATION (arg), "AMEPT typed function parameters are not supported");
+	}
+    tree local;
+    unsigned int i;
+    FOR_EACH_LOCAL_DECL (fun, i, local)
+      used |= type_p (TREE_TYPE (local));
+    location_t raw_loc = UNKNOWN_LOCATION;
+    bool handlers = false;
+    basic_block bb;
+    FOR_EACH_BB_FN (bb, fun)
+      {
+	edge e;
+	edge_iterator ei;
+	FOR_EACH_EDGE (e, ei, bb->succs)
+	  handlers |= (e->flags & EDGE_EH) != 0;
+	for (gimple_stmt_iterator gsi = gsi_start_bb (bb); !gsi_end_p (gsi); gsi_next (&gsi))
+	  {
+	    gimple *stmt = gsi_stmt (gsi);
+	    for (unsigned int j = 0; j < gimple_num_ops (stmt); ++j)
+	      {
+		tree op = gimple_op (stmt, j);
+		used |= op && type_p (TREE_TYPE (op));
+	      }
+	    if (gcall *call = dyn_cast<gcall *> (stmt))
+	      {
+		tree decl = gimple_call_fndecl (call);
+		bool intrinsic = decl && fndecl_built_in_p (decl, BUILT_IN_MD)
+		  && ((DECL_MD_FUNCTION_CODE (decl) & RISCV_BUILTIN_CLASS) == RISCV_BUILTIN_AMEPT);
+		used |= intrinsic && !raw_signature_p (descriptions[DECL_MD_FUNCTION_CODE (decl)
+						  >> RISCV_BUILTIN_SHIFT].signature);
+		if (!intrinsic)
+		  {
+		    bool typed_call = type_p (gimple_call_return_type (call));
+		    for (unsigned int j = 0; j < gimple_call_num_args (call); ++j)
+		      typed_call |= type_p (TREE_TYPE (gimple_call_arg (call, j)));
+		    if (typed_call)
+		      error_at (gimple_location (stmt), "AMEPT typed arguments and returns are not supported for ordinary calls");
+		  }
+		if (decl && fndecl_built_in_p (decl, BUILT_IN_MD) && DECL_NAME (decl))
+		  {
+		    const char *name = IDENTIFIER_POINTER (DECL_NAME (decl));
+		    if (strstr (name, "_amept_raw_") && !strstr (name, "_raw_fence"))
+		      raw_loc = gimple_location (stmt);
+		  }
+	      }
+	  }
+      }
+    if (!used)
+      return 0;
+    if (!TARGET_XAMEPTE || !(TARGET_MUL || TARGET_ZMMUL))
+      error_at (DECL_SOURCE_LOCATION (fun->decl), "AMEPT typed values require %<xamept0p4%> and %<m%> or %<zmmul%>");
+    if (raw_loc != UNKNOWN_LOCATION)
+      error_at (raw_loc, "raw register operations and AMEPT typed values cannot be mixed in one function");
+    if (handlers || flag_non_call_exceptions)
+      error_at (DECL_SOURCE_LOCATION (fun->decl), "AMEPT typed values with local exception handlers are not yet supported");
+    if (lookup_attribute ("naked", DECL_ATTRIBUTES (fun->decl))
+	|| lookup_attribute ("interrupt", TYPE_ATTRIBUTES (TREE_TYPE (fun->decl))))
+      error_at (DECL_SOURCE_LOCATION (fun->decl), "AMEPT typed values are not supported in naked or interrupt functions");
+    return 0;
+  }
+};
+} // namespace
+} // namespace riscv_amept
+
+gimple_opt_pass *
+make_pass_amept_check (gcc::context *ctxt)
+{
+  return new riscv_amept::pass_check (ctxt);
+}
+
+using riscv_amept::types;
+using riscv_amept::nominal;
+using riscv_amept::decls;
+using riscv_amept::descriptions;
+#include "gt-riscv-amept.h"

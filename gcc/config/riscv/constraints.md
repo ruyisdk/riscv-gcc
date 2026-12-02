@@ -238,6 +238,12 @@
 ;; |           | v0-7, v7   |            |          |
 ;; +-----------+------------+------------+----------+
 ;;
+(define_register_constraint "Wam" "TARGET_XAMEPTE ? AMEPT_M_REGS : NO_REGS"
+  "An explicitly typed AME matrix register group.")
+
+(define_register_constraint "Waa" "TARGET_XAMEPTE ? AMEPT_ACC_REGS : NO_REGS"
+  "An explicitly typed AME accumulator register group.")
+
 (define_register_constraint "Wvr" "TARGET_VECTOR ? V_REGS : NO_REGS"
   "Widening vector reg constraint"
   "riscv_vector::riscv_v_widen_constraint_ok (regno, mode, ref_regno, ref_mode)"
