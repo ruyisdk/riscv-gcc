@@ -20,17 +20,22 @@
 
 #define __RISCV_AMEPT_ENCODING_REVISION 8
 #define __RISCV_AMEPT_RAW_I8 1
+#if defined (__riscv_m) || defined (__riscv_zmmul)
 #define __RISCV_AMEPT_TYPED_I8 1
 #define __RISCV_AMEPT_PARTIAL_I8 1
+#define __RISCV_AMEPT_INTEGER_OPS 1
+#endif
 #if defined (__riscv_flen) && (defined (__riscv_m) || defined (__riscv_zmmul))
 #define __RISCV_AMEPT_TYPED_BF16_F32 1
 #define __RISCV_AMEPT_PARTIAL_BF16_F32 1
+#ifdef __riscv_xameptn
+#define __RISCV_AMEPT_TYPED_MMACCN 1
+#endif
 #ifdef __riscv_xameptg
 #define __RISCV_AMEPT_TYPED_F32X2 1
 #define __RISCV_AMEPT_PARTIAL_F32X2 1
 #endif
 #endif
-#define __RISCV_AMEPT_INTEGER_OPS 1
 #define __RISCV_AMEPT_RAW_TYPED_FIELDS 1
 
 enum amept_datatype
@@ -65,9 +70,26 @@ enum amept_memory_flags
 typedef __amept_m_i8_t amept_m_i8_t;
 typedef __amept_acc_i32_t amept_acc_i32_t;
 typedef __amept_m_bf16_t amept_m_bf16_t;
+typedef __amept_m_f16_t amept_m_f16_t;
 typedef __amept_acc_f32_t amept_acc_f32_t;
+#if defined (__riscv_xameptxofp4fp32mm) || defined (__riscv_xameptxofp8fp32mm)
+typedef __amept_m_e8m0_t amept_m_e8m0_t;
+#if defined (__riscv_m) || defined (__riscv_zmmul)
+#define __RISCV_AMEPT_TYPED_BLOCK_SCALE 1
+#endif
+#endif
+#ifdef __riscv_xameptxofp4fp32mm
+typedef __amept_m_e2m1_t amept_m_e2m1_t;
+#endif
+#ifdef __riscv_xameptxofp8fp32mm
+typedef __amept_m_e2m3_t amept_m_e2m3_t;
+typedef __amept_m_e3m2_t amept_m_e3m2_t;
+typedef __amept_m_e4m3_t amept_m_e4m3_t;
+typedef __amept_m_e5m2_t amept_m_e5m2_t;
+#endif
 #ifdef __riscv_xameptg
 typedef __amept_m_f32x2_t amept_m_f32x2_t;
+typedef __amept_m_tf32x2_t amept_m_tf32x2_t;
 #endif
 #if defined (__riscv_xamepti16i64mm) || defined (__riscv_xameptfp64mm) \
     || defined (__riscv_xameptfp32fp64mm)
@@ -81,9 +103,6 @@ typedef __amept_acc_f64_t amept_acc_f64_t;
 #ifdef __riscv_xamepti16i64mm
 typedef __amept_m_i16_t amept_m_i16_t;
 typedef __amept_m_u16_t amept_m_u16_t;
-#endif
-#ifdef __riscv_xameptfp32fp64mm
-typedef __amept_m_tf32x2_t amept_m_tf32x2_t;
 #endif
 #ifdef __riscv_xameptfp64mm
 typedef __amept_m_f64x4_t amept_m_f64x4_t;

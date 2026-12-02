@@ -54,14 +54,13 @@ AMEPT_BUILTIN (load_t_partial_f32x2, FP32X2_PARTIAL_LOAD,
 AMEPT_BUILTIN (store_partial_f32, FP32_PARTIAL_STORE,
                riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
 
-#define WIDE_INPUTS(TYPE, ID, LOAD) \
-  AMEPT_WIDE (load_##TYPE, WIDE_INPUT, ID, NO_TILE, NO_TILE, riscv_amept_load_##LOAD##si, riscv_amept_load_##LOAD##di) \
-  AMEPT_WIDE (load_t_##TYPE, WIDE_INPUT, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LOAD##si, riscv_amept_load_t_##LOAD##di)
-WIDE_INPUTS (i16, M_I16, bf16)
-WIDE_INPUTS (u16, M_U16, bf16)
-WIDE_INPUTS (tf32x2, M_TF32X2, f32x2)
-WIDE_INPUTS (f64x4, M_F64X4, f64x4)
-#undef WIDE_INPUTS
+#define TILE_INPUTS(TYPE, SIG, ID, LOAD) \
+  AMEPT_WIDE (load_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_##LOAD##si, riscv_amept_load_##LOAD##di) \
+  AMEPT_WIDE (load_t_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LOAD##si, riscv_amept_load_t_##LOAD##di)
+TILE_INPUTS (i16, WIDE_INPUT, M_I16, bf16)
+TILE_INPUTS (u16, WIDE_INPUT, M_U16, bf16)
+TILE_INPUTS (tf32x2, FP_TILE_INPUT, M_TF32X2, f32x2)
+TILE_INPUTS (f64x4, WIDE_INPUT, M_F64X4, f64x4)
 
 #define WIDE_ACC(TYPE, ID) \
   AMEPT_WIDE (load_acc_##TYPE, WIDE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_acc64si, riscv_amept_load_acc64di) \
@@ -88,3 +87,49 @@ WIDE_MM (f32x2_tf32x2_f64, A_F64, M_F32X2, M_TF32X2, ameptm2_acc64)
 WIDE_MM (f32x2_f64, A_F64, M_F32X2, M_F32X2, ameptm2_acc64)
 WIDE_MM (f64x4_f64, A_F64, M_F64X4, M_F64X4, ameptm4_acc64)
 #undef WIDE_MM
+
+#define SCALE_INPUT(T, ID, LD) \
+  AMEPT_WIDE (load_##T, SCALE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_##LD##si, riscv_amept_load_##LD##di) \
+  AMEPT_WIDE (load_t_##T, SCALE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LD##si, riscv_amept_load_t_##LD##di)
+SCALE_INPUT (e2m1, M_E2M1, e4)
+SCALE_INPUT (e2m3, M_E2M3, i8)
+SCALE_INPUT (e3m2, M_E3M2, i8)
+SCALE_INPUT (e4m3, M_E4M3, i8)
+SCALE_INPUT (e5m2, M_E5M2, i8)
+#undef SCALE_INPUT
+AMEPT_WIDE (load_e8m0, SCALE_LOAD, M_E8M0, NO_TILE, NO_TILE, riscv_amept_load_i8si, riscv_amept_load_i8di)
+
+#define SCALED_PAIR(A, B, NAME) \
+  AMEPT_WIDE (mmaccs_##NAME##_f32, SCALE_MM, A_F32, A, B, riscv_amept_mmaccs, riscv_amept_mmaccs) \
+  AMEPT_WIDE (mmaccs_b16_##NAME##_f32, SCALE_MM16, A_F32, A, B, riscv_amept_mmaccs, riscv_amept_mmaccs)
+#define SCALED_ROW(T, ID) \
+  SCALED_PAIR (ID, M_E2M3, T##_e2m3) \
+  SCALED_PAIR (ID, M_E3M2, T##_e3m2) \
+  SCALED_PAIR (ID, M_E4M3, T##_e4m3) \
+  SCALED_PAIR (ID, M_E5M2, T##_e5m2)
+SCALED_PAIR (M_E2M1, M_E2M1, e2m1_e2m1)
+SCALED_ROW (e2m3, M_E2M3)
+SCALED_ROW (e3m2, M_E3M2)
+SCALED_ROW (e4m3, M_E4M3)
+SCALED_ROW (e5m2, M_E5M2)
+#undef SCALED_ROW
+#undef SCALED_PAIR
+
+TILE_INPUTS (f16, FP_TILE_INPUT, M_F16, bf16)
+#undef TILE_INPUTS
+
+#define FP_TILE(OP, SIG, NAME, A, B, MODE) \
+  AMEPT_WIDE (OP##_##NAME##_f32, SIG, A_F32, A, B, riscv_amept_fp_tile_mm_##MODE, riscv_amept_fp_tile_mm_##MODE)
+#define FP_BOTH(NAME, A, B, MODE) \
+  FP_TILE (mmacc, FP_TILE_MM, NAME, A, B, MODE) \
+  FP_TILE (mmaccn, FP_TILE_MMN, NAME, A, B, MODE)
+FP_TILE (mmaccn, FP_TILE_MMN, bf16, M_BF16, M_BF16, ameptm1)
+FP_TILE (mmaccn, FP_TILE_MMN, f32x2, M_F32X2, M_F32X2, ameptm2)
+FP_BOTH (f16, M_F16, M_F16, ameptm1)
+FP_BOTH (f16_bf16, M_F16, M_BF16, ameptm1)
+FP_BOTH (bf16_f16, M_BF16, M_F16, ameptm1)
+FP_BOTH (tf32x2, M_TF32X2, M_TF32X2, ameptm2)
+FP_BOTH (tf32x2_f32x2, M_TF32X2, M_F32X2, ameptm2)
+FP_BOTH (f32x2_tf32x2, M_F32X2, M_TF32X2, ameptm2)
+#undef FP_BOTH
+#undef FP_TILE

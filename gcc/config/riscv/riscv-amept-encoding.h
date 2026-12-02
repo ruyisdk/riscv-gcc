@@ -244,6 +244,7 @@ amept_valid_ew (insn_t word, unsigned int xlen)
 
   if ((word & (AMEPT_EW_MASK & ~(UINT64_C (63) << 26))) != AMEPT_EW_MATCH
       || op > AMEPT_EW_ROL || !width || !amept_type_width (td)
+      || ta == 21 || ta == 27
       || op == 9 || (op > AMEPT_EW_MUL2EXP && op < AMEPT_EW_EXP2)
       || (op > AMEPT_EW_RSQRT && op < AMEPT_EW_EQ)
       || (op > AMEPT_EW_GE && op < AMEPT_EW_AND)
@@ -258,7 +259,7 @@ amept_valid_ew (insn_t word, unsigned int xlen)
       if (td >= 12 || !(td & 1) || amept_type_width (td) != width || sat)
 	return false;
     }
-  else if (td != ta || ta == 21 || ta == 27)
+  else if (td != ta)
     return false;
   if (unary)
     {
@@ -401,7 +402,7 @@ amept_valid_acc_ew (insn_t word, unsigned int xlen)
 	      : (op != AMEPT_EW_ADD && op != AMEPT_EW_MUL
 		 && op != AMEPT_EW_SMUL && op != AMEPT_EW_MUL2EXP)))
 	return false;
-      if (op == AMEPT_EW_ADD)
+      if (op == AMEPT_EW_ADD && !bcast)
 	{
 	  if (!amept_exact_conversion (td, tb))
 	    return false;
@@ -636,8 +637,7 @@ amept_requirements (insn_t word)
 	req |= AMEPT_GROUPS;
       if ((da && reg >= 4) || (sa && amept_field (word, 15, 31) >= 4))
 	req |= AMEPT_COMPACT;
-      if ((da && amept_type_width (d) == 64)
-	  || (sa && amept_type_width (a) == 64))
+      if (amept_type_width (d) == 64 || amept_type_width (a) == 64)
 	req |= AMEPT_ANY64;
     }
   else if (fmt == 4)

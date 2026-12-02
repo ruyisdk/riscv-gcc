@@ -297,6 +297,23 @@
   [(set_attr "type" "multi") (set_attr "length" "4")])
 
 (define_int_iterator AMEPT_WFULL [UNSPECV_AMEPT_TYPED_FLOAD UNSPECV_AMEPT_TYPED_FLOAD_T])
+(define_insn "riscv_amept_fp_tile_mm_<mode>"
+  [(set (match_operand:AMEPTA1 0 "register_operand" "=Waa")
+        (unspec_volatile:AMEPTA1
+          [(match_operand:AMEPTA1 1 "register_operand" "0")
+           (match_operand:AMEPT_FSRC 2 "register_operand" "Wam")
+           (match_operand:AMEPT_FSRC 3 "register_operand" "Wam")
+           (match_operand:SI 4 "const_int_operand" "n")
+           (reg:SI FRM_REGNUM)] UNSPECV_AMEPT_TYPED_FMMACC))]
+  "TARGET_XAMEPTE && TARGET_HARD_FLOAT"
+{
+  return riscv_amept::output_typed_mm (operands);
+}
+  [(set_attr "type" "multi")
+   ;; In the FP16/BF16 and TF32/FP32 families only equal types have short forms.
+   (set (attr "length")
+        (symbol_ref "((UINTVAL (operands[4]) >> 5 ^ UINTVAL (operands[4]) >> 10) & 31) ? 8 : 4"))])
+
 (define_insn "riscv_amept_<amept_fload_name>_f64x4<mode>"
   [(set (match_operand:AMEPTM4 0 "register_operand" "=Wam")
         (unspec_volatile:AMEPTM4
@@ -314,6 +331,40 @@
 {
   operands[1] = gen_rtx_REG (AMEPTA1mode, REGNO (operands[0]) + 1);
   return "mzero\t%0\n\tmzero\t%1";
+}
+  [(set_attr "type" "multi") (set_attr "length" "8")])
+
+(define_int_iterator AMEPT_E4_LOAD
+  [UNSPECV_AMEPT_TYPED_LOAD_E4 UNSPECV_AMEPT_TYPED_LOAD_T_E4])
+(define_int_attr amept_e4_name
+  [(UNSPECV_AMEPT_TYPED_LOAD_E4 "load") (UNSPECV_AMEPT_TYPED_LOAD_T_E4 "load_t")])
+(define_int_attr amept_e4_form
+  [(UNSPECV_AMEPT_TYPED_LOAD_E4 "st") (UNSPECV_AMEPT_TYPED_LOAD_T_E4 "tst")])
+(define_insn "riscv_amept_<amept_e4_name>_e4<mode>"
+  [(set (match_operand:AMEPTM1 0 "register_operand" "=Wam")
+        (unspec_volatile:AMEPTM1
+          [(mem:BLK (match_operand:P 1 "register_operand" "r"))
+           (match_operand:P 2 "register_operand" "r")] AMEPT_E4_LOAD))
+   (clobber (mem:BLK (scratch)))]
+  "TARGET_XAMEPTXOFP4FP32MM"
+  "mls.<amept_e4_form>.e4\t%0,(%1),%2"
+  [(set_attr "type" "load") (set_attr "length" "8")])
+
+(define_insn "riscv_amept_mmaccs"
+  [(set (match_operand:AMEPTA1 0 "register_operand" "=Waa")
+        (unspec_volatile:AMEPTA1
+          [(match_operand:AMEPTA1 1 "register_operand" "0")
+           (match_operand:AMEPTM1 2 "register_operand" "Wam")
+           (match_operand:AMEPTM1 3 "register_operand" "Wam")
+           (match_operand:SI 4 "const_int_operand" "n")
+           (match_operand:SI 5 "const_int_operand" "n")
+           (match_operand:SI 6 "const_int_operand" "n")
+           (reg:AMEPTM1 AMEPT_SC0A_REGNUM)
+           (reg:AMEPTM1 AMEPT_SC0B_REGNUM)
+           (reg:SI FRM_REGNUM)] UNSPECV_AMEPT_TYPED_MMACCS))]
+  "TARGET_XAMEPTXOFP4FP32MM || TARGET_XAMEPTXOFP8FP32MM"
+{
+  return riscv_amept::output_scaled_mm (operands);
 }
   [(set_attr "type" "multi") (set_attr "length" "8")])
 
@@ -346,7 +397,7 @@
            (match_operand:SI 4 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_ACC64_MM))]
   "TARGET_XAMEPTI16I64MM"
 {
-  return riscv_amept::output_wide_mm (operands);
+  return riscv_amept::output_typed_mm (operands);
 }
   [(set_attr "type" "multi") (set_attr "length" "8")])
 
@@ -362,7 +413,7 @@
            (reg:SI FRM_REGNUM)] UNSPECV_AMEPT_TYPED_ACC64_MM))]
   "TARGET_DOUBLE_FLOAT"
 {
-  return riscv_amept::output_wide_mm (operands);
+  return riscv_amept::output_typed_mm (operands);
 }
   [(set_attr "type" "multi") (set_attr "length" "8")])
 

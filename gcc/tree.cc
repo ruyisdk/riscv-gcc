@@ -14344,6 +14344,11 @@ gimple_canonical_types_compatible_p (const_tree t1, const_tree t2,
   /* Do type-specific comparisons.  */
   switch (TREE_CODE (t1))
     {
+    case OPAQUE_TYPE:
+      /* The opaque mode, checked above, defines the representation.
+	 Nominal frontend types with that mode may alias one another.  */
+      return true;
+
     case ARRAY_TYPE:
       /* Array types are the same if the element types are the same and
 	 minimum and maximum index are the same.  */

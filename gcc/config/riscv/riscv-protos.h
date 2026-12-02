@@ -207,7 +207,8 @@ extern void riscv_init_builtins (void);
 namespace riscv_amept {
 const char *output_raw_word (rtx, bool);
 const char *output_raw_memory (rtx *);
-const char *output_wide_mm (rtx *);
+const char *output_typed_mm (rtx *);
+const char *output_scaled_mm (rtx *);
 unsigned int raw_memory_length (rtx);
 void init_builtins ();
 bool type_p (const_tree);
