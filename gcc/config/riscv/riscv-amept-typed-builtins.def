@@ -7,7 +7,9 @@
 AMEPT_BUILTIN (load_i8, M_LOAD, riscv_amept_load_i8si, riscv_amept_load_i8di)
 AMEPT_BUILTIN (load_t_i8, M_LOAD, riscv_amept_load_t_i8si, riscv_amept_load_t_i8di)
 AMEPT_SAME (zero_i32, ACC_ZERO, riscv_amept_zero_i32)
-AMEPT_SAME (mmacc_i8_i32, ACC_MMACC, riscv_amept_mmacc_i8_i32)
+#define INT_MM(NAME, D, A, B) \
+  AMEPT_WIDE (mmacc_##NAME, INT_TILE_MM, D, A, B, riscv_amept_mmacc_acc32, riscv_amept_mmacc_acc32)
+INT_MM (i8_i32, A_I32, M_I8, M_I8)
 AMEPT_BUILTIN (store_i32, ACC_STORE, riscv_amept_store_i32si, riscv_amept_store_i32di)
 AMEPT_BUILTIN (load_partial_i8, M_PARTIAL_LOAD,
                riscv_amept_load_partial_i8si, riscv_amept_load_partial_i8di)
@@ -57,15 +59,15 @@ AMEPT_BUILTIN (store_partial_f32, FP32_PARTIAL_STORE,
 #define TILE_INPUTS(TYPE, SIG, ID, LOAD) \
   AMEPT_WIDE (load_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_##LOAD##si, riscv_amept_load_##LOAD##di) \
   AMEPT_WIDE (load_t_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LOAD##si, riscv_amept_load_t_##LOAD##di)
-TILE_INPUTS (i16, WIDE_INPUT, M_I16, bf16)
-TILE_INPUTS (u16, WIDE_INPUT, M_U16, bf16)
+TILE_INPUTS (i16, TILE_LOAD, M_I16, bf16)
+TILE_INPUTS (u16, TILE_LOAD, M_U16, bf16)
 TILE_INPUTS (tf32x2, FP_TILE_INPUT, M_TF32X2, f32x2)
 TILE_INPUTS (f64x4, WIDE_INPUT, M_F64X4, f64x4)
 
 #define WIDE_ACC(TYPE, ID) \
-  AMEPT_WIDE (load_acc_##TYPE, WIDE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_acc64si, riscv_amept_load_acc64di) \
-  AMEPT_WIDE (zero_##TYPE, WIDE_ZERO, ID, NO_TILE, NO_TILE, riscv_amept_zero_acc64, riscv_amept_zero_acc64) \
-  AMEPT_WIDE (store_##TYPE, WIDE_STORE, ID, NO_TILE, NO_TILE, riscv_amept_store_acc64si, riscv_amept_store_acc64di)
+  AMEPT_WIDE (load_acc_##TYPE, TILE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_acc64si, riscv_amept_load_acc64di) \
+  AMEPT_WIDE (zero_##TYPE, TILE_ZERO, ID, NO_TILE, NO_TILE, riscv_amept_zero_acc64, riscv_amept_zero_acc64) \
+  AMEPT_WIDE (store_##TYPE, TILE_STORE, ID, NO_TILE, NO_TILE, riscv_amept_store_acc64si, riscv_amept_store_acc64di)
 WIDE_ACC (i64, A_I64)
 WIDE_ACC (u64, A_U64)
 WIDE_ACC (f64, A_F64)
@@ -116,7 +118,6 @@ SCALED_ROW (e5m2, M_E5M2)
 #undef SCALED_PAIR
 
 TILE_INPUTS (f16, FP_TILE_INPUT, M_F16, bf16)
-#undef TILE_INPUTS
 
 #define FP_TILE(OP, SIG, NAME, A, B, MODE) \
   AMEPT_WIDE (OP##_##NAME##_f32, SIG, A_F32, A, B, riscv_amept_fp_tile_mm_##MODE, riscv_amept_fp_tile_mm_##MODE)
@@ -133,3 +134,33 @@ FP_BOTH (tf32x2_f32x2, M_TF32X2, M_F32X2, ameptm2)
 FP_BOTH (f32x2_tf32x2, M_F32X2, M_TF32X2, ameptm2)
 #undef FP_BOTH
 #undef FP_TILE
+
+TILE_INPUTS (u8, TILE_LOAD, M_U8, i8)
+AMEPT_WIDE (store_u8, TILE_STORE, M_U8, NO_TILE, NO_TILE, riscv_amept_store_i8si, riscv_amept_store_i8di)
+AMEPT_WIDE (load_acc_i32, TILE_LOAD, A_I32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
+AMEPT_WIDE (load_acc_u32, TILE_LOAD, A_U32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
+AMEPT_WIDE (zero_u32, TILE_ZERO, A_U32, NO_TILE, NO_TILE, riscv_amept_zero_i32, riscv_amept_zero_i32)
+AMEPT_WIDE (store_u32, TILE_STORE, A_U32, NO_TILE, NO_TILE, riscv_amept_store_i32si, riscv_amept_store_i32di)
+/* The signed/signed to INT32 entry precedes these seven for each width.  */
+#define INT_MM_REST(S, U, MS, MU) \
+  INT_MM (U##_##S##_i32, A_I32, MU, MS) \
+  INT_MM (S##_##U##_i32, A_I32, MS, MU) \
+  INT_MM (U##_i32, A_I32, MU, MU) \
+  INT_MM (S##_u32, A_U32, MS, MS) \
+  INT_MM (U##_##S##_u32, A_U32, MU, MS) \
+  INT_MM (S##_##U##_u32, A_U32, MS, MU) \
+  INT_MM (U##_u32, A_U32, MU, MU)
+INT_MM_REST (i8, u8, M_I8, M_U8)
+INT_MM (i16_i32, A_I32, M_I16, M_I16)
+INT_MM_REST (i16, u16, M_I16, M_U16)
+TILE_INPUTS (i4, TILE_LOAD, M_I4, e4)
+TILE_INPUTS (u4, TILE_LOAD, M_U4, e4)
+INT_MM (i4_i32, A_I32, M_I4, M_I4)
+INT_MM_REST (i4, u4, M_I4, M_U4)
+TILE_INPUTS (i2, TILE_LOAD, M_I2, e2)
+TILE_INPUTS (u2, TILE_LOAD, M_U2, e2)
+INT_MM (i2_i32, A_I32, M_I2, M_I2)
+INT_MM_REST (i2, u2, M_I2, M_U2)
+#undef TILE_INPUTS
+#undef INT_MM_REST
+#undef INT_MM

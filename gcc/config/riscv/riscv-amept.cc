@@ -44,19 +44,19 @@ riscv_insn_length (insn_t word)
 
 enum prototype
 {
-  M_LOAD, ACC_ZERO, ACC_MMACC, ACC_STORE, M_PARTIAL_LOAD, ACC_PARTIAL_STORE,
+  M_LOAD, ACC_ZERO, ACC_STORE, M_PARTIAL_LOAD, ACC_PARTIAL_STORE,
   M_BINARY, M_UNARY, ACC_BINARY, M_STORE, M_PARTIAL_STORE,
   BF16_LOAD, FP32X2_LOAD, FP32_ZERO, BF16_MMACC, FP32X2_MMACC, FP32_STORE,
   BF16_PARTIAL_LOAD, FP32X2_PARTIAL_LOAD, FP32_PARTIAL_STORE,
   RAW_MM, RAW_CVT, RAW_MEMORY, NUM_PROTOTYPES,
-  WIDE_INPUT, WIDE_LOAD, WIDE_ZERO, WIDE_MM, WIDE_STORE,
+  WIDE_INPUT, TILE_LOAD, TILE_ZERO, WIDE_MM, TILE_STORE, INT_TILE_MM,
   SCALE_LOAD, SCALE_MM, SCALE_MM16, FP_TILE_INPUT, FP_TILE_MM, FP_TILE_MMN
 };
 
 enum tile_id {
   M_I8, A_I32, M_BF16, A_F32, M_F32X2, M_I16, M_U16, M_TF32X2,
   M_F64X4, A_I64, A_U64, A_F64, M_E2M1, M_E2M3, M_E3M2, M_E4M3,
-  M_E5M2, M_E8M0, M_F16, NO_TILE
+  M_E5M2, M_E8M0, M_F16, M_U8, A_U32, M_I4, M_U4, M_I2, M_U2, NO_TILE
 };
 
 static bool
@@ -108,7 +108,13 @@ static const struct {
   { "__amept_m_e4m3_t", "u16__amept_m_e4m3_t", E_AMEPTM1mode, 19 },
   { "__amept_m_e5m2_t", "u16__amept_m_e5m2_t", E_AMEPTM1mode, 20 },
   { "__amept_m_e8m0_t", "u16__amept_m_e8m0_t", E_AMEPTM1mode, 21 },
-  { "__amept_m_f16_t", "u15__amept_m_f16_t", E_AMEPTM1mode, 24 }
+  { "__amept_m_f16_t", "u15__amept_m_f16_t", E_AMEPTM1mode, 24 },
+  { "__amept_m_u8_t", "u14__amept_m_u8_t", E_AMEPTM1mode, 5 },
+  { "__amept_acc_u32_t", "u17__amept_acc_u32_t", E_AMEPTA1mode, 9 },
+  { "__amept_m_i4_t", "u14__amept_m_i4_t", E_AMEPTM1mode, 2 },
+  { "__amept_m_u4_t", "u14__amept_m_u4_t", E_AMEPTM1mode, 3 },
+  { "__amept_m_i2_t", "u14__amept_m_i2_t", E_AMEPTM1mode, 0 },
+  { "__amept_m_u2_t", "u14__amept_m_u2_t", E_AMEPTM1mode, 1 }
 };
 static_assert (ARRAY_SIZE (nominal) == NO_TILE, "missing AMEPT nominal type");
 static GTY(()) tree types[ARRAY_SIZE (nominal)];
@@ -156,7 +162,6 @@ init_builtins ()
   tree signatures[NUM_PROTOTYPES] = {
     build_function_type_list (m, const_ptr_type_node, long_integer_type_node, NULL_TREE),
     build_function_type_list (acc, NULL_TREE),
-    build_function_type_list (acc, acc, m, m, NULL_TREE),
     build_function_type_list (void_type_node, ptr_type_node, acc,
 			      long_integer_type_node, NULL_TREE),
     build_function_type_list (m, const_ptr_type_node, long_integer_type_node,
@@ -199,11 +204,11 @@ init_builtins ()
     tree sig;
     switch (desc.signature)
       {
-      case FP_TILE_INPUT: case SCALE_LOAD: case WIDE_INPUT: case WIDE_LOAD:
+      case FP_TILE_INPUT: case SCALE_LOAD: case WIDE_INPUT: case TILE_LOAD:
 	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
 					long_integer_type_node, NULL_TREE);
 	break;
-      case WIDE_ZERO:
+      case TILE_ZERO:
 	sig = build_function_type_list (types[desc.value], NULL_TREE);
 	break;
       case SCALE_MM: case SCALE_MM16:
@@ -211,11 +216,11 @@ init_builtins ()
 					types[desc.rhs], types[M_E8M0],
 					types[M_E8M0], u, u, NULL_TREE);
 	break;
-      case FP_TILE_MM: case FP_TILE_MMN: case WIDE_MM:
+      case INT_TILE_MM: case FP_TILE_MM: case FP_TILE_MMN: case WIDE_MM:
 	sig = build_function_type_list (types[desc.value], types[desc.value],
 					types[desc.lhs], types[desc.rhs], NULL_TREE);
 	break;
-      case WIDE_STORE:
+      case TILE_STORE:
 	sig = build_function_type_list (void_type_node, ptr_type_node,
 					types[desc.value], long_integer_type_node, NULL_TREE);
 	break;
@@ -362,6 +367,18 @@ output_raw_word (rtx value, bool short_p)
   snprintf (text, sizeof (text), ".insn %u,0x%" PRIx64,
 	    short_p ? 4 : 8, (uint64_t) UINTVAL (value));
   return text;
+}
+
+/* The default-K integer and FP32 products use a short form exactly when
+   their ordered type triple is in the draft's short multiply table.  */
+unsigned int
+typed_mm_length (rtx spec)
+{
+  unsigned int types = UINTVAL (spec) & 0x7fff;
+  for (const auto &t : amept_short_types)
+    if (types == (unsigned int) (t[2] | (t[0] << 5) | (t[1] << 10)))
+      return 4;
+  return 8;
 }
 
 const char *
@@ -597,7 +614,8 @@ expand_builtin (unsigned int code, tree exp, rtx target)
 	  return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
 	}
     }
-  else if (desc.value != NO_TILE)
+  else if (desc.signature == WIDE_INPUT || desc.signature == WIDE_MM
+	   || (desc.value != NO_TILE && nominal[desc.value].mode == E_AMEPTA2mode))
     {
       const char *missing = NULL;
       if (desc.signature == WIDE_MM || desc.signature == WIDE_INPUT)
@@ -638,8 +656,8 @@ expand_builtin (unsigned int code, tree exp, rtx target)
       tree arg = CALL_EXPR_ARG (exp, i);
       create_input_operand (&ops[nops++], expand_normal (arg), TYPE_MODE (TREE_TYPE (arg)));
     }
-  if (desc.signature == WIDE_MM || desc.signature == FP_TILE_MM
-      || desc.signature == FP_TILE_MMN)
+  if (desc.signature == WIDE_MM || desc.signature == INT_TILE_MM
+      || desc.signature == FP_TILE_MM || desc.signature == FP_TILE_MMN)
     create_integer_operand (&ops[nops++], nominal[desc.value].datatype
 			    | (nominal[desc.lhs].datatype << 5)
 			    | (nominal[desc.rhs].datatype << 10)

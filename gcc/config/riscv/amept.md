@@ -236,16 +236,30 @@
   "mzero\t%0"
   [(set_attr "type" "multi") (set_attr "length" "4")])
 
-(define_insn "riscv_amept_mmacc_i8_i32"
+(define_insn "riscv_amept_mmacc_acc32"
   [(set (match_operand:AMEPTA1 0 "register_operand" "=Waa")
         (unspec_volatile:AMEPTA1
           [(match_operand:AMEPTA1 1 "register_operand" "0")
            (match_operand:AMEPTM1 2 "register_operand" "Wam")
-           (match_operand:AMEPTM1 3 "register_operand" "Wam")]
-          UNSPECV_AMEPT_TYPED_MMACC_I8_I32))]
+           (match_operand:AMEPTM1 3 "register_operand" "Wam")
+           (match_operand:SI 4 "const_int_operand" "n")]
+          UNSPECV_AMEPT_TYPED_INT_MMACC))]
   "TARGET_XAMEPTE"
-  "mmacc\t%0.int32,%2.int8,%3.int8"
-  [(set_attr "type" "multi") (set_attr "length" "4")])
+{
+  return riscv_amept::output_typed_mm (operands);
+}
+  [(set_attr "type" "multi")
+   (set (attr "length") (symbol_ref "riscv_amept::typed_mm_length (operands[4])"))])
+
+(define_insn "riscv_amept_load_acc32<mode>"
+  [(set (match_operand:AMEPTA1 0 "register_operand" "=Waa")
+        (unspec_volatile:AMEPTA1
+          [(mem:BLK (match_operand:P 1 "register_operand" "r"))
+           (match_operand:P 2 "register_operand" "r")] UNSPECV_AMEPT_TYPED_FLOAD))
+   (clobber (mem:BLK (scratch)))]
+  "TARGET_XAMEPTE"
+  "mla.st.e32\t%0,(%1),%2"
+  [(set_attr "type" "load") (set_attr "length" "4")])
 
 (define_insn "riscv_amept_store_i32<mode>"
   [(set (mem:BLK (match_operand:P 0 "register_operand" "r"))
@@ -310,9 +324,7 @@
   return riscv_amept::output_typed_mm (operands);
 }
   [(set_attr "type" "multi")
-   ;; In the FP16/BF16 and TF32/FP32 families only equal types have short forms.
-   (set (attr "length")
-        (symbol_ref "((UINTVAL (operands[4]) >> 5 ^ UINTVAL (operands[4]) >> 10) & 31) ? 8 : 4"))])
+   (set (attr "length") (symbol_ref "riscv_amept::typed_mm_length (operands[4])"))])
 
 (define_insn "riscv_amept_<amept_fload_name>_f64x4<mode>"
   [(set (match_operand:AMEPTM4 0 "register_operand" "=Wam")
@@ -334,20 +346,23 @@
 }
   [(set_attr "type" "multi") (set_attr "length" "8")])
 
-(define_int_iterator AMEPT_E4_LOAD
-  [UNSPECV_AMEPT_TYPED_LOAD_E4 UNSPECV_AMEPT_TYPED_LOAD_T_E4])
-(define_int_attr amept_e4_name
-  [(UNSPECV_AMEPT_TYPED_LOAD_E4 "load") (UNSPECV_AMEPT_TYPED_LOAD_T_E4 "load_t")])
-(define_int_attr amept_e4_form
-  [(UNSPECV_AMEPT_TYPED_LOAD_E4 "st") (UNSPECV_AMEPT_TYPED_LOAD_T_E4 "tst")])
-(define_insn "riscv_amept_<amept_e4_name>_e4<mode>"
+(define_int_iterator AMEPT_PACKED_LOAD
+  [UNSPECV_AMEPT_TYPED_LOAD_E4 UNSPECV_AMEPT_TYPED_LOAD_T_E4
+   UNSPECV_AMEPT_TYPED_LOAD_E2 UNSPECV_AMEPT_TYPED_LOAD_T_E2])
+(define_int_attr amept_packed_name
+  [(UNSPECV_AMEPT_TYPED_LOAD_E4 "load_e4") (UNSPECV_AMEPT_TYPED_LOAD_T_E4 "load_t_e4")
+   (UNSPECV_AMEPT_TYPED_LOAD_E2 "load_e2") (UNSPECV_AMEPT_TYPED_LOAD_T_E2 "load_t_e2")])
+(define_int_attr amept_packed_form
+  [(UNSPECV_AMEPT_TYPED_LOAD_E4 "st.e4") (UNSPECV_AMEPT_TYPED_LOAD_T_E4 "tst.e4")
+   (UNSPECV_AMEPT_TYPED_LOAD_E2 "st.e2") (UNSPECV_AMEPT_TYPED_LOAD_T_E2 "tst.e2")])
+(define_insn "riscv_amept_<amept_packed_name><mode>"
   [(set (match_operand:AMEPTM1 0 "register_operand" "=Wam")
         (unspec_volatile:AMEPTM1
           [(mem:BLK (match_operand:P 1 "register_operand" "r"))
-           (match_operand:P 2 "register_operand" "r")] AMEPT_E4_LOAD))
+           (match_operand:P 2 "register_operand" "r")] AMEPT_PACKED_LOAD))
    (clobber (mem:BLK (scratch)))]
-  "TARGET_XAMEPTXOFP4FP32MM"
-  "mls.<amept_e4_form>.e4\t%0,(%1),%2"
+  "TARGET_XAMEPTE"
+  "mls.<amept_packed_form>\t%0,(%1),%2"
   [(set_attr "type" "load") (set_attr "length" "8")])
 
 (define_insn "riscv_amept_mmaccs"

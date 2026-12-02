@@ -22,6 +22,10 @@
 #define __RISCV_AMEPT_RAW_I8 1
 #if defined (__riscv_m) || defined (__riscv_zmmul)
 #define __RISCV_AMEPT_TYPED_I8 1
+#define __RISCV_AMEPT_TYPED_MIXED_I8 1
+#define __RISCV_AMEPT_TYPED_I16_I32 1
+#define __RISCV_AMEPT_TYPED_I4_I32 1
+#define __RISCV_AMEPT_TYPED_I2_I32 1
 #define __RISCV_AMEPT_PARTIAL_I8 1
 #define __RISCV_AMEPT_INTEGER_OPS 1
 #endif
@@ -68,7 +72,15 @@ enum amept_memory_flags
 };
 
 typedef __amept_m_i8_t amept_m_i8_t;
+typedef __amept_m_u8_t amept_m_u8_t;
+typedef __amept_m_i16_t amept_m_i16_t;
+typedef __amept_m_u16_t amept_m_u16_t;
+typedef __amept_m_i4_t amept_m_i4_t;
+typedef __amept_m_u4_t amept_m_u4_t;
+typedef __amept_m_i2_t amept_m_i2_t;
+typedef __amept_m_u2_t amept_m_u2_t;
 typedef __amept_acc_i32_t amept_acc_i32_t;
+typedef __amept_acc_u32_t amept_acc_u32_t;
 typedef __amept_m_bf16_t amept_m_bf16_t;
 typedef __amept_m_f16_t amept_m_f16_t;
 typedef __amept_acc_f32_t amept_acc_f32_t;
@@ -99,10 +111,6 @@ typedef __amept_acc_f64_t amept_acc_f64_t;
 #if defined (__riscv_m) || defined (__riscv_zmmul)
 #define __RISCV_AMEPT_TYPED_ACC64 1
 #endif
-#endif
-#ifdef __riscv_xamepti16i64mm
-typedef __amept_m_i16_t amept_m_i16_t;
-typedef __amept_m_u16_t amept_m_u16_t;
 #endif
 #ifdef __riscv_xameptfp64mm
 typedef __amept_m_f64x4_t amept_m_f64x4_t;
