@@ -44,14 +44,14 @@ riscv_insn_length (insn_t word)
 
 enum prototype
 {
-  M_LOAD, ACC_ZERO, ACC_STORE, M_PARTIAL_LOAD, ACC_PARTIAL_STORE,
+  M_LOAD, ACC_ZERO, ACC_STORE,
   M_BINARY, M_UNARY, ACC_BINARY, M_STORE, M_PARTIAL_STORE,
   BF16_LOAD, FP32X2_LOAD, FP32_ZERO, BF16_MMACC, FP32X2_MMACC, FP32_STORE,
-  BF16_PARTIAL_LOAD, FP32X2_PARTIAL_LOAD, FP32_PARTIAL_STORE,
+  BF16_PARTIAL_LOAD, FP32X2_PARTIAL_LOAD,
   RAW_MM, RAW_CVT, RAW_MEMORY, NUM_PROTOTYPES,
   WIDE_INPUT, TILE_LOAD, TILE_ZERO, WIDE_MM, TILE_STORE, INT_TILE_MM,
   SCALE_LOAD, SCALE_MM, SCALE_MM16, FP_TILE_INPUT, FP_TILE_MM, FP_TILE_MMN,
-  ACC_PARTIAL_LOAD
+  M_PARTIAL_LOAD, ACC_PARTIAL_LOAD, ACC_PARTIAL_STORE
 };
 
 enum tile_id {
@@ -165,12 +165,6 @@ init_builtins ()
     build_function_type_list (acc, NULL_TREE),
     build_function_type_list (void_type_node, ptr_type_node, acc,
 			      long_integer_type_node, NULL_TREE),
-    build_function_type_list (m, const_ptr_type_node, long_integer_type_node,
-			      long_unsigned_type_node, long_unsigned_type_node,
-			      NULL_TREE),
-    build_function_type_list (void_type_node, ptr_type_node, acc,
-			      long_integer_type_node, long_unsigned_type_node,
-			      long_unsigned_type_node, NULL_TREE),
     build_function_type_list (m, m, m, NULL_TREE),
     build_function_type_list (m, m, NULL_TREE),
     build_function_type_list (acc, acc, acc, NULL_TREE),
@@ -189,8 +183,6 @@ init_builtins ()
     build_function_type_list (bf, const_ptr_type_node, long_integer_type_node,
 			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
     build_function_type_list (fp2, const_ptr_type_node, long_integer_type_node,
-			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
-    build_function_type_list (void_type_node, ptr_type_node, fpacc, long_integer_type_node,
 			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
     build_function_type_list (void_type_node, u, u, u, u, u, u, u,
 			      u, u, u, u, u, u, NULL_TREE),
@@ -212,8 +204,13 @@ init_builtins ()
       case TILE_ZERO:
 	sig = build_function_type_list (types[desc.value], NULL_TREE);
 	break;
-      case ACC_PARTIAL_LOAD:
+      case M_PARTIAL_LOAD: case ACC_PARTIAL_LOAD:
 	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
+					long_integer_type_node, long_unsigned_type_node,
+					long_unsigned_type_node, NULL_TREE);
+	break;
+      case ACC_PARTIAL_STORE:
+	sig = build_function_type_list (void_type_node, ptr_type_node, types[desc.value],
 					long_integer_type_node, long_unsigned_type_node,
 					long_unsigned_type_node, NULL_TREE);
 	break;
@@ -512,7 +509,7 @@ descriptor_shape (prototype sig)
       return partial_shape::i8_m;
     case BF16_PARTIAL_LOAD: case FP32X2_PARTIAL_LOAD:
       return partial_shape::fp_m;
-    case ACC_PARTIAL_LOAD: case ACC_PARTIAL_STORE: case FP32_PARTIAL_STORE:
+    case ACC_PARTIAL_LOAD: case ACC_PARTIAL_STORE:
       return partial_shape::acc;
     default:
       return partial_shape::none;

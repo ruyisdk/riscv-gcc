@@ -11,12 +11,13 @@ AMEPT_SAME (zero_i32, ACC_ZERO, riscv_amept_zero_i32)
   AMEPT_WIDE (mmacc_##NAME, INT_TILE_MM, D, A, B, riscv_amept_mmacc_acc32, riscv_amept_mmacc_acc32)
 INT_MM (i8_i32, A_I32, M_I8, M_I8)
 AMEPT_BUILTIN (store_i32, ACC_STORE, riscv_amept_store_i32si, riscv_amept_store_i32di)
-AMEPT_BUILTIN (load_partial_i8, M_PARTIAL_LOAD,
-               riscv_amept_load_partial_i8si, riscv_amept_load_partial_i8di)
-AMEPT_BUILTIN (load_t_partial_i8, M_PARTIAL_LOAD,
-               riscv_amept_load_t_partial_i8si, riscv_amept_load_t_partial_i8di)
-AMEPT_BUILTIN (store_partial_i32, ACC_PARTIAL_STORE,
-               riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
+#define BYTE_PARTIAL_INPUTS(NAME, ID) \
+  AMEPT_WIDE (load_partial_##NAME, M_PARTIAL_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_partial_i8si, riscv_amept_load_partial_i8di) \
+  AMEPT_WIDE (load_t_partial_##NAME, M_PARTIAL_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_t_partial_i8si, riscv_amept_load_t_partial_i8di)
+BYTE_PARTIAL_INPUTS (i8, M_I8)
+#define PARTIAL_ACC_STORE(NAME, ID) \
+  AMEPT_WIDE (store_partial_##NAME, ACC_PARTIAL_STORE, ID, NO_TILE, NO_TILE, riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
+PARTIAL_ACC_STORE (i32, A_I32)
 AMEPT_SAME (add_i8, M_BINARY, riscv_amept_add_i8)
 AMEPT_SAME (sub_i8, M_BINARY, riscv_amept_sub_i8)
 AMEPT_SAME (mul_i8, M_BINARY, riscv_amept_mul_i8)
@@ -53,8 +54,7 @@ AMEPT_BUILTIN (load_partial_f32x2, FP32X2_PARTIAL_LOAD,
                riscv_amept_load_partial_f32x2si, riscv_amept_load_partial_f32x2di)
 AMEPT_BUILTIN (load_t_partial_f32x2, FP32X2_PARTIAL_LOAD,
                riscv_amept_load_t_partial_f32x2si, riscv_amept_load_t_partial_f32x2di)
-AMEPT_BUILTIN (store_partial_f32, FP32_PARTIAL_STORE,
-               riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
+PARTIAL_ACC_STORE (f32, A_F32)
 
 #define TILE_INPUTS(TYPE, SIG, ID, LOAD) \
   AMEPT_WIDE (load_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_##LOAD##si, riscv_amept_load_##LOAD##di) \
@@ -180,5 +180,14 @@ FP_SMALL_PAIR (e4m3, M_E4M3, e5m2, M_E5M2)
 #undef FP_TILE
 
 AMEPT_WIDE (load_acc_f32, TILE_LOAD, A_F32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
-AMEPT_WIDE (load_partial_acc_f32, ACC_PARTIAL_LOAD, A_F32, NO_TILE, NO_TILE,
-	    riscv_amept_load_partial_acc32si, riscv_amept_load_partial_acc32di)
+#define PARTIAL_ACC_LOAD(NAME, ID) \
+  AMEPT_WIDE (load_partial_acc_##NAME, ACC_PARTIAL_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_partial_acc32si, riscv_amept_load_partial_acc32di)
+PARTIAL_ACC_LOAD (f32, A_F32)
+PARTIAL_ACC_LOAD (i32, A_I32)
+PARTIAL_ACC_LOAD (u32, A_U32)
+PARTIAL_ACC_STORE (u32, A_U32)
+#undef PARTIAL_ACC_LOAD
+#undef PARTIAL_ACC_STORE
+
+BYTE_PARTIAL_INPUTS (u8, M_U8)
+#undef BYTE_PARTIAL_INPUTS

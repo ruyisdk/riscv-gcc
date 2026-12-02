@@ -28,7 +28,9 @@
 #define __RISCV_AMEPT_TYPED_I2_I32 1
 #define __RISCV_AMEPT_TYPED_ACC_F32_MEMORY 1
 #define __RISCV_AMEPT_PARTIAL_ACC_F32_MEMORY 1
+#define __RISCV_AMEPT_PARTIAL_ACC_I32_U32_MEMORY 1
 #define __RISCV_AMEPT_PARTIAL_I8 1
+#define __RISCV_AMEPT_PARTIAL_U8_LOAD 1
 #define __RISCV_AMEPT_INTEGER_OPS 1
 #endif
 #if defined (__riscv_flen) && (defined (__riscv_m) || defined (__riscv_zmmul))
