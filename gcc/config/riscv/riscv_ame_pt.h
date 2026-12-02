@@ -26,11 +26,14 @@
 #define __RISCV_AMEPT_TYPED_I16_I32 1
 #define __RISCV_AMEPT_TYPED_I4_I32 1
 #define __RISCV_AMEPT_TYPED_I2_I32 1
+#define __RISCV_AMEPT_TYPED_ACC_F32_MEMORY 1
+#define __RISCV_AMEPT_PARTIAL_ACC_F32_MEMORY 1
 #define __RISCV_AMEPT_PARTIAL_I8 1
 #define __RISCV_AMEPT_INTEGER_OPS 1
 #endif
 #if defined (__riscv_flen) && (defined (__riscv_m) || defined (__riscv_zmmul))
 #define __RISCV_AMEPT_TYPED_BF16_F32 1
+#define __RISCV_AMEPT_TYPED_FP4_FP8_F32 1
 #define __RISCV_AMEPT_PARTIAL_BF16_F32 1
 #ifdef __riscv_xameptn
 #define __RISCV_AMEPT_TYPED_MMACCN 1
@@ -90,15 +93,11 @@ typedef __amept_m_e8m0_t amept_m_e8m0_t;
 #define __RISCV_AMEPT_TYPED_BLOCK_SCALE 1
 #endif
 #endif
-#ifdef __riscv_xameptxofp4fp32mm
 typedef __amept_m_e2m1_t amept_m_e2m1_t;
-#endif
-#ifdef __riscv_xameptxofp8fp32mm
 typedef __amept_m_e2m3_t amept_m_e2m3_t;
 typedef __amept_m_e3m2_t amept_m_e3m2_t;
 typedef __amept_m_e4m3_t amept_m_e4m3_t;
 typedef __amept_m_e5m2_t amept_m_e5m2_t;
-#endif
 #ifdef __riscv_xameptg
 typedef __amept_m_f32x2_t amept_m_f32x2_t;
 typedef __amept_m_tf32x2_t amept_m_tf32x2_t;

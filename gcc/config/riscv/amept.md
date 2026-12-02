@@ -251,16 +251,6 @@
   [(set_attr "type" "multi")
    (set (attr "length") (symbol_ref "riscv_amept::typed_mm_length (operands[4])"))])
 
-(define_insn "riscv_amept_load_acc32<mode>"
-  [(set (match_operand:AMEPTA1 0 "register_operand" "=Waa")
-        (unspec_volatile:AMEPTA1
-          [(mem:BLK (match_operand:P 1 "register_operand" "r"))
-           (match_operand:P 2 "register_operand" "r")] UNSPECV_AMEPT_TYPED_FLOAD))
-   (clobber (mem:BLK (scratch)))]
-  "TARGET_XAMEPTE"
-  "mla.st.e32\t%0,(%1),%2"
-  [(set_attr "type" "load") (set_attr "length" "4")])
-
 (define_insn "riscv_amept_store_i32<mode>"
   [(set (mem:BLK (match_operand:P 0 "register_operand" "r"))
         (unspec_volatile:BLK
@@ -288,6 +278,17 @@
 (define_int_attr amept_fload_len
   [(UNSPECV_AMEPT_TYPED_FLOAD "4") (UNSPECV_AMEPT_TYPED_FLOAD_T "4")
    (UNSPECV_AMEPT_TYPED_FLOAD_P "8") (UNSPECV_AMEPT_TYPED_FLOAD_PT "8")])
+
+(define_int_iterator AMEPT_ACC_LOAD [UNSPECV_AMEPT_TYPED_FLOAD UNSPECV_AMEPT_TYPED_FLOAD_P])
+(define_insn "riscv_amept_<amept_fload_name>_acc32<mode>"
+  [(set (match_operand:AMEPTA1 0 "register_operand" "=Waa")
+        (unspec_volatile:AMEPTA1
+          [(mem:BLK (match_operand:P 1 "register_operand" "r"))
+           (match_operand:P 2 "register_operand" "r")] AMEPT_ACC_LOAD))
+   (clobber (mem:BLK (scratch)))]
+  "TARGET_XAMEPTE"
+  "mla.<amept_fload_form>.e32\t%0,(%1),%2"
+  [(set_attr "type" "load") (set_attr "length" "<amept_fload_len>")])
 
 (define_insn "riscv_amept_<amept_fload_name>_<amept_fsrc_name><P:mode>"
   [(set (match_operand:AMEPT_FSRC 0 "register_operand" "=Wam")

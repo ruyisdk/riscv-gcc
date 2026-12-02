@@ -123,7 +123,7 @@ along with GCC; see the file COPYING3.  If not see
 
 #define LTO_major_version GCC_major_version
 /* Private AMEPT mode, builtin and option layout, including scalar units.  */
-#define LTO_minor_version 0x415e
+#define LTO_minor_version 0x4161
 
 typedef unsigned char	lto_decl_flags_t;
 

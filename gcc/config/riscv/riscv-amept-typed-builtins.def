@@ -90,15 +90,11 @@ WIDE_MM (f32x2_f64, A_F64, M_F32X2, M_F32X2, ameptm2_acc64)
 WIDE_MM (f64x4_f64, A_F64, M_F64X4, M_F64X4, ameptm4_acc64)
 #undef WIDE_MM
 
-#define SCALE_INPUT(T, ID, LD) \
-  AMEPT_WIDE (load_##T, SCALE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_##LD##si, riscv_amept_load_##LD##di) \
-  AMEPT_WIDE (load_t_##T, SCALE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LD##si, riscv_amept_load_t_##LD##di)
-SCALE_INPUT (e2m1, M_E2M1, e4)
-SCALE_INPUT (e2m3, M_E2M3, i8)
-SCALE_INPUT (e3m2, M_E3M2, i8)
-SCALE_INPUT (e4m3, M_E4M3, i8)
-SCALE_INPUT (e5m2, M_E5M2, i8)
-#undef SCALE_INPUT
+TILE_INPUTS (e2m1, FP_TILE_INPUT, M_E2M1, e4)
+TILE_INPUTS (e2m3, FP_TILE_INPUT, M_E2M3, i8)
+TILE_INPUTS (e3m2, FP_TILE_INPUT, M_E3M2, i8)
+TILE_INPUTS (e4m3, FP_TILE_INPUT, M_E4M3, i8)
+TILE_INPUTS (e5m2, FP_TILE_INPUT, M_E5M2, i8)
 AMEPT_WIDE (load_e8m0, SCALE_LOAD, M_E8M0, NO_TILE, NO_TILE, riscv_amept_load_i8si, riscv_amept_load_i8di)
 
 #define SCALED_PAIR(A, B, NAME) \
@@ -133,7 +129,6 @@ FP_BOTH (tf32x2, M_TF32X2, M_TF32X2, ameptm2)
 FP_BOTH (tf32x2_f32x2, M_TF32X2, M_F32X2, ameptm2)
 FP_BOTH (f32x2_tf32x2, M_F32X2, M_TF32X2, ameptm2)
 #undef FP_BOTH
-#undef FP_TILE
 
 TILE_INPUTS (u8, TILE_LOAD, M_U8, i8)
 AMEPT_WIDE (store_u8, TILE_STORE, M_U8, NO_TILE, NO_TILE, riscv_amept_store_i8si, riscv_amept_store_i8di)
@@ -164,3 +159,26 @@ INT_MM_REST (i2, u2, M_I2, M_U2)
 #undef TILE_INPUTS
 #undef INT_MM_REST
 #undef INT_MM
+
+#define FP_SMALL(NAME, A, B) FP_TILE (mmacc, FP_TILE_MM, NAME, A, B, ameptm1)
+#define FP_SMALL_PAIR(A, IDA, B, IDB) \
+  FP_SMALL (A##_##B, IDA, IDB) \
+  FP_SMALL (B##_##A, IDB, IDA)
+FP_SMALL (e2m1, M_E2M1, M_E2M1)
+FP_SMALL (e2m3, M_E2M3, M_E2M3)
+FP_SMALL (e3m2, M_E3M2, M_E3M2)
+FP_SMALL (e4m3, M_E4M3, M_E4M3)
+FP_SMALL (e5m2, M_E5M2, M_E5M2)
+FP_SMALL_PAIR (e2m3, M_E2M3, e3m2, M_E3M2)
+FP_SMALL_PAIR (e2m3, M_E2M3, e4m3, M_E4M3)
+FP_SMALL_PAIR (e2m3, M_E2M3, e5m2, M_E5M2)
+FP_SMALL_PAIR (e3m2, M_E3M2, e4m3, M_E4M3)
+FP_SMALL_PAIR (e3m2, M_E3M2, e5m2, M_E5M2)
+FP_SMALL_PAIR (e4m3, M_E4M3, e5m2, M_E5M2)
+#undef FP_SMALL_PAIR
+#undef FP_SMALL
+#undef FP_TILE
+
+AMEPT_WIDE (load_acc_f32, TILE_LOAD, A_F32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
+AMEPT_WIDE (load_partial_acc_f32, ACC_PARTIAL_LOAD, A_F32, NO_TILE, NO_TILE,
+	    riscv_amept_load_partial_acc32si, riscv_amept_load_partial_acc32di)

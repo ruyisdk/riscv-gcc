@@ -50,7 +50,8 @@ enum prototype
   BF16_PARTIAL_LOAD, FP32X2_PARTIAL_LOAD, FP32_PARTIAL_STORE,
   RAW_MM, RAW_CVT, RAW_MEMORY, NUM_PROTOTYPES,
   WIDE_INPUT, TILE_LOAD, TILE_ZERO, WIDE_MM, TILE_STORE, INT_TILE_MM,
-  SCALE_LOAD, SCALE_MM, SCALE_MM16, FP_TILE_INPUT, FP_TILE_MM, FP_TILE_MMN
+  SCALE_LOAD, SCALE_MM, SCALE_MM16, FP_TILE_INPUT, FP_TILE_MM, FP_TILE_MMN,
+  ACC_PARTIAL_LOAD
 };
 
 enum tile_id {
@@ -210,6 +211,11 @@ init_builtins ()
 	break;
       case TILE_ZERO:
 	sig = build_function_type_list (types[desc.value], NULL_TREE);
+	break;
+      case ACC_PARTIAL_LOAD:
+	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
+					long_integer_type_node, long_unsigned_type_node,
+					long_unsigned_type_node, NULL_TREE);
 	break;
       case SCALE_MM: case SCALE_MM16:
 	sig = build_function_type_list (fpacc, fpacc, types[desc.lhs],
@@ -409,10 +415,10 @@ output_scaled_mm (rtx *operands)
 static const char *
 missing_scale_extension (const builtin_description &desc)
 {
-  bool fp4 = (desc.signature == SCALE_LOAD ? desc.value : desc.lhs) == M_E2M1;
-  if (desc.signature == SCALE_LOAD && desc.value == M_E8M0)
+  if (desc.signature == SCALE_LOAD)
     return TARGET_XAMEPTXOFP4FP32MM || TARGET_XAMEPTXOFP8FP32MM
       ? NULL : "xameptxofp4fp32mm or xameptxofp8fp32mm";
+  bool fp4 = desc.lhs == M_E2M1;
   if (desc.signature == SCALE_MM16)
     return fp4 ? (TARGET_XAMEPTXNOFP4FP32MM ? NULL : "xameptxnofp4fp32mm")
 	       : (TARGET_XAMEPTXNOFP8FP32MM ? NULL : "xameptxnofp8fp32mm");
@@ -506,7 +512,7 @@ descriptor_shape (prototype sig)
       return partial_shape::i8_m;
     case BF16_PARTIAL_LOAD: case FP32X2_PARTIAL_LOAD:
       return partial_shape::fp_m;
-    case ACC_PARTIAL_STORE: case FP32_PARTIAL_STORE:
+    case ACC_PARTIAL_LOAD: case ACC_PARTIAL_STORE: case FP32_PARTIAL_STORE:
       return partial_shape::acc;
     default:
       return partial_shape::none;
