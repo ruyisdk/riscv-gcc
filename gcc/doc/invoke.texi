@@ -31133,6 +31133,10 @@ Generate code for given RISC-V ISA or profile or a combination of them
 ISAs and profiles must be lower case.
 Examples include @samp{rv64i}, @samp{rv32g},
 @samp{rv32e}, @samp{rv32imaf}, @samp{rva22u64} and @samp{rva23u64}.
+The ratified supervisor profiles @samp{rva23p1s64} and @samp{rvb23p1s64}
+have the same mandatory ISA as @samp{rva23s64} and @samp{rvb23s64},
+respectively.  Their additional options are @samp{svrsw60t59b},
+@samp{ssdbltrp}, @samp{ssccfg}, @samp{ssctr}, and @samp{ssqosid}.
 To combine a named profile with optional RISC-V ISA extensions,
 give the profile first and then append the extension name(s) using
 an underscore as a delimiter (e.g.@:

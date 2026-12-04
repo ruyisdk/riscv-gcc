@@ -4964,7 +4964,8 @@ case "${target}" in
 		| lp64d,rva20u64* | lp64d,rva20s64* \
 		| lp64d,rva22u64* | lp64d,rva22s64* \
 		| lp64d,rva23u64* | lp64d,rva23s64* \
-		| lp64d,rvb23u64* | lp64d,rvb23s64)
+		| lp64d,rvb23u64* | lp64d,rvb23s64* \
+		| lp64d,rva23p1s64* | lp64d,rvb23p1s64*)
 			;;
 		*)
 			echo "--with-abi=${with_abi} is not supported for ISA ${with_arch}" 1>&2

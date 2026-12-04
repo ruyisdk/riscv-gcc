@@ -887,46 +887,26 @@ riscv_subset_list::parsing_subset_version (const char *ext,
 std::string
 riscv_subset_list::parse_profiles (const char *arch)
 {
-  /* Checking if input string contains a Profiles.
-    There are two cases use Profiles in -march option:
+  /* A minor profile may name an earlier profile as its mandatory ISA.  */
+  if (startswith (arch, "rv32") || startswith (arch, "rv64"))
+    return arch;
 
-    1. Only use Profiles in '-march' as input
-    2. Mixed Profiles with other extensions
-
-    Use '_' to split Profiles and other extension.  */
-    std::string p(arch);
-    const size_t p_len = p.size();
-
-    for (int i = 0; riscv_profiles_table[i].profile_name != nullptr; ++i)
-    {
-      const std::string& p_name = riscv_profiles_table[i].profile_name;
-      const std::string& p_str = riscv_profiles_table[i].profile_string;
-      size_t pos = p.find(p_name);
-      /* Find profile at the begin.  */
-      if (pos == 0 && pos + p_name.size() <= p_len)
-	{
-	  size_t after_pos = pos + p_name.size();
-	  std::string after_part = p.substr(after_pos);
-
-	  /* If there're only profile, return the profile_string directly.  */
-	  if (after_part[0] == '\0')
-	    return p_str;
-
-	  /* If isn't '_' after profile, need to add it and mention the user.  */
-	  if (after_part[0] != '_')
+  for (const riscv_profiles *profile = riscv_profiles_table;
+       profile->profile_name != nullptr; ++profile)
+    if (startswith (arch, profile->profile_name))
+      {
+	const char *suffix = arch + strlen (profile->profile_name);
+	std::string base = parse_profiles (profile->profile_string);
+	if (*suffix && *suffix != '_')
 	  {
 	    if (m_loc)
 	      warning_at (*m_loc, 0, "Should use \"%c\" to contact Profiles "
 			  "with other extensions", '_');
-	    return p_str + "_" + after_part;
+	    base += '_';
 	  }
-
-	  /* Return 'profiles_additional' extensions.  */
-	  return p_str + after_part;
-	}
-    }
-  /* Not found profile, return directly.  */
-  return p;
+	return base + suffix;
+      }
+  return arch;
 }
 
 /* Parsing function for base extensions, rv[32|64][i|e|g]

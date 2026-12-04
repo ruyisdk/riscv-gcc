@@ -342,24 +342,31 @@ def get_all_extensions():
 IMPLIED_EXT = parse_def_files()
 
 def load_profiles():
-    profiles = set()
-    def_path = os.path.join(os.path.dirname(__file__), "riscv-profiles.def")
-    with open(def_path) as f:
-        for line in f:
-            line = line.strip()
-            if line.startswith("RISCV_PROFILE"):
-                # Format: RISCV_PROFILE("rva20u64", "rv64imafd...")
-                parts = line.split('"')
-                if len(parts) >= 2:
-                    profiles.add(parts[1])   # Compare PROFILE_NAME
-    return profiles
+  path = os.path.join(os.path.dirname(__file__), "riscv-profiles.def")
+  with open(path, encoding="utf-8") as definitions:
+    entries = re.findall(r'^RISCV_PROFILE\("([^"]+)",\s*((?:"[^"]+"\s*)+)\)',
+                         definitions.read(), re.MULTILINE)
+  return {name: ''.join(re.findall(r'"([^"]+)"', arch))
+          for name, arch in entries}
 
 SUPPORTED_PROFILES = load_profiles()
 
-def is_profile_arch(arch):
-    return arch in SUPPORTED_PROFILES
-
 def arch_canonicalize(arch, isa_spec):
+  profile, sep, extra = arch.partition('_')
+  if profile in SUPPORTED_PROFILES:
+    base = SUPPORTED_PROFILES[profile]
+    while base in SUPPORTED_PROFILES:
+      base = SUPPORTED_PROFILES[base]
+    # A profile suffix can add ordinary single-letter extensions as well
+    # as multi-letter extensions, even when the profile already contains both.
+    singles, remaining = [], []
+    for ext in extra.split('_') if sep else []:
+      if ext and all(ch in CANONICAL_ORDER for ch in ext):
+        singles.append(ext)
+      else:
+        remaining.append(ext)
+    standard, _, long = base.partition('_')
+    arch = '_'.join(filter(None, [standard + ''.join(singles), long, *remaining]))
   # TODO: Support extension version.
   is_isa_spec_2p2 = isa_spec == '2.2'
   new_arch = ""
@@ -393,7 +400,6 @@ def arch_canonicalize(arch, isa_spec):
   # Handle implied extensions using new conditional logic.
   #
   # Extract xlen from architecture string
-  # TODO: We should support profile here.
   if arch.startswith('rv32'):
     xlen = 32
   elif arch.startswith('rv64'):
@@ -626,10 +632,7 @@ if __name__ == "__main__":
     sys.exit(run_unit_tests())
   elif args.arch_strs:
     for arch in args.arch_strs:
-      if is_profile_arch(arch):
-          print(arch)
-      else:
-          print(arch_canonicalize(arch, args.misa_spec))
+      print(arch_canonicalize(arch, args.misa_spec))
   else:
     parser.print_help()
     sys.exit(1)
