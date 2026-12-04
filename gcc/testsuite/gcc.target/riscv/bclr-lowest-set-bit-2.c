@@ -11,8 +11,9 @@ bit_walk (unsigned x)
 {
   unsigned r = 0;
   unsigned guard = 0;
+  unsigned m;
 
-  for (unsigned m = x; m; m &= m - 1)
+  for (m = x; m; m &= m - 1)
     {
       if (++guard > 32)
 	abort ();
