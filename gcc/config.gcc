@@ -4934,7 +4934,10 @@ case "${target}" in
 		ilp32 | ilp32e | ilp32f | ilp32d | lp64 | lp64e | lp64f | lp64d)
 			;;
 		"")
-			case "${with_arch}" in
+			case "${with_arch%%_*}" in
+			rvi20u32) with_abi=ilp32 ;;
+			rvi20u64) with_abi=lp64 ;;
+			rva*64 | rvb*64) with_abi=lp64d ;;
 			rv32*d* | rv32g*) with_abi=ilp32d ;;
 			rv32e*) with_abi=ilp32e ;;
 			rv32*) with_abi=ilp32 ;;
@@ -4951,7 +4954,7 @@ case "${target}" in
 		tm_defines="${tm_defines} TARGET_RISCV_DEFAULT_ABI=${with_abi}"
 
 		# Make sure ABI and ISA are compatible.
-		case "${with_abi},${with_arch}" in
+		case "${with_abi},${with_arch%%_*}" in
 		ilp32,rv32* | ilp32e,rv32e* \
 		| ilp32f,rv32*f* | ilp32f,rv32g* \
 		| ilp32d,rv32*d* | ilp32d,rv32g* \
