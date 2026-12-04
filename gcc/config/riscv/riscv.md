@@ -2803,12 +2803,11 @@
     DONE;
 })
 
-;; In RV64, we lack fmv.x.q and fmv.q.x.  Go through memory instead.
-;; (However, we can still use fcvt.q.w to zero a floating-point register.)
-(define_insn "*movtf_hardfloat_rv64"
+;; Move between GPRs and quad FPRs through memory on RV32 and RV64.
+(define_insn "*movtf_hardfloat"
   [(set (match_operand:TF 0 "nonimmediate_operand" "=f,f,f,m,m,  *r,*r,*m")
         (match_operand:TF 1 "move_operand"         " f,G,m,f,G,*r*G,*m,*r"))]
-  "TARGET_64BIT && TARGET_QUAD_FLOAT
+  "TARGET_QUAD_FLOAT
    && (register_operand (operands[0], TFmode)
        || reg_or_0_operand (operands[1], TFmode))"
   { return riscv_output_move (operands[0], operands[1]); }
@@ -2818,11 +2817,11 @@
 (define_split
   [(set (match_operand:TF 0 "nonimmediate_operand")
         (match_operand:TF 1 "move_operand"))]
-  "reload_completed
+  "TARGET_QUAD_FLOAT && reload_completed
    && riscv_split_move_p (operands[0], operands[1])"
   [(const_int 0)]
 {
-  riscv_split_doubleword_move (operands[0], operands[1]);
+  riscv_split_quad_move (operands[0], operands[1]);
   DONE;
 })
 

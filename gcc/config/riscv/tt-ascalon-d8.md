@@ -137,7 +137,7 @@
 (define_insn_reservation "tt_ascalon_d8_float_div_double" 16
   (and (eq_attr "tune" "tt_ascalon_d8,tt_ascalon_xg")
        (and (eq_attr "type" "fdiv,fsqrt")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "tt_ascalon_d8_decode,(tt_ascalon_d8_fp0*3 | tt_ascalon_d8_fp1*3)")
 
 ;; Popcount and clmul.

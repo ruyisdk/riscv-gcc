@@ -4979,7 +4979,7 @@ riscv_split_move_p (rtx dest, rtx src)
     return false;
 
   /* Zilsd provides load/store with even-odd register pair. */
-  if (TARGET_ZILSD
+  if (TARGET_ZILSD && known_eq (GET_MODE_SIZE (mode), 8)
       && (((REG_P (dest) && MEM_P (src))
 	  || (MEM_P (dest) && REG_P (src)))))
     {
@@ -4996,7 +4996,7 @@ riscv_split_move_p (rtx dest, rtx src)
     return false;
 
   /* Allow FPR <-> FPR and FPR <-> MEM moves, and permit the special case
-     of zeroing an FPR with FCVT.D.W.  */
+     of zeroing an FPR with FCVT.D.W or FCVT.Q.W.  */
   if (GET_MODE_SIZE (mode).to_constant () <= UNITS_PER_FP_REG
       && ((FP_REG_RTX_P (src) && FP_REG_RTX_P (dest))
 	  || (FP_REG_RTX_P (dest) && MEM_P (src))
@@ -5089,6 +5089,36 @@ riscv_split_sum_of_two_s12 (HOST_WIDE_INT val, HOST_WIDE_INT *base,
 }
 
 
+/* Split a TFmode move involving integer registers or a memory zero.
+   A quad occupies four GPRs on RV32 and two on RV64.  */
+
+void
+riscv_split_quad_move (rtx dest, rtx src)
+{
+  unsigned int words = GET_MODE_SIZE (TFmode) / UNITS_PER_WORD;
+  bool reverse = (REG_P (dest) && REG_P (src)
+		  && REGNO (dest) > REGNO (src));
+  rtx addr_dest = NULL_RTX;
+  rtx addr_src = NULL_RTX;
+
+  for (unsigned int n = 0; n < words; ++n)
+    {
+      unsigned int i = reverse ? words - 1 - n : n;
+      rtx d = operand_subword (dest, i, 0, TFmode);
+      rtx s = operand_subword (src, i, 0, TFmode);
+      /* Load the word overlapping the address register last.  */
+      if (MEM_P (src) && REG_P (d) && reg_overlap_mentioned_p (d, src))
+	{
+	  addr_dest = d;
+	  addr_src = s;
+	}
+      else
+	riscv_emit_move (d, s);
+    }
+  if (addr_dest)
+    riscv_emit_move (addr_dest, addr_src);
+}
+
 /* Return the appropriate instructions to move SRC into DEST.  Assume
    that SRC is operand 1 and DEST is operand 0.  */
 
@@ -5097,7 +5127,6 @@ riscv_output_move (rtx dest, rtx src)
 {
   enum rtx_code dest_code, src_code;
   machine_mode mode;
-  bool dbl_p;
   unsigned width;
   const char *insn;
 
@@ -5107,10 +5136,9 @@ riscv_output_move (rtx dest, rtx src)
   dest_code = GET_CODE (dest);
   src_code = GET_CODE (src);
   mode = GET_MODE (dest);
-  dbl_p = (GET_MODE_SIZE (mode).to_constant () == 8);
   width = GET_MODE_SIZE (mode).to_constant ();
 
-  if (dbl_p && riscv_split_move_p (dest, src))
+  if ((width == 8 || mode == TFmode) && riscv_split_move_p (dest, src))
     return "#";
 
   if (dest_code == REG && GP_REG_P (REGNO (dest)))
@@ -5127,8 +5155,6 @@ riscv_output_move (rtx dest, rtx src)
 	    return "fmv.x.s\t%0,%1";
 	  case 8:
 	    return "fmv.x.d\t%0,%1";
-    case 16:
-      return "fmv.x.q\t%0,%1";
 	  }
 
       if (src_code == MEM)
@@ -5192,11 +5218,7 @@ riscv_output_move (rtx dest, rtx src)
 		return "fcvt.d.w\t%0,x0";
 	      case 16:
 		gcc_assert (src == CONST0_RTX (mode));
-		/* In RV64, we can emulate fmv.q.x %0, x0 using fcvt.d.x.  */
-		if (TARGET_64BIT)
-		  return "fmv.d.x\t%0,x0";
-		/* in RV32, we can emulate fmv.d.x %0, x0 using fcvt.d.w */
-		return "fcvt.d.w\t%0,x0";
+		return "fcvt.q.w\t%0,zero";
 	      }
 	}
       if (dest_code == MEM)
@@ -10789,8 +10811,7 @@ riscv_secondary_memory_needed (machine_mode mode, reg_class_t class1,
   return (!riscv_vector_mode_p (mode)
 	  && GET_MODE_SIZE (mode).to_constant () > UNITS_PER_WORD
 	  && (class1_is_fpr != class2_is_fpr)
-	  && !TARGET_XTHEADFMV
-	  && !TARGET_ZFA);
+	  && (mode == TFmode || (!TARGET_XTHEADFMV && !TARGET_ZFA)));
 }
 
 /* Implement TARGET_REGISTER_MOVE_COST.  */

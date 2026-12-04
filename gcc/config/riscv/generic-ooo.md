@@ -160,7 +160,7 @@
 (define_insn_reservation "generic_ooo_float_div_double" 16
   (and (eq_attr "tune" "generic_ooo")
        (and (eq_attr "type" "fdiv,fsqrt")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "generic_ooo_issue,generic_ooo_fxu,generic_ooo_div,generic_ooo_div*3")
 
 ;; Popcount and clmul.

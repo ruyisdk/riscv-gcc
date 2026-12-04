@@ -169,7 +169,7 @@
 (define_insn_reservation "sifive_p600_fdiv_d" 19
   (and (eq_attr "tune" "sifive_p600")
        (eq_attr "type" "fdiv,fsqrt")
-       (eq_attr "mode" "DF"))
+       (eq_attr "mode" "DF,TF"))
   "sifive_p600_FM, sifive_p600_fdiv*5")
 
 (define_bypass 1 "sifive_p600_load,sifive_p600_alu,sifive_p600_mul,sifive_p600_sfb_alu"

@@ -165,7 +165,7 @@
 (define_insn_reservation "sifive_p400_fdiv_d" 31
   (and (eq_attr "tune" "sifive_p400")
        (eq_attr "type" "fdiv,fsqrt")
-       (eq_attr "mode" "DF"))
+       (eq_attr "mode" "DF,TF"))
   "sifive_p400_FM, sifive_p400_fdiv*5")
 
 (define_bypass 1 "sifive_p400_load,sifive_p400_alu,sifive_p400_mul,sifive_p400_sfb_alu"

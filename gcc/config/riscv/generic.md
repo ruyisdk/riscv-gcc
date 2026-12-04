@@ -89,7 +89,7 @@
 (define_insn_reservation "generic_fmul_double" 7
   (and (eq_attr "tune" "generic")
        (and (eq_attr "type" "fadd,fmul,fmadd")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "alu")
 
 (define_insn_reservation "generic_fdiv" 20

@@ -156,11 +156,11 @@
 (define_insn_reservation "xiangshan_dfdiv" 21
   (and (eq_attr "tune" "xiangshan")
        (eq_attr "type" "fdiv")
-       (eq_attr "mode" "DF"))
+       (eq_attr "mode" "DF,TF"))
   "xs_fmisc_rs")
 
 (define_insn_reservation "xiangshan_dfsqrt" 37
   (and (eq_attr "tune" "xiangshan")
        (eq_attr "type" "fsqrt")
-       (eq_attr "mode" "DF"))
+       (eq_attr "mode" "DF,TF"))
   "xs_fmisc_rs")

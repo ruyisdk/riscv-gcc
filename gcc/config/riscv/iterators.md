@@ -110,11 +110,11 @@
 			    (HF "TARGET_ZFH || TARGET_ZHINX")
 				(TF "TARGET_QUAD_FLOAT")])
 
-;; Iterator for hardware-supported load/store floating-point modes.
+;; Modes for symbolic load/store patterns with integer-register alternatives.
+;; Quad operands use movtf so that a 128-bit GPR move can be split.
 (define_mode_iterator ANYLSF [(SF "TARGET_HARD_FLOAT || TARGET_ZFINX")
 			      (DF "TARGET_DOUBLE_FLOAT || TARGET_ZDINX")
-			      (HF "TARGET_ZFHMIN || TARGET_ZHINXMIN")
-				  (TF "TARGET_QUAD_FLOAT")])
+			      (HF "TARGET_ZFHMIN || TARGET_ZHINXMIN")])
 
 ;; Iterator for floating-point modes that can be loaded into X registers.
 (define_mode_iterator SOFTF [SF (DF "TARGET_64BIT") (HF "TARGET_ZFHMIN")])

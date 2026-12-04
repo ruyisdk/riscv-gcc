@@ -156,13 +156,13 @@
 (define_insn_reservation "spacemit_x60_fmul_double" 5
   (and (eq_attr "tune" "spacemit_x60")
        (and (eq_attr "type" "fadd,fmul")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "spacemit_x60_fpalu")
 
 (define_insn_reservation "spacemit_x60_fmadd_double" 5
   (and (eq_attr "tune" "spacemit_x60")
        (and (eq_attr "type" "fmadd")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "spacemit_x60_fpalu")
 
 (define_insn_reservation "spacemit_x60_fdiv_half" 7
@@ -180,7 +180,7 @@
 (define_insn_reservation "spacemit_x60_fdiv_double" 7
   (and (eq_attr "tune" "spacemit_x60")
        (and (eq_attr "type" "fdiv,fsqrt")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "spacemit_x60_fdivsqrt*7")
 
 (define_insn_reservation "spacemi6_x60_dummy" 1

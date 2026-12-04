@@ -4910,6 +4910,8 @@ case "${target}" in
 			# Infer XLEN, but otherwise assume GC.
 			case "${with_abi}" in
 			ilp32e) with_arch="rv32e" ;;
+			ilp32q) with_arch="rv32imafdqc" ;;
+			lp64q) with_arch="rv64imafdqc" ;;
 			ilp32 | ilp32f | ilp32d) with_arch="rv32gc" ;;
 			lp64 | lp64f | lp64d) with_arch="rv64gc" ;;
 			lp64e) with_arch="rv64e" ;;
@@ -4931,7 +4933,7 @@ case "${target}" in
 		# pick a default based on the ISA, preferring soft-float
 		# unless the D extension is present.
 		case "${with_abi}" in
-		ilp32 | ilp32e | ilp32f | ilp32d | lp64 | lp64e | lp64f | lp64d)
+		ilp32 | ilp32e | ilp32f | ilp32d | ilp32q | lp64 | lp64e | lp64f | lp64d | lp64q)
 			;;
 		"")
 			case "${with_arch%%_*}" in
@@ -4955,7 +4957,8 @@ case "${target}" in
 
 		# Make sure ABI and ISA are compatible.
 		case "${with_abi},${with_arch%%_*}" in
-		ilp32,rv32* | ilp32e,rv32e* \
+		ilp32q,rv32*q* | lp64q,rv64*q* \
+		| ilp32,rv32* | ilp32e,rv32e* \
 		| ilp32f,rv32*f* | ilp32f,rv32g* \
 		| ilp32d,rv32*d* | ilp32d,rv32g* \
 		| ilp32,rvi20u32* | ilp32f,rvi20u32* \

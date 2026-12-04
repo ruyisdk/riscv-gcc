@@ -96,7 +96,7 @@
 (define_insn_reservation "sifive_7_dfma" 7
   (and (eq_attr "tune" "sifive_7")
        (and (eq_attr "type" "fadd,fmul,fmadd")
-	    (eq_attr "mode" "DF")))
+	    (eq_attr "mode" "DF,TF")))
   "sifive_7_B")
 
 (define_insn_reservation "sifive_7_fp_other" 3
@@ -119,7 +119,7 @@
 (define_insn_reservation "sifive_7_fdiv_d" 56
   (and (eq_attr "tune" "sifive_7")
        (eq_attr "type" "fdiv,fsqrt")
-       (eq_attr "mode" "DF"))
+       (eq_attr "mode" "DF,TF"))
   "sifive_7_B,sifive_7_fpu*6")
 
 (define_insn_reservation "sifive_7_i2f" 3

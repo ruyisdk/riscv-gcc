@@ -1231,10 +1231,12 @@ extern bool need_shadow_stack_push_pop_p ();
   "%{mabi=ilp32e:ilp32e}" \
   "%{mabi=ilp32f:ilp32f}" \
   "%{mabi=ilp32d:ilp32d}" \
+  "%{mabi=ilp32q:ilp32q}" \
   "%{mabi=lp64:lp64}" \
   "%{mabi=lp64e:lp64e}" \
   "%{mabi=lp64f:lp64f}" \
   "%{mabi=lp64d:lp64d}" \
+  "%{mabi=lp64q:lp64q}" \
 
 /* ISA constants needed for code generation.  */
 #define OPCODE_LW    0x2003
