@@ -1,6 +1,6 @@
 /* Verify that the most likely BB edges are optimized as fallthroughs.  */
 /* { dg-do compile } */
-/* { dg-options "-O1 -fno-pic -march=rv64gc -mabi=lp64d" } */
+/* { dg-options "-O1 -fno-pic -ffat-lto-objects -march=rv64gc -mabi=lp64d" } */
 /* Keep labels and directives ('.cfi_startproc', '.cfi_endproc').  */
 /* { dg-final { check-function-bodies "**" "" "" { target *-*-* } {^\t?\.} } } */
 
