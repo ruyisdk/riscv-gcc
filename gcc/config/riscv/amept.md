@@ -519,6 +519,115 @@
   "<amept_red_asm>\t%0.int32,%2.int32"
   [(set_attr "type" "multi") (set_attr "length" "8")])
 
+(define_mode_iterator AMEPT_FP [AMEPTM1 (AMEPTM2 "TARGET_XAMEPTG")
+                                (AMEPTA1 "TARGET_XAMEPTC")])
+(define_mode_attr amept_ew_len [(AMEPTM1 "8") (AMEPTM2 "16") (AMEPTA1 "8")])
+
+(define_insn "riscv_amept_fp_<amept_int_op>_<mode>"
+  [(set (match_operand:AMEPT_FP 0 "register_operand" "=<amept_reg>")
+        (unspec_volatile:AMEPT_FP
+          [(match_operand:AMEPT_FP 1 "register_operand" "<amept_reg>")
+           (match_operand:AMEPT_FP 2 "register_operand" "<amept_reg>")
+           (match_operand 3 "const_int_operand" "n")
+           (reg:SI FRM_REGNUM)] AMEPT_INT_BINARY))]
+  "TARGET_XAMEPTB && TARGET_HARD_FLOAT
+   && (<MODE>mode != AMEPTA1mode || <AMEPT_INT_BINARY> == UNSPECV_AMEPT_TYPED_ADD
+       || <AMEPT_INT_BINARY> == UNSPECV_AMEPT_TYPED_MUL)"
+  "* return riscv_amept::output_typed_fp (operands, \"m<amept_int_op>\", 2);"
+  [(set_attr "type" "multi") (set_attr "length" "<amept_ew_len>")])
+
+(define_int_iterator AMEPT_FP_UNARY
+  [UNSPECV_AMEPT_TYPED_NEG UNSPECV_AMEPT_TYPED_ABS UNSPECV_AMEPT_TYPED_EXP2
+   UNSPECV_AMEPT_TYPED_REC UNSPECV_AMEPT_TYPED_RSQRT])
+(define_int_attr amept_fp_unary
+  [(UNSPECV_AMEPT_TYPED_NEG "neg") (UNSPECV_AMEPT_TYPED_ABS "abs")
+   (UNSPECV_AMEPT_TYPED_EXP2 "exp2") (UNSPECV_AMEPT_TYPED_REC "rec")
+   (UNSPECV_AMEPT_TYPED_RSQRT "rsqrt")])
+
+(define_insn "riscv_amept_fp_<amept_fp_unary>_<mode>"
+  [(set (match_operand:AMEPT_FSRC 0 "register_operand" "=Wam")
+        (unspec_volatile:AMEPT_FSRC
+          [(match_operand:AMEPT_FSRC 1 "register_operand" "Wam")
+           (match_operand 2 "const_int_operand" "n")] AMEPT_FP_UNARY))]
+  "TARGET_XAMEPTB && TARGET_HARD_FLOAT"
+  "* return riscv_amept::output_typed_fp (operands, \"m<amept_fp_unary>\", 1);"
+  [(set_attr "type" "multi") (set_attr "length" "<amept_ew_len>")])
+
+(define_insn "riscv_amept_fp_fma_<mode>"
+  [(set (match_operand:AMEPT_FSRC 0 "register_operand" "=Wam")
+        (unspec_volatile:AMEPT_FSRC
+          [(match_operand:AMEPT_FSRC 1 "register_operand" "0")
+           (match_operand:AMEPT_FSRC 2 "register_operand" "Wam")
+           (match_operand:AMEPT_FSRC 3 "register_operand" "Wam")
+           (match_operand 4 "const_int_operand" "n")
+           (reg:SI FRM_REGNUM)] UNSPECV_AMEPT_TYPED_FMA))]
+  "TARGET_XAMEPTB && TARGET_HARD_FLOAT"
+  "* return riscv_amept::output_typed_fp (operands, \"mfma\", 3);"
+  [(set_attr "type" "multi") (set_attr "length" "<amept_ew_len>")])
+
+(define_insn "riscv_amept_fp_<amept_red_name>_<mode>"
+  [(set (match_operand:AMEPT_FP 0 "register_operand" "=<amept_reg>")
+        (unspec_volatile:AMEPT_FP
+          [(match_operand:AMEPT_FP 1 "register_operand" "0")
+           (match_operand:AMEPT_FP 2 "register_operand" "<amept_reg>")
+           (match_operand 3 "const_int_operand" "n")] AMEPT_INT_RED))]
+  "TARGET_XAMEPTB && TARGET_HARD_FLOAT"
+  "* return riscv_amept::output_typed_fp (operands, \"<amept_red_asm>\", 2, true);"
+  [(set_attr "type" "multi") (set_attr "length" "8")])
+
+(define_mode_iterator AMEPT_CFROM [AMEPTM1 AMEPTA1 (AMEPTM2 "TARGET_XAMEPTG")])
+(define_mode_iterator AMEPT_CTO [AMEPTM1 AMEPTA1 (AMEPTM2 "TARGET_XAMEPTG")])
+(define_insn "riscv_amept_cvt_<AMEPT_CFROM:mode>_<AMEPT_CTO:mode>"
+  [(set (match_operand:AMEPT_CTO 0 "register_operand" "=<AMEPT_CTO:amept_reg>")
+        (unspec_volatile:AMEPT_CTO
+          [(match_operand:AMEPT_CFROM 1 "register_operand" "<AMEPT_CFROM:amept_reg>")
+           (match_operand 2 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_CVT))]
+  "TARGET_XAMEPTB"
+  "* return riscv_amept::output_typed_cvt (operands, false);"
+  [(set_attr "type" "multi") (set_attr "length" "8")])
+
+(define_mode_attr amept_bank [(AMEPTM1 "m") (AMEPTA1 "a")])
+(define_mode_iterator AMEPT_FROM [AMEPTM1 AMEPTA1])
+(define_insn "riscv_amept_cvt_<AMEPT_FROM:amept_bank>_<AMEPT_ONE:amept_bank>"
+  [(set (match_operand:AMEPT_ONE 0 "register_operand" "=<AMEPT_ONE:amept_reg>")
+        (unspec_volatile:AMEPT_ONE
+          [(match_operand:AMEPT_ONE 1 "register_operand" "0")
+           (match_operand:AMEPT_FROM 2 "register_operand" "<AMEPT_FROM:amept_reg>")
+           (match_operand 3 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_CVT_MERGE))]
+  "TARGET_XAMEPTB && <AMEPT_ONE:MODE>mode != <AMEPT_FROM:MODE>mode"
+  "* return riscv_amept::output_typed_cvt (operands, true);"
+  [(set_attr "type" "multi") (set_attr "length" "8")])
+
+(define_int_iterator AMEPT_MSTORE
+  [UNSPECV_AMEPT_TYPED_STORE_E2 UNSPECV_AMEPT_TYPED_STORE_E4
+   UNSPECV_AMEPT_TYPED_STORE_E16])
+(define_int_attr amept_store_bits
+  [(UNSPECV_AMEPT_TYPED_STORE_E2 "2") (UNSPECV_AMEPT_TYPED_STORE_E4 "4")
+   (UNSPECV_AMEPT_TYPED_STORE_E16 "16")])
+(define_int_attr amept_store_len
+  [(UNSPECV_AMEPT_TYPED_STORE_E2 "8") (UNSPECV_AMEPT_TYPED_STORE_E4 "8")
+   (UNSPECV_AMEPT_TYPED_STORE_E16 "4")])
+
+(define_insn "riscv_amept_store_e<amept_store_bits><mode>"
+  [(set (mem:BLK (match_operand:P 0 "register_operand" "r"))
+        (unspec_volatile:BLK
+          [(match_operand:AMEPTM1 1 "register_operand" "Wam")
+           (match_operand:P 2 "register_operand" "r")] AMEPT_MSTORE))
+   (clobber (mem:BLK (scratch)))]
+  "TARGET_XAMEPTB"
+  "mss.st.e<amept_store_bits>\t%1,(%0),%2"
+  [(set_attr "type" "store") (set_attr "length" "<amept_store_len>")])
+
+(define_insn "riscv_amept_store_e32<mode>"
+  [(set (mem:BLK (match_operand:P 0 "register_operand" "r"))
+        (unspec_volatile:BLK
+          [(match_operand:AMEPTM2 1 "register_operand" "Wam")
+           (match_operand:P 2 "register_operand" "r")] UNSPECV_AMEPT_TYPED_STORE_E32))
+   (clobber (mem:BLK (scratch)))]
+  "TARGET_XAMEPTG"
+  "mss.st.e32\t%1x2,(%0),%2"
+  [(set_attr "type" "store") (set_attr "length" "4")])
+
 (define_insn "riscv_amept_store_i8<mode>"
   [(set (mem:BLK (match_operand:P 0 "register_operand" "r"))
         (unspec_volatile:BLK

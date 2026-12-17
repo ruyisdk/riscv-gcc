@@ -208,6 +208,8 @@ namespace riscv_amept {
 const char *output_raw_word (rtx, bool);
 const char *output_raw_memory (rtx *);
 const char *output_typed_mm (rtx *);
+const char *output_typed_fp (rtx *, const char *, unsigned int, bool = false);
+const char *output_typed_cvt (rtx *, bool);
 unsigned int typed_mm_length (rtx);
 const char *output_scaled_mm (rtx *);
 unsigned int raw_memory_length (rtx);

@@ -32,9 +32,15 @@
 #define __RISCV_AMEPT_PARTIAL_I8 1
 #define __RISCV_AMEPT_PARTIAL_U8_LOAD 1
 #define __RISCV_AMEPT_INTEGER_OPS 1
+#define __RISCV_AMEPT_TYPED_CVT_INT 1
 #endif
 #if defined (__riscv_flen) && (defined (__riscv_m) || defined (__riscv_zmmul))
 #define __RISCV_AMEPT_TYPED_BF16_F32 1
+#define __RISCV_AMEPT_TYPED_CVT_FP 1
+#define __RISCV_AMEPT_TYPED_FP_MATH 1
+#ifdef __riscv_xameptc
+#define __RISCV_AMEPT_TYPED_ACC_F32_MATH 1
+#endif
 #define __RISCV_AMEPT_TYPED_FP4_FP8_F32 1
 #define __RISCV_AMEPT_PARTIAL_BF16_F32 1
 #ifdef __riscv_xameptn

@@ -21,6 +21,7 @@
 #include "expr.h"
 #include "explow.h"
 #include "emit-rtl.h"
+#include "output.h"
 #include "optabs.h"
 #include "recog.h"
 #include "function.h"
@@ -51,7 +52,8 @@ enum prototype
   RAW_MM, RAW_CVT, RAW_MEMORY, NUM_PROTOTYPES,
   WIDE_INPUT, TILE_LOAD, TILE_ZERO, WIDE_MM, TILE_STORE, INT_TILE_MM,
   SCALE_LOAD, SCALE_MM, SCALE_MM16, FP_TILE_INPUT, FP_TILE_MM, FP_TILE_MMN,
-  M_PARTIAL_LOAD, ACC_PARTIAL_LOAD, ACC_PARTIAL_STORE
+  M_PARTIAL_LOAD, ACC_PARTIAL_LOAD, ACC_PARTIAL_STORE,
+  FP_SINGLE, FP_PAIR, FP_FMA, CVT, CVT_MERGE
 };
 
 enum tile_id {
@@ -203,6 +205,22 @@ init_builtins ()
 	break;
       case TILE_ZERO:
 	sig = build_function_type_list (types[desc.value], NULL_TREE);
+	break;
+      case FP_SINGLE: case CVT:
+	sig = build_function_type_list (types[desc.value], types[desc.lhs],
+					NULL_TREE);
+	break;
+      case FP_PAIR:
+	sig = build_function_type_list (types[desc.value], types[desc.value],
+					types[desc.lhs], NULL_TREE);
+	break;
+      case FP_FMA:
+	sig = build_function_type_list (types[desc.value], types[desc.value],
+					types[desc.lhs], types[desc.lhs], NULL_TREE);
+	break;
+      case CVT_MERGE:
+	sig = build_function_type_list (types[desc.value], types[desc.value],
+					types[desc.lhs], u, u, NULL_TREE);
 	break;
       case M_PARTIAL_LOAD: case ACC_PARTIAL_LOAD:
 	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
@@ -399,6 +417,63 @@ output_typed_mm (rtx *operands)
 }
 
 const char *
+output_typed_fp (rtx *ops, const char *name, unsigned int nargs, bool reduction)
+{
+  const char *type = amept_type_name (UINTVAL (ops[nargs + 1]));
+  static char text[80];
+  bool group = GET_MODE (ops[0]) == AMEPTM2mode;
+  if (reduction)
+    {
+      const char *suffix = group ? "x2" : "";
+      snprintf (text, sizeof (text), "%s\t%%0%s.%s,%%2%s.%s",
+		name, suffix, type, suffix, type);
+      return text;
+    }
+  if (nargs == 1)
+    snprintf (text, sizeof (text), "%s\t%%0.%s,%%1.%s", name, type, type);
+  else
+    snprintf (text, sizeof (text), "%s\t%%0.%s,%%%u.%s,%%%u.%s",
+	      name, type, nargs - 1, type, nargs, type);
+  if (!group)
+    return text;
+
+  /* Elementwise instructions address one register, not a tile.  Aligned
+     pairs are either equal or disjoint, so in-place updates are safe.  */
+  rtx high[4];
+  for (unsigned int i = 0; i <= nargs; ++i)
+    high[i] = gen_rtx_REG (AMEPTM1mode, REGNO (ops[i]) + 1);
+  output_asm_insn (text, ops);
+  output_asm_insn (text, high);
+  return "";
+}
+
+const char *
+output_typed_cvt (rtx *ops, bool merge)
+{
+  unsigned int src = merge ? 2 : 1;
+  unsigned int fields = UINTVAL (ops[src + 1]);
+  unsigned int d = fields & 31, a = (fields >> 5) & 31;
+  auto suffix = [] (rtx reg, unsigned int type, unsigned int index,
+		    char *buf) {
+    if (GET_MODE (reg) == AMEPTM2mode)
+      return "x2";
+    if (index || amept_type_width (type) < 16)
+      {
+	snprintf (buf, 4, "[%u]", index & 7);
+	return (const char *) buf;
+      }
+    return "";
+  };
+  char ds[4], as[4];
+  static char text[80];
+  snprintf (text, sizeof (text), "mcvt\t%%0%s.%s,%%%u%s.%s%s%s",
+	    suffix (ops[0], d, (fields >> 10) & 7, ds), amept_type_name (d),
+	    src, suffix (ops[src], a, fields >> 13, as), amept_type_name (a),
+	    d >= 16 || a >= 16 ? ",rne" : "", d <= 18 ? ",sat" : "");
+  return text;
+}
+
+const char *
 output_scaled_mm (rtx *operands)
 {
   unsigned int fields = UINTVAL (operands[4]);
@@ -551,6 +626,15 @@ partial_descriptor (rtx stride, rtx rows, rtx cols, partial_shape shape)
   return expand_simple_binop (Pmode, IOR, stride, high, NULL_RTX, 1, OPTAB_DIRECT);
 }
 
+/* A conversion addresses either a packed M slot or an ACC part.  */
+static unsigned int
+cvt_count (tile_id id)
+{
+  if (nominal[id].mode == E_AMEPTA1mode)
+    return 16 / riscv_amept_row_bits;
+  return 16 / amept_type_width (nominal[id].datatype);
+}
+
 rtx
 expand_builtin (unsigned int code, tree exp, rtx target)
 {
@@ -570,18 +654,53 @@ expand_builtin (unsigned int code, tree exp, rtx target)
       error ("AMEPT typed operations require %<xameptb0p4%> and %<m%> or %<zmmul%>");
       return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
     }
-  if (desc.signature == ACC_BINARY && !TARGET_XAMEPTC)
+  if ((desc.signature == ACC_BINARY
+       || (desc.signature == FP_PAIR && desc.value == A_F32))
+      && !TARGET_XAMEPTC)
     {
       error ("AME accumulator arithmetic and reductions require %<xameptc%>");
       return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
     }
+  bool fp_op = desc.signature == FP_SINGLE || desc.signature == FP_PAIR
+    || desc.signature == FP_FMA;
+  bool cvt = desc.signature == CVT || desc.signature == CVT_MERGE;
   if ((desc.signature == FP32X2_LOAD || desc.signature == FP32X2_MMACC
-       || desc.signature == FP32X2_PARTIAL_LOAD)
+       || desc.signature == FP32X2_PARTIAL_LOAD
+       || desc.value == M_F32X2 || (cvt && desc.lhs == M_F32X2))
       && !TARGET_XAMEPTG)
     {
       error ("AMEPT FP32 group operands require %<xameptg%>");
+      return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
+    }
+  if (!TARGET_HARD_FLOAT
+      && (fp_op || (cvt && (nominal[desc.value].datatype >= 16
+			    || nominal[desc.lhs].datatype >= 16))))
+    {
+      error ("AMEPT floating operation requires %<f%>");
       return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
     }
+  unsigned int indices = 0;
+  if (desc.signature == CVT && riscv_amept_row_bits != 16
+      && ((nominal[desc.value].mode == E_AMEPTA1mode)
+	  != (nominal[desc.lhs].mode == E_AMEPTA1mode)))
+    {
+      error ("AMEPT whole-tile conversion requires full rows; use a part conversion");
+      return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
+    }
+  if (desc.signature == CVT_MERGE)
+    for (int i = 0; i < 2; ++i)
+      {
+	tree arg = CALL_EXPR_ARG (exp, 2 + i);
+	unsigned int count = cvt_count (i ? desc.lhs : desc.value);
+	if (!tree_fits_uhwi_p (arg) || tree_to_uhwi (arg) >= count)
+	  {
+	    error_at (EXPR_LOCATION (exp),
+		      "AMEPT conversion index %d must be a constant in [0, %u]",
+		      i + 1, count - 1);
+	    return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
+	  }
+	indices |= tree_to_uhwi (arg) << (10 + 3 * i);
+      }
   if ((desc.signature == BF16_MMACC || desc.signature == FP32X2_MMACC)
       && !TARGET_HARD_FLOAT)
     {
@@ -645,7 +764,8 @@ expand_builtin (unsigned int code, tree exp, rtx target)
   unsigned int nops = 0;
   if (output)
     create_output_operand (&ops[nops++], target, TYPE_MODE (TREE_TYPE (exp)));
-  for (int i = 0; i < call_expr_nargs (exp); ++i)
+  int nargs = desc.signature == CVT_MERGE ? 2 : call_expr_nargs (exp);
+  for (int i = 0; i < nargs; ++i)
     {
       if (shape != partial_shape::none && i == call_expr_nargs (exp) - 3)
 	{
@@ -659,6 +779,11 @@ expand_builtin (unsigned int code, tree exp, rtx target)
       tree arg = CALL_EXPR_ARG (exp, i);
       create_input_operand (&ops[nops++], expand_normal (arg), TYPE_MODE (TREE_TYPE (arg)));
     }
+  if (fp_op)
+    create_integer_operand (&ops[nops++], nominal[desc.value].datatype);
+  if (cvt)
+    create_integer_operand (&ops[nops++], nominal[desc.value].datatype
+			    | (nominal[desc.lhs].datatype << 5) | indices);
   if (desc.signature == WIDE_MM || desc.signature == INT_TILE_MM
       || desc.signature == FP_TILE_MM || desc.signature == FP_TILE_MMN)
     create_integer_operand (&ops[nops++], nominal[desc.value].datatype

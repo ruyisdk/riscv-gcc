@@ -191,3 +191,104 @@ PARTIAL_ACC_STORE (u32, A_U32)
 
 BYTE_PARTIAL_INPUTS (u8, M_U8)
 #undef BYTE_PARTIAL_INPUTS
+
+#define M_STORE_TILE(NAME, ID, FORM) \
+  AMEPT_WIDE (store_##NAME, TILE_STORE, ID, NO_TILE, NO_TILE, \
+              riscv_amept_store_##FORM##si, riscv_amept_store_##FORM##di)
+M_STORE_TILE (i2, M_I2, e2)
+M_STORE_TILE (u2, M_U2, e2)
+M_STORE_TILE (i4, M_I4, e4)
+M_STORE_TILE (u4, M_U4, e4)
+M_STORE_TILE (e2m1, M_E2M1, e4)
+M_STORE_TILE (e2m3, M_E2M3, i8)
+M_STORE_TILE (e3m2, M_E3M2, i8)
+M_STORE_TILE (e4m3, M_E4M3, i8)
+M_STORE_TILE (e5m2, M_E5M2, i8)
+M_STORE_TILE (i16, M_I16, e16)
+M_STORE_TILE (u16, M_U16, e16)
+M_STORE_TILE (f16, M_F16, e16)
+M_STORE_TILE (bf16, M_BF16, e16)
+M_STORE_TILE (f32x2, M_F32X2, e32)
+#undef M_STORE_TILE
+
+#define TYPED_OP(NAME, SIG, DEST, SRC, CODE) \
+  AMEPT_WIDE (NAME, SIG, DEST, SRC, NO_TILE, riscv_amept_##CODE, riscv_amept_##CODE)
+#define FP_OP(OP, NAME, ID, MODE, SIG) \
+  TYPED_OP (OP##_##NAME, SIG, ID, ID, fp_##OP##_##MODE)
+#define FP_RED(NAME, ID, MODE) \
+  FP_OP (redmax_row, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (redmax_col, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (redmin_row, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (redmin_col, NAME, ID, MODE, FP_PAIR)
+#define FP_ARITH(NAME, ID, MODE) \
+  FP_OP (add, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (sub, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (mul, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (max, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (min, NAME, ID, MODE, FP_PAIR) \
+  FP_OP (neg, NAME, ID, MODE, FP_SINGLE) \
+  FP_OP (abs, NAME, ID, MODE, FP_SINGLE) \
+  FP_OP (fma, NAME, ID, MODE, FP_FMA)
+#define FP_MATH(NAME, ID, MODE) \
+  FP_ARITH (NAME, ID, MODE) \
+  FP_RED (NAME, ID, MODE) \
+  FP_OP (exp2, NAME, ID, MODE, FP_SINGLE) \
+  FP_OP (rec, NAME, ID, MODE, FP_SINGLE) \
+  FP_OP (rsqrt, NAME, ID, MODE, FP_SINGLE)
+FP_ARITH (e2m1, M_E2M1, ameptm1)
+FP_ARITH (e2m3, M_E2M3, ameptm1)
+FP_ARITH (e3m2, M_E3M2, ameptm1)
+FP_ARITH (e4m3, M_E4M3, ameptm1)
+FP_ARITH (e5m2, M_E5M2, ameptm1)
+FP_MATH (f16, M_F16, ameptm1)
+FP_MATH (bf16, M_BF16, ameptm1)
+FP_MATH (f32x2, M_F32X2, ameptm2)
+FP_OP (add, acc_f32, A_F32, amepta1, FP_PAIR)
+FP_OP (mul, acc_f32, A_F32, amepta1, FP_PAIR)
+FP_RED (f32, A_F32, amepta1)
+#undef FP_MATH
+#undef FP_ARITH
+#undef FP_RED
+#undef FP_OP
+
+/* Conversion names are source first.  A part write takes the old result.  */
+#define CVT_PAIR(X, A, MA, Y, B, MB) \
+  TYPED_OP (cvt_##X##_##Y, CVT, B, A, cvt_##MA##_##MB) \
+  TYPED_OP (cvt_##Y##_##X, CVT, A, B, cvt_##MB##_##MA)
+CVT_PAIR (i32, A_I32, amepta1, f32, A_F32, amepta1)
+CVT_PAIR (u32, A_U32, amepta1, f32, A_F32, amepta1)
+CVT_PAIR (i32, A_I32, amepta1, u32, A_U32, amepta1)
+CVT_PAIR (f16, M_F16, ameptm1, bf16, M_BF16, ameptm1)
+CVT_PAIR (f32, A_F32, amepta1, f32x2, M_F32X2, ameptm2)
+CVT_PAIR (f32x2, M_F32X2, ameptm2, f16, M_F16, ameptm1)
+CVT_PAIR (f32x2, M_F32X2, ameptm2, bf16, M_BF16, ameptm1)
+#define CVT_PART(X, A, Y, B) \
+  TYPED_OP (cvt_part_##X##_##Y, CVT_MERGE, B, A, cvt_m_a) \
+  TYPED_OP (cvt_part_##Y##_##X, CVT_MERGE, A, B, cvt_a_m)
+#define CVT_FULL(X, A, Y, B) \
+  CVT_PAIR (X, A, ameptm1, Y, B, amepta1) \
+  CVT_PART (X, A, Y, B)
+CVT_FULL (f16, M_F16, f32, A_F32)
+CVT_FULL (bf16, M_BF16, f32, A_F32)
+#define CVT_INT(FORM, X, A) \
+  FORM (X, A, f32, A_F32) \
+  FORM (X, A, i32, A_I32) \
+  FORM (X, A, u32, A_U32)
+CVT_INT (CVT_FULL, i16, M_I16)
+CVT_INT (CVT_FULL, u16, M_U16)
+CVT_INT (CVT_PART, i8, M_I8)
+CVT_INT (CVT_PART, u8, M_U8)
+CVT_INT (CVT_PART, i4, M_I4)
+CVT_INT (CVT_PART, u4, M_U4)
+CVT_INT (CVT_PART, i2, M_I2)
+CVT_INT (CVT_PART, u2, M_U2)
+CVT_PART (e2m1, M_E2M1, f32, A_F32)
+CVT_PART (e2m3, M_E2M3, f32, A_F32)
+CVT_PART (e3m2, M_E3M2, f32, A_F32)
+CVT_PART (e4m3, M_E4M3, f32, A_F32)
+CVT_PART (e5m2, M_E5M2, f32, A_F32)
+#undef CVT_INT
+#undef CVT_FULL
+#undef CVT_PART
+#undef CVT_PAIR
+#undef TYPED_OP
