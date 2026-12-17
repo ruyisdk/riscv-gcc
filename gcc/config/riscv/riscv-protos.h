@@ -206,13 +206,13 @@ extern void riscv_init_builtins (void);
 
 namespace riscv_amept {
 const char *output_raw_word (rtx, bool);
-const char *output_raw_memory (rtx *);
+const char *output_memory (rtx *, bool);
 const char *output_typed_mm (rtx *);
 const char *output_typed_fp (rtx *, const char *, unsigned int, bool = false);
 const char *output_typed_cvt (rtx *, bool);
 unsigned int typed_mm_length (rtx);
 const char *output_scaled_mm (rtx *);
-unsigned int raw_memory_length (rtx);
+unsigned int memory_length (rtx);
 void init_builtins ();
 bool type_p (const_tree);
 tree builtin_decl (unsigned int);

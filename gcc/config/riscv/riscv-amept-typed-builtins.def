@@ -4,20 +4,23 @@
    (at your option) any later version.  See COPYING3.  */
 
 /* Keep the established subcodes in order and append new entries.  */
-AMEPT_BUILTIN (load_i8, M_LOAD, riscv_amept_load_i8si, riscv_amept_load_i8di)
-AMEPT_BUILTIN (load_t_i8, M_LOAD, riscv_amept_load_t_i8si, riscv_amept_load_t_i8di)
+#define TILE_MEMORY(NAME, SIG, ID) \
+  AMEPT_WIDE (NAME, SIG, ID, NO_TILE, NO_TILE, nothing, nothing)
+#define TILE_INPUTS(T, ID) \
+  TILE_MEMORY (load_##T, TILE_LOAD, ID) \
+  TILE_MEMORY (load_t_##T, TILE_T_LOAD, ID)
+#define PARTIAL_INPUTS(T, ID) \
+  TILE_MEMORY (load_partial_##T, PARTIAL_LOAD, ID) \
+  TILE_MEMORY (load_t_partial_##T, PARTIAL_T_LOAD, ID)
+
+TILE_INPUTS (i8, M_I8)
 AMEPT_SAME (zero_i32, ACC_ZERO, riscv_amept_zero_i32)
 #define INT_MM(NAME, D, A, B) \
   AMEPT_WIDE (mmacc_##NAME, INT_TILE_MM, D, A, B, riscv_amept_mmacc_acc32, riscv_amept_mmacc_acc32)
 INT_MM (i8_i32, A_I32, M_I8, M_I8)
-AMEPT_BUILTIN (store_i32, ACC_STORE, riscv_amept_store_i32si, riscv_amept_store_i32di)
-#define BYTE_PARTIAL_INPUTS(NAME, ID) \
-  AMEPT_WIDE (load_partial_##NAME, M_PARTIAL_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_partial_i8si, riscv_amept_load_partial_i8di) \
-  AMEPT_WIDE (load_t_partial_##NAME, M_PARTIAL_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_t_partial_i8si, riscv_amept_load_t_partial_i8di)
-BYTE_PARTIAL_INPUTS (i8, M_I8)
-#define PARTIAL_ACC_STORE(NAME, ID) \
-  AMEPT_WIDE (store_partial_##NAME, ACC_PARTIAL_STORE, ID, NO_TILE, NO_TILE, riscv_amept_store_partial_i32si, riscv_amept_store_partial_i32di)
-PARTIAL_ACC_STORE (i32, A_I32)
+TILE_MEMORY (store_i32, TILE_STORE, A_I32)
+PARTIAL_INPUTS (i8, M_I8)
+TILE_MEMORY (store_partial_i32, PARTIAL_STORE, A_I32)
 AMEPT_SAME (add_i8, M_BINARY, riscv_amept_add_i8)
 AMEPT_SAME (sub_i8, M_BINARY, riscv_amept_sub_i8)
 AMEPT_SAME (mul_i8, M_BINARY, riscv_amept_mul_i8)
@@ -31,43 +34,31 @@ AMEPT_SAME (redmax_row_i32, ACC_BINARY, riscv_amept_redmax_row_i32)
 AMEPT_SAME (redmax_col_i32, ACC_BINARY, riscv_amept_redmax_col_i32)
 AMEPT_SAME (redmin_row_i32, ACC_BINARY, riscv_amept_redmin_row_i32)
 AMEPT_SAME (redmin_col_i32, ACC_BINARY, riscv_amept_redmin_col_i32)
-AMEPT_BUILTIN (store_i8, M_STORE, riscv_amept_store_i8si, riscv_amept_store_i8di)
-AMEPT_BUILTIN (store_partial_i8, M_PARTIAL_STORE,
-               riscv_amept_store_partial_i8si, riscv_amept_store_partial_i8di)
+TILE_MEMORY (store_i8, TILE_STORE, M_I8)
+TILE_MEMORY (store_partial_i8, PARTIAL_STORE, M_I8)
 AMEPT_SAME (raw_mmacc, RAW_MM, riscv_amept_raw_word64)
 AMEPT_SAME (raw_cvt, RAW_CVT, riscv_amept_raw_word64)
 AMEPT_BUILTIN (raw_memory, RAW_MEMORY,
                riscv_amept_raw_memorysi, riscv_amept_raw_memorydi)
-AMEPT_BUILTIN (load_bf16, BF16_LOAD, riscv_amept_load_bf16si, riscv_amept_load_bf16di)
-AMEPT_BUILTIN (load_t_bf16, BF16_LOAD, riscv_amept_load_t_bf16si, riscv_amept_load_t_bf16di)
-AMEPT_BUILTIN (load_f32x2, FP32X2_LOAD, riscv_amept_load_f32x2si, riscv_amept_load_f32x2di)
-AMEPT_BUILTIN (load_t_f32x2, FP32X2_LOAD, riscv_amept_load_t_f32x2si, riscv_amept_load_t_f32x2di)
+TILE_INPUTS (bf16, M_BF16)
+TILE_INPUTS (f32x2, M_F32X2)
 AMEPT_SAME (zero_f32, FP32_ZERO, riscv_amept_zero_i32)
 AMEPT_SAME (mmacc_bf16_f32, BF16_MMACC, riscv_amept_mmacc_bf16_f32)
 AMEPT_SAME (mmacc_f32x2_f32, FP32X2_MMACC, riscv_amept_mmacc_f32x2_f32)
-AMEPT_BUILTIN (store_f32, FP32_STORE, riscv_amept_store_i32si, riscv_amept_store_i32di)
-AMEPT_BUILTIN (load_partial_bf16, BF16_PARTIAL_LOAD,
-               riscv_amept_load_partial_bf16si, riscv_amept_load_partial_bf16di)
-AMEPT_BUILTIN (load_t_partial_bf16, BF16_PARTIAL_LOAD,
-               riscv_amept_load_t_partial_bf16si, riscv_amept_load_t_partial_bf16di)
-AMEPT_BUILTIN (load_partial_f32x2, FP32X2_PARTIAL_LOAD,
-               riscv_amept_load_partial_f32x2si, riscv_amept_load_partial_f32x2di)
-AMEPT_BUILTIN (load_t_partial_f32x2, FP32X2_PARTIAL_LOAD,
-               riscv_amept_load_t_partial_f32x2si, riscv_amept_load_t_partial_f32x2di)
-PARTIAL_ACC_STORE (f32, A_F32)
+TILE_MEMORY (store_f32, TILE_STORE, A_F32)
+PARTIAL_INPUTS (bf16, M_BF16)
+PARTIAL_INPUTS (f32x2, M_F32X2)
+TILE_MEMORY (store_partial_f32, PARTIAL_STORE, A_F32)
 
-#define TILE_INPUTS(TYPE, SIG, ID, LOAD) \
-  AMEPT_WIDE (load_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_##LOAD##si, riscv_amept_load_##LOAD##di) \
-  AMEPT_WIDE (load_t_##TYPE, SIG, ID, NO_TILE, NO_TILE, riscv_amept_load_t_##LOAD##si, riscv_amept_load_t_##LOAD##di)
-TILE_INPUTS (i16, TILE_LOAD, M_I16, bf16)
-TILE_INPUTS (u16, TILE_LOAD, M_U16, bf16)
-TILE_INPUTS (tf32x2, FP_TILE_INPUT, M_TF32X2, f32x2)
-TILE_INPUTS (f64x4, WIDE_INPUT, M_F64X4, f64x4)
+TILE_INPUTS (i16, M_I16)
+TILE_INPUTS (u16, M_U16)
+TILE_INPUTS (tf32x2, M_TF32X2)
+TILE_INPUTS (f64x4, M_F64X4)
 
 #define WIDE_ACC(TYPE, ID) \
-  AMEPT_WIDE (load_acc_##TYPE, TILE_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_acc64si, riscv_amept_load_acc64di) \
+  TILE_MEMORY (load_acc_##TYPE, TILE_LOAD, ID) \
   AMEPT_WIDE (zero_##TYPE, TILE_ZERO, ID, NO_TILE, NO_TILE, riscv_amept_zero_acc64, riscv_amept_zero_acc64) \
-  AMEPT_WIDE (store_##TYPE, TILE_STORE, ID, NO_TILE, NO_TILE, riscv_amept_store_acc64si, riscv_amept_store_acc64di)
+  TILE_MEMORY (store_##TYPE, TILE_STORE, ID)
 WIDE_ACC (i64, A_I64)
 WIDE_ACC (u64, A_U64)
 WIDE_ACC (f64, A_F64)
@@ -90,12 +81,12 @@ WIDE_MM (f32x2_f64, A_F64, M_F32X2, M_F32X2, ameptm2_acc64)
 WIDE_MM (f64x4_f64, A_F64, M_F64X4, M_F64X4, ameptm4_acc64)
 #undef WIDE_MM
 
-TILE_INPUTS (e2m1, FP_TILE_INPUT, M_E2M1, e4)
-TILE_INPUTS (e2m3, FP_TILE_INPUT, M_E2M3, i8)
-TILE_INPUTS (e3m2, FP_TILE_INPUT, M_E3M2, i8)
-TILE_INPUTS (e4m3, FP_TILE_INPUT, M_E4M3, i8)
-TILE_INPUTS (e5m2, FP_TILE_INPUT, M_E5M2, i8)
-AMEPT_WIDE (load_e8m0, SCALE_LOAD, M_E8M0, NO_TILE, NO_TILE, riscv_amept_load_i8si, riscv_amept_load_i8di)
+TILE_INPUTS (e2m1, M_E2M1)
+TILE_INPUTS (e2m3, M_E2M3)
+TILE_INPUTS (e3m2, M_E3M2)
+TILE_INPUTS (e4m3, M_E4M3)
+TILE_INPUTS (e5m2, M_E5M2)
+TILE_MEMORY (load_e8m0, TILE_LOAD, M_E8M0)
 
 #define SCALED_PAIR(A, B, NAME) \
   AMEPT_WIDE (mmaccs_##NAME##_f32, SCALE_MM, A_F32, A, B, riscv_amept_mmaccs, riscv_amept_mmaccs) \
@@ -113,7 +104,7 @@ SCALED_ROW (e5m2, M_E5M2)
 #undef SCALED_ROW
 #undef SCALED_PAIR
 
-TILE_INPUTS (f16, FP_TILE_INPUT, M_F16, bf16)
+TILE_INPUTS (f16, M_F16)
 
 #define FP_TILE(OP, SIG, NAME, A, B, MODE) \
   AMEPT_WIDE (OP##_##NAME##_f32, SIG, A_F32, A, B, riscv_amept_fp_tile_mm_##MODE, riscv_amept_fp_tile_mm_##MODE)
@@ -130,12 +121,12 @@ FP_BOTH (tf32x2_f32x2, M_TF32X2, M_F32X2, ameptm2)
 FP_BOTH (f32x2_tf32x2, M_F32X2, M_TF32X2, ameptm2)
 #undef FP_BOTH
 
-TILE_INPUTS (u8, TILE_LOAD, M_U8, i8)
-AMEPT_WIDE (store_u8, TILE_STORE, M_U8, NO_TILE, NO_TILE, riscv_amept_store_i8si, riscv_amept_store_i8di)
-AMEPT_WIDE (load_acc_i32, TILE_LOAD, A_I32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
-AMEPT_WIDE (load_acc_u32, TILE_LOAD, A_U32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
+TILE_INPUTS (u8, M_U8)
+TILE_MEMORY (store_u8, TILE_STORE, M_U8)
+TILE_MEMORY (load_acc_i32, TILE_LOAD, A_I32)
+TILE_MEMORY (load_acc_u32, TILE_LOAD, A_U32)
 AMEPT_WIDE (zero_u32, TILE_ZERO, A_U32, NO_TILE, NO_TILE, riscv_amept_zero_i32, riscv_amept_zero_i32)
-AMEPT_WIDE (store_u32, TILE_STORE, A_U32, NO_TILE, NO_TILE, riscv_amept_store_i32si, riscv_amept_store_i32di)
+TILE_MEMORY (store_u32, TILE_STORE, A_U32)
 /* The signed/signed to INT32 entry precedes these seven for each width.  */
 #define INT_MM_REST(S, U, MS, MU) \
   INT_MM (U##_##S##_i32, A_I32, MU, MS) \
@@ -148,12 +139,12 @@ AMEPT_WIDE (store_u32, TILE_STORE, A_U32, NO_TILE, NO_TILE, riscv_amept_store_i3
 INT_MM_REST (i8, u8, M_I8, M_U8)
 INT_MM (i16_i32, A_I32, M_I16, M_I16)
 INT_MM_REST (i16, u16, M_I16, M_U16)
-TILE_INPUTS (i4, TILE_LOAD, M_I4, e4)
-TILE_INPUTS (u4, TILE_LOAD, M_U4, e4)
+TILE_INPUTS (i4, M_I4)
+TILE_INPUTS (u4, M_U4)
 INT_MM (i4_i32, A_I32, M_I4, M_I4)
 INT_MM_REST (i4, u4, M_I4, M_U4)
-TILE_INPUTS (i2, TILE_LOAD, M_I2, e2)
-TILE_INPUTS (u2, TILE_LOAD, M_U2, e2)
+TILE_INPUTS (i2, M_I2)
+TILE_INPUTS (u2, M_U2)
 INT_MM (i2_i32, A_I32, M_I2, M_I2)
 INT_MM_REST (i2, u2, M_I2, M_U2)
 #undef TILE_INPUTS
@@ -179,37 +170,27 @@ FP_SMALL_PAIR (e4m3, M_E4M3, e5m2, M_E5M2)
 #undef FP_SMALL
 #undef FP_TILE
 
-AMEPT_WIDE (load_acc_f32, TILE_LOAD, A_F32, NO_TILE, NO_TILE, riscv_amept_load_acc32si, riscv_amept_load_acc32di)
-#define PARTIAL_ACC_LOAD(NAME, ID) \
-  AMEPT_WIDE (load_partial_acc_##NAME, ACC_PARTIAL_LOAD, ID, NO_TILE, NO_TILE, riscv_amept_load_partial_acc32si, riscv_amept_load_partial_acc32di)
-PARTIAL_ACC_LOAD (f32, A_F32)
-PARTIAL_ACC_LOAD (i32, A_I32)
-PARTIAL_ACC_LOAD (u32, A_U32)
-PARTIAL_ACC_STORE (u32, A_U32)
-#undef PARTIAL_ACC_LOAD
-#undef PARTIAL_ACC_STORE
+TILE_MEMORY (load_acc_f32, TILE_LOAD, A_F32)
+TILE_MEMORY (load_partial_acc_f32, PARTIAL_LOAD, A_F32)
+TILE_MEMORY (load_partial_acc_i32, PARTIAL_LOAD, A_I32)
+TILE_MEMORY (load_partial_acc_u32, PARTIAL_LOAD, A_U32)
+TILE_MEMORY (store_partial_u32, PARTIAL_STORE, A_U32)
+PARTIAL_INPUTS (u8, M_U8)
 
-BYTE_PARTIAL_INPUTS (u8, M_U8)
-#undef BYTE_PARTIAL_INPUTS
-
-#define M_STORE_TILE(NAME, ID, FORM) \
-  AMEPT_WIDE (store_##NAME, TILE_STORE, ID, NO_TILE, NO_TILE, \
-              riscv_amept_store_##FORM##si, riscv_amept_store_##FORM##di)
-M_STORE_TILE (i2, M_I2, e2)
-M_STORE_TILE (u2, M_U2, e2)
-M_STORE_TILE (i4, M_I4, e4)
-M_STORE_TILE (u4, M_U4, e4)
-M_STORE_TILE (e2m1, M_E2M1, e4)
-M_STORE_TILE (e2m3, M_E2M3, i8)
-M_STORE_TILE (e3m2, M_E3M2, i8)
-M_STORE_TILE (e4m3, M_E4M3, i8)
-M_STORE_TILE (e5m2, M_E5M2, i8)
-M_STORE_TILE (i16, M_I16, e16)
-M_STORE_TILE (u16, M_U16, e16)
-M_STORE_TILE (f16, M_F16, e16)
-M_STORE_TILE (bf16, M_BF16, e16)
-M_STORE_TILE (f32x2, M_F32X2, e32)
-#undef M_STORE_TILE
+TILE_MEMORY (store_i2, TILE_STORE, M_I2)
+TILE_MEMORY (store_u2, TILE_STORE, M_U2)
+TILE_MEMORY (store_i4, TILE_STORE, M_I4)
+TILE_MEMORY (store_u4, TILE_STORE, M_U4)
+TILE_MEMORY (store_e2m1, TILE_STORE, M_E2M1)
+TILE_MEMORY (store_e2m3, TILE_STORE, M_E2M3)
+TILE_MEMORY (store_e3m2, TILE_STORE, M_E3M2)
+TILE_MEMORY (store_e4m3, TILE_STORE, M_E4M3)
+TILE_MEMORY (store_e5m2, TILE_STORE, M_E5M2)
+TILE_MEMORY (store_i16, TILE_STORE, M_I16)
+TILE_MEMORY (store_u16, TILE_STORE, M_U16)
+TILE_MEMORY (store_f16, TILE_STORE, M_F16)
+TILE_MEMORY (store_bf16, TILE_STORE, M_BF16)
+TILE_MEMORY (store_f32x2, TILE_STORE, M_F32X2)
 
 #define TYPED_OP(NAME, SIG, DEST, SRC, CODE) \
   AMEPT_WIDE (NAME, SIG, DEST, SRC, NO_TILE, riscv_amept_##CODE, riscv_amept_##CODE)
@@ -292,3 +273,68 @@ CVT_PART (e5m2, M_E5M2, f32, A_F32)
 #undef CVT_PART
 #undef CVT_PAIR
 #undef TYPED_OP
+
+/* Complete the memory families without renumbering existing builtins.  */
+#define T_STORES(T, ID) \
+  TILE_MEMORY (store_t_##T, TILE_T_STORE, ID) \
+  TILE_MEMORY (store_t_partial_##T, PARTIAL_T_STORE, ID)
+#define M_TAIL(T, ID) \
+  PARTIAL_INPUTS (T, ID) \
+  TILE_MEMORY (store_partial_##T, PARTIAL_STORE, ID) \
+  T_STORES (T, ID)
+T_STORES (i8, M_I8)
+TILE_MEMORY (store_partial_u8, PARTIAL_STORE, M_U8)
+T_STORES (u8, M_U8)
+TILE_MEMORY (store_partial_bf16, PARTIAL_STORE, M_BF16)
+T_STORES (bf16, M_BF16)
+TILE_MEMORY (store_partial_f32x2, PARTIAL_STORE, M_F32X2)
+T_STORES (f32x2, M_F32X2)
+TILE_MEMORY (store_tf32x2, TILE_STORE, M_TF32X2)
+TILE_MEMORY (store_f64x4, TILE_STORE, M_F64X4)
+TILE_MEMORY (load_t_e8m0, TILE_T_LOAD, M_E8M0)
+TILE_MEMORY (store_e8m0, TILE_STORE, M_E8M0)
+M_TAIL (i2, M_I2)
+M_TAIL (u2, M_U2)
+M_TAIL (i4, M_I4)
+M_TAIL (u4, M_U4)
+M_TAIL (i16, M_I16)
+M_TAIL (u16, M_U16)
+M_TAIL (f16, M_F16)
+M_TAIL (tf32x2, M_TF32X2)
+M_TAIL (f64x4, M_F64X4)
+M_TAIL (e2m1, M_E2M1)
+M_TAIL (e2m3, M_E2M3)
+M_TAIL (e3m2, M_E3M2)
+M_TAIL (e4m3, M_E4M3)
+M_TAIL (e5m2, M_E5M2)
+M_TAIL (e8m0, M_E8M0)
+#undef M_TAIL
+#undef PARTIAL_INPUTS
+
+#define ACC_TRANSPOSE(T, ID) \
+  TILE_MEMORY (load_t_acc_##T, TILE_T_LOAD, ID) \
+  TILE_MEMORY (load_t_partial_acc_##T, PARTIAL_T_LOAD, ID) \
+  T_STORES (T, ID)
+#define ACC64_TAIL(T, ID) \
+  TILE_MEMORY (load_partial_acc_##T, PARTIAL_LOAD, ID) \
+  TILE_MEMORY (store_partial_##T, PARTIAL_STORE, ID) \
+  ACC_TRANSPOSE (T, ID)
+ACC_TRANSPOSE (i32, A_I32)
+ACC_TRANSPOSE (u32, A_U32)
+ACC_TRANSPOSE (f32, A_F32)
+ACC64_TAIL (i64, A_I64)
+ACC64_TAIL (u64, A_U64)
+ACC64_TAIL (f64, A_F64)
+#undef ACC64_TAIL
+#undef ACC_TRANSPOSE
+#undef T_STORES
+
+#define PACKED6(T, ID) \
+  TILE_MEMORY (load_p6_##T, TILE_P6_LOAD, ID) \
+  TILE_MEMORY (store_p6_##T, TILE_P6_STORE, ID) \
+  TILE_MEMORY (load_partial_p6_##T, PARTIAL_P6_LOAD, ID) \
+  TILE_MEMORY (store_partial_p6_##T, PARTIAL_P6_STORE, ID)
+PACKED6 (e2m3, M_E2M3)
+PACKED6 (e3m2, M_E3M2)
+#undef PACKED6
+#undef TILE_MEMORY

@@ -45,15 +45,15 @@ riscv_insn_length (insn_t word)
 
 enum prototype
 {
-  M_LOAD, ACC_ZERO, ACC_STORE,
-  M_BINARY, M_UNARY, ACC_BINARY, M_STORE, M_PARTIAL_STORE,
-  BF16_LOAD, FP32X2_LOAD, FP32_ZERO, BF16_MMACC, FP32X2_MMACC, FP32_STORE,
-  BF16_PARTIAL_LOAD, FP32X2_PARTIAL_LOAD,
+  ACC_ZERO, M_BINARY, M_UNARY, ACC_BINARY,
+  FP32_ZERO, BF16_MMACC, FP32X2_MMACC,
   RAW_MM, RAW_CVT, RAW_MEMORY, NUM_PROTOTYPES,
-  WIDE_INPUT, TILE_LOAD, TILE_ZERO, WIDE_MM, TILE_STORE, INT_TILE_MM,
-  SCALE_LOAD, SCALE_MM, SCALE_MM16, FP_TILE_INPUT, FP_TILE_MM, FP_TILE_MMN,
-  M_PARTIAL_LOAD, ACC_PARTIAL_LOAD, ACC_PARTIAL_STORE,
-  FP_SINGLE, FP_PAIR, FP_FMA, CVT, CVT_MERGE
+  TILE_ZERO, WIDE_MM, INT_TILE_MM, SCALE_MM, SCALE_MM16, FP_TILE_MM, FP_TILE_MMN,
+  FP_SINGLE, FP_PAIR, FP_FMA, CVT, CVT_MERGE,
+  /* Keep the memory forms contiguous, with partial transfers last.  */
+  TILE_LOAD, TILE_T_LOAD, TILE_P6_LOAD, TILE_STORE, TILE_T_STORE, TILE_P6_STORE,
+  PARTIAL_LOAD, PARTIAL_T_LOAD, PARTIAL_P6_LOAD,
+  PARTIAL_STORE, PARTIAL_T_STORE, PARTIAL_P6_STORE
 };
 
 enum tile_id {
@@ -163,29 +163,13 @@ init_builtins ()
   tree bf = types[M_BF16], fpacc = types[A_F32], fp2 = types[M_F32X2];
   tree u = unsigned_type_node;
   tree signatures[NUM_PROTOTYPES] = {
-    build_function_type_list (m, const_ptr_type_node, long_integer_type_node, NULL_TREE),
     build_function_type_list (acc, NULL_TREE),
-    build_function_type_list (void_type_node, ptr_type_node, acc,
-			      long_integer_type_node, NULL_TREE),
     build_function_type_list (m, m, m, NULL_TREE),
     build_function_type_list (m, m, NULL_TREE),
     build_function_type_list (acc, acc, acc, NULL_TREE),
-    build_function_type_list (void_type_node, ptr_type_node, m,
-			      long_integer_type_node, NULL_TREE),
-    build_function_type_list (void_type_node, ptr_type_node, m,
-			      long_integer_type_node, long_unsigned_type_node,
-			      long_unsigned_type_node, NULL_TREE),
-    build_function_type_list (bf, const_ptr_type_node, long_integer_type_node, NULL_TREE),
-    build_function_type_list (fp2, const_ptr_type_node, long_integer_type_node, NULL_TREE),
     build_function_type_list (fpacc, NULL_TREE),
     build_function_type_list (fpacc, fpacc, bf, bf, NULL_TREE),
     build_function_type_list (fpacc, fpacc, fp2, fp2, NULL_TREE),
-    build_function_type_list (void_type_node, ptr_type_node, fpacc,
-			      long_integer_type_node, NULL_TREE),
-    build_function_type_list (bf, const_ptr_type_node, long_integer_type_node,
-			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
-    build_function_type_list (fp2, const_ptr_type_node, long_integer_type_node,
-			      long_unsigned_type_node, long_unsigned_type_node, NULL_TREE),
     build_function_type_list (void_type_node, u, u, u, u, u, u, u,
 			      u, u, u, u, u, u, NULL_TREE),
     build_function_type_list (void_type_node, u, u, u, u, u, u, u,
@@ -199,7 +183,7 @@ init_builtins ()
     tree sig;
     switch (desc.signature)
       {
-      case FP_TILE_INPUT: case SCALE_LOAD: case WIDE_INPUT: case TILE_LOAD:
+      case TILE_LOAD: case TILE_T_LOAD: case TILE_P6_LOAD:
 	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
 					long_integer_type_node, NULL_TREE);
 	break;
@@ -222,12 +206,12 @@ init_builtins ()
 	sig = build_function_type_list (types[desc.value], types[desc.value],
 					types[desc.lhs], u, u, NULL_TREE);
 	break;
-      case M_PARTIAL_LOAD: case ACC_PARTIAL_LOAD:
+      case PARTIAL_LOAD: case PARTIAL_T_LOAD: case PARTIAL_P6_LOAD:
 	sig = build_function_type_list (types[desc.value], const_ptr_type_node,
 					long_integer_type_node, long_unsigned_type_node,
 					long_unsigned_type_node, NULL_TREE);
 	break;
-      case ACC_PARTIAL_STORE:
+      case PARTIAL_STORE: case PARTIAL_T_STORE: case PARTIAL_P6_STORE:
 	sig = build_function_type_list (void_type_node, ptr_type_node, types[desc.value],
 					long_integer_type_node, long_unsigned_type_node,
 					long_unsigned_type_node, NULL_TREE);
@@ -241,7 +225,7 @@ init_builtins ()
 	sig = build_function_type_list (types[desc.value], types[desc.value],
 					types[desc.lhs], types[desc.rhs], NULL_TREE);
 	break;
-      case TILE_STORE:
+      case TILE_STORE: case TILE_T_STORE: case TILE_P6_STORE:
 	sig = build_function_type_list (void_type_node, ptr_type_node,
 					types[desc.value], long_integer_type_node, NULL_TREE);
 	break;
@@ -487,7 +471,7 @@ output_scaled_mm (rtx *operands)
 static const char *
 missing_scale_extension (const builtin_description &desc)
 {
-  if (desc.signature == SCALE_LOAD)
+  if (desc.value == M_E8M0)
     return TARGET_XAMEPTXOFP4FP32MM || TARGET_XAMEPTXOFP8FP32MM
       ? NULL : "xameptxofp4fp32mm or xameptxofp8fp32mm";
   bool fp4 = desc.lhs == M_E2M1;
@@ -531,24 +515,57 @@ expand_scaled_mm (const builtin_description &desc, tree exp)
   return result;
 }
 
+static bool
+acc_tile_p (tile_id id)
+{
+  machine_mode mode = nominal[id].mode;
+  return mode == E_AMEPTA1mode || mode == E_AMEPTA2mode;
+}
+
+static insn_t
+memory_fields (const builtin_description &desc, bool store)
+{
+  prototype sig = desc.signature;
+  bool transpose = sig == TILE_T_LOAD || sig == TILE_T_STORE
+    || sig == PARTIAL_T_LOAD || sig == PARTIAL_T_STORE;
+  bool packed = sig == TILE_P6_LOAD || sig == TILE_P6_STORE
+    || sig == PARTIAL_P6_LOAD || sig == PARTIAL_P6_STORE;
+  unsigned int op = store | (transpose << 1) | (acc_tile_p (desc.value) << 2)
+    | ((sig >= PARTIAL_LOAD) << 3);
+  machine_mode mode = nominal[desc.value].mode;
+  unsigned int lg = mode == E_AMEPTM4mode ? 2 : mode == E_AMEPTM2mode ? 1 : 0;
+  unsigned int width = amept_type_width (nominal[desc.value].datatype);
+  unsigned int es = packed ? AMEPT_ES_P6 : exact_log2 (width) - 1;
+  insn_t word = AMEPT_PARTIAL_MATCH | ((insn_t) op << 25)
+    | ((insn_t) lg << 39) | ((insn_t) es << 41);
+  gcc_checking_assert (amept_valid_partial (word));
+  return word;
+}
+
 const char *
-output_raw_memory (rtx *operands)
+output_memory (rtx *operands, bool raw)
 {
   static char text[100];
-  insn_t word = UINTVAL (operands[0]);
+  insn_t word = UINTVAL (operands[raw ? 0 : 3]);
   unsigned int op = amept_field (word, 25, 15);
   unsigned int group = 1U << amept_field (word, 39, 3);
   static const char *const size[] = { "e2", "e4", "e8", "e16", "e32", "e64", "p6" };
-  snprintf (text, sizeof (text), "%s.%s%s.%s\t%s%u%s,(%%1),%%2",
+  char reg[12];
+  if (raw)
+    snprintf (reg, sizeof (reg), "%s%u", (op & 4) ? "acc" : "m",
+	      amept_field (word, 7, 31));
+  const char *tile = raw ? reg : (op & 1) ? "%1" : "%0";
+  const char *base = raw || !(op & 1) ? "%1" : "%0";
+  snprintf (text, sizeof (text), "%s.%s%s.%s\t%s%s,(%s),%%2",
 	    (op & 4) ? ((op & 1) ? "msa" : "mla") : ((op & 1) ? "mss" : "mls"),
 	    (op & 8) ? "p" : "", (op & 2) ? "tst" : "st",
-	    size[amept_field (word, 41, 7)], (op & 4) ? "acc" : "m",
-	    amept_field (word, 7, 31), group == 4 ? "x4" : group == 2 ? "x2" : "");
+	    size[amept_field (word, 41, 7)], tile,
+	    group == 4 ? "x4" : group == 2 ? "x2" : "", base);
   return text;
 }
 
 unsigned int
-raw_memory_length (rtx value)
+memory_length (rtx value)
 {
   insn_t word = UINTVAL (value);
   unsigned int op = amept_field (word, 25, 15);
@@ -559,63 +576,85 @@ raw_memory_length (rtx value)
     || (!(op & 4) && size == AMEPT_ES_E64 && group != 2) ? 8 : 4;
 }
 
+static bool
+fits_field_p (rtx x, unsigned HOST_WIDE_INT limit)
+{
+  return CONST_INT_P (x) && UINTVAL (x) <= limit;
+}
+
+static void
+check_field (rtx x, unsigned HOST_WIDE_INT limit)
+{
+  rtx bound = force_reg (Pmode, GEN_INT (limit));
+  emit_insn (gen_riscv_amept_stack_check
+	     (Pmode, gen_rtx_GTU (VOIDmode, x, bound), x, bound));
+}
+
+/* Counts at least as large as the dimension mean full, encoded as zero.
+   Compare in bytes for sub-byte elements so the dimension cannot overflow.  */
 static rtx
-partial_count (rtx value, rtx dimension)
+partial_count (rtx value, rtx dimension, int shift)
 {
   rtx result = copy_to_mode_reg (Pmode, value);
+  rtx compare = result;
+  if (shift > 0)
+    compare = expand_simple_binop (Pmode, LSHIFTRT, result, GEN_INT (shift),
+				   NULL_RTX, 1, OPTAB_DIRECT);
+  else if (shift < 0)
+    dimension = expand_simple_binop (Pmode, LSHIFTRT, dimension,
+				     GEN_INT (-shift), NULL_RTX, 1, OPTAB_DIRECT);
   rtx_code_label *bounded = gen_label_rtx ();
-  emit_cmp_and_jump_insns (result, dimension, LTU, NULL_RTX, Pmode, 1, bounded);
+  emit_cmp_and_jump_insns (compare, dimension, LTU, NULL_RTX, Pmode, 1, bounded);
   emit_move_insn (result, const0_rtx);
   emit_label (bounded);
-  rtx limit = force_reg (Pmode, GEN_INT (TARGET_64BIT ? 65535 : 255));
-  emit_insn (gen_riscv_amept_stack_check
-	     (Pmode, gen_rtx_GTU (VOIDmode, result, limit), result, limit));
   return result;
 }
 
-enum class partial_shape { none, i8_m, fp_m, acc };
-
-static partial_shape
-descriptor_shape (prototype sig)
-{
-  switch (sig)
-    {
-    case M_PARTIAL_LOAD: case M_PARTIAL_STORE:
-      return partial_shape::i8_m;
-    case BF16_PARTIAL_LOAD: case FP32X2_PARTIAL_LOAD:
-      return partial_shape::fp_m;
-    case ACC_PARTIAL_LOAD: case ACC_PARTIAL_STORE:
-      return partial_shape::acc;
-    default:
-      return partial_shape::none;
-    }
-}
-
-/* Count zero is the ISA full-dimension sentinel, not an empty rectangle.  */
 static rtx
-partial_descriptor (rtx stride, rtx rows, rtx cols, partial_shape shape)
+partial_descriptor (rtx stride, rtx rows, rtx cols, tile_id id)
 {
-  stride = force_reg (Pmode, stride);
-  rtx limit = force_reg (Pmode, gen_int_mode (TARGET_64BIT ? 0xffffffffULL : 65535,
-					    Pmode));
-  emit_insn (gen_riscv_amept_stack_check
-	     (Pmode, gen_rtx_GTU (VOIDmode, stride, limit), stride, limit));
-  rtx n = gen_reg_rtx (Pmode), columns = gen_reg_rtx (Pmode);
-  emit_insn (TARGET_64BIT ? gen_riscv_amept_rowsdi (n)
-			  : gen_riscv_amept_rowssi (n));
-  if (shape == partial_shape::acc)
-    columns = n;
-  else
+  unsigned HOST_WIDE_INT ld_max = TARGET_64BIT ? 0xffffffffULL : 65535;
+  if (!fits_field_p (stride, ld_max))
     {
+      stride = force_reg (Pmode, stride);
+      check_field (stride, ld_max);
+    }
+
+  /* The instruction already clips representable counts, including zero.  */
+  unsigned int limit = TARGET_64BIT ? 65535 : 255;
+  bool check_rows = !fits_field_p (rows, limit);
+  bool check_cols = !fits_field_p (cols, limit);
+  rtx n = NULL_RTX;
+  if (check_rows || (check_cols && acc_tile_p (id)))
+    {
+      n = gen_reg_rtx (Pmode);
+      emit_insn (TARGET_64BIT ? gen_riscv_amept_rowsdi (n)
+			      : gen_riscv_amept_rowssi (n));
+    }
+  rtx columns = n;
+  int shift = 0;
+  if (check_cols && !acc_tile_p (id))
+    {
+      columns = gen_reg_rtx (Pmode);
       emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (columns)
 			      : gen_riscv_amept_nlenbsi (columns));
-      /* BF16 in one M and FP32 in two M both hold RLEN/16 columns.  */
-      if (shape == partial_shape::fp_m)
-	columns = expand_simple_binop (Pmode, LSHIFTRT, columns, const1_rtx,
-				       NULL_RTX, 1, OPTAB_DIRECT);
+      /* Grouped FP32/64 use 16 bits per column per M.  P6 uses 8.  */
+      unsigned int width = amept_type_width (nominal[id].datatype);
+      shift = 3 - exact_log2 (MIN (width, 16U));
     }
-  rows = partial_count (rows, n);
-  cols = partial_count (cols, columns);
+  if (check_rows)
+    rows = partial_count (rows, n, 0);
+  if (check_cols)
+    cols = partial_count (cols, columns, shift);
+
+  /* Both fields are unsigned and equally wide.  Check their union before
+     shifting either count into the descriptor.  */
+  if (check_rows && check_cols)
+    check_field (expand_simple_binop (Pmode, IOR, rows, cols, NULL_RTX,
+				      1, OPTAB_DIRECT), limit);
+  else if (check_rows || check_cols)
+    check_field (check_rows ? rows : cols, limit);
+
   rtx high = expand_simple_binop (Pmode, ASHIFT, rows,
 				  GEN_INT (TARGET_64BIT ? 32 : 16), NULL_RTX, 1,
 				  OPTAB_DIRECT);
@@ -664,8 +703,7 @@ expand_builtin (unsigned int code, tree exp, rtx target)
   bool fp_op = desc.signature == FP_SINGLE || desc.signature == FP_PAIR
     || desc.signature == FP_FMA;
   bool cvt = desc.signature == CVT || desc.signature == CVT_MERGE;
-  if ((desc.signature == FP32X2_LOAD || desc.signature == FP32X2_MMACC
-       || desc.signature == FP32X2_PARTIAL_LOAD
+  if ((desc.signature == FP32X2_MMACC || desc.value == M_TF32X2
        || desc.value == M_F32X2 || (cvt && desc.lhs == M_F32X2))
       && !TARGET_XAMEPTG)
     {
@@ -707,28 +745,26 @@ expand_builtin (unsigned int code, tree exp, rtx target)
       error ("AMEPT floating multiply requires %<f%>");
       return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
     }
-  partial_shape shape = descriptor_shape (desc.signature);
-  if (desc.signature == SCALE_LOAD || desc.signature == SCALE_MM
+  if (desc.value == M_E8M0 || desc.signature == SCALE_MM
       || desc.signature == SCALE_MM16)
     {
       if (const char *missing = missing_scale_extension (desc))
 	{
 	  error ("AMEPT operation requires %qs", missing);
-	  return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
+	  return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
 	}
-      if (desc.signature != SCALE_LOAD)
+      if (desc.value != M_E8M0)
 	return expand_scaled_mm (desc, exp);
     }
-  else if (desc.signature == FP_TILE_INPUT || desc.signature == FP_TILE_MM
+  else if (desc.signature == FP_TILE_MM
 	   || desc.signature == FP_TILE_MMN)
     {
-      tile_id input = desc.signature == FP_TILE_INPUT ? desc.value : desc.lhs;
       const char *missing = NULL;
       if (desc.signature == FP_TILE_MMN && !TARGET_XAMEPTN)
 	missing = "xameptn";
-      else if (nominal[input].mode == E_AMEPTM2mode && !TARGET_XAMEPTG)
+      else if (nominal[desc.lhs].mode == E_AMEPTM2mode && !TARGET_XAMEPTG)
 	missing = "xameptg";
-      else if (desc.signature != FP_TILE_INPUT && !TARGET_HARD_FLOAT)
+      else if (!TARGET_HARD_FLOAT)
 	missing = "f";
       if (missing)
 	{
@@ -736,11 +772,11 @@ expand_builtin (unsigned int code, tree exp, rtx target)
 	  return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
 	}
     }
-  else if (desc.signature == WIDE_INPUT || desc.signature == WIDE_MM
+  else if (desc.value == M_F64X4 || desc.signature == WIDE_MM
 	   || (desc.value != NO_TILE && nominal[desc.value].mode == E_AMEPTA2mode))
     {
       const char *missing = NULL;
-      if (desc.signature == WIDE_MM || desc.signature == WIDE_INPUT)
+      if (desc.signature == WIDE_MM || desc.value == M_F64X4)
 	{
 	  tile_id input = desc.signature == WIDE_MM ? desc.lhs : desc.value;
 	  if ((input == M_I16 || input == M_U16) && !TARGET_XAMEPTI16I64MM)
@@ -767,12 +803,12 @@ expand_builtin (unsigned int code, tree exp, rtx target)
   int nargs = desc.signature == CVT_MERGE ? 2 : call_expr_nargs (exp);
   for (int i = 0; i < nargs; ++i)
     {
-      if (shape != partial_shape::none && i == call_expr_nargs (exp) - 3)
+      if (desc.signature >= PARTIAL_LOAD && i == nargs - 3)
 	{
 	  rtx stride = expand_normal (CALL_EXPR_ARG (exp, i));
 	  rtx rows = expand_normal (CALL_EXPR_ARG (exp, i + 1));
 	  rtx cols = expand_normal (CALL_EXPR_ARG (exp, i + 2));
-	  rtx descriptor = partial_descriptor (stride, rows, cols, shape);
+	  rtx descriptor = partial_descriptor (stride, rows, cols, desc.value);
 	  create_input_operand (&ops[nops++], descriptor, Pmode);
 	  break;
 	}
@@ -790,7 +826,15 @@ expand_builtin (unsigned int code, tree exp, rtx target)
 			    | (nominal[desc.lhs].datatype << 5)
 			    | (nominal[desc.rhs].datatype << 10)
 			    | ((desc.signature == FP_TILE_MMN) << 15));
-  if (!maybe_expand_insn (TARGET_64BIT ? desc.code64 : desc.code32, nops, ops))
+  insn_code icode = TARGET_64BIT ? desc.code64 : desc.code32;
+  if (desc.signature >= TILE_LOAD)
+    {
+      machine_mode mode = nominal[desc.value].mode;
+      icode = output ? code_for_riscv_amept_tile_load (mode, Pmode)
+		     : code_for_riscv_amept_tile_store (mode, Pmode);
+      create_integer_operand (&ops[nops++], memory_fields (desc, !output));
+    }
+  if (!maybe_expand_insn (icode, nops, ops))
     error ("invalid argument to AMEPT typed operation");
   return output ? ops[0].value : const0_rtx;
 }
