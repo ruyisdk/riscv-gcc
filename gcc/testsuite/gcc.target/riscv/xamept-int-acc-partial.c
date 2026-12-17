@@ -1,5 +1,5 @@
 /* { dg-do compile } */
-/* { dg-options "-O2 -march=rv64i_zmmul_xamepte0p4 -mabi=lp64" } */
+/* { dg-options "-O2 -march=rv64i_zmmul_xameptb0p4 -mabi=lp64" } */
 #include <riscv_ame_pt.h>
 
 #ifndef __RISCV_AMEPT_PARTIAL_ACC_I32_U32_MEMORY

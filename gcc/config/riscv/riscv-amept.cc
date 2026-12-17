@@ -140,7 +140,7 @@ mangle_type (const_tree type)
 void
 init_builtins ()
 {
-  if (!TARGET_XAMEPTE)
+  if (!TARGET_XAMEPTB)
     return;
   for (unsigned int i = 0; i < ARRAY_SIZE (types); ++i)
     {
@@ -559,15 +559,15 @@ expand_builtin (unsigned int code, tree exp, rtx target)
   const builtin_description &desc = descriptions[code];
   if (raw_signature_p (desc.signature))
     {
-      if (!TARGET_XAMEPTE)
-	error ("AMEPT raw operations require %<xamepte0p4%>");
+      if (!TARGET_XAMEPTB)
+	error ("AMEPT raw operations require %<xameptb0p4%>");
       else
 	return expand_raw (desc.signature, exp);
       return const0_rtx;
     }
-  if (!TARGET_XAMEPTE || !(TARGET_MUL || TARGET_ZMMUL))
+  if (!TARGET_XAMEPTB || !(TARGET_MUL || TARGET_ZMMUL))
     {
-      error ("AMEPT typed operations require %<xamept0p4%> and %<m%> or %<zmmul%>");
+      error ("AMEPT typed operations require %<xameptb0p4%> and %<m%> or %<zmmul%>");
       return output ? gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp))) : const0_rtx;
     }
   if (desc.signature == ACC_BINARY && !TARGET_XAMEPTC)
@@ -751,8 +751,9 @@ public:
       }
     if (!used)
       return 0;
-    if (!TARGET_XAMEPTE || !(TARGET_MUL || TARGET_ZMMUL))
-      error_at (DECL_SOURCE_LOCATION (fun->decl), "AMEPT typed values require %<xamept0p4%> and %<m%> or %<zmmul%>");
+    if (!TARGET_XAMEPTB || !(TARGET_MUL || TARGET_ZMMUL))
+      error_at (DECL_SOURCE_LOCATION (fun->decl),
+		"AMEPT typed values require %<xameptb0p4%> and %<m%> or %<zmmul%>");
     if (raw_loc != UNKNOWN_LOCATION)
       error_at (raw_loc, "raw register operations and AMEPT typed values cannot be mixed in one function");
     if (handlers || flag_non_call_exceptions)

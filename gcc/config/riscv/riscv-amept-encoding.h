@@ -567,7 +567,7 @@ amept_shorten_mm (insn_t word)
 
 enum amept_feature
 {
-  AMEPT_COMPACT = 1, AMEPT_GROUPS = 2, AMEPT_NORMAL = 4,
+  AMEPT_CORE = 1, AMEPT_GROUPS = 2, AMEPT_NORMAL = 4,
   AMEPT_FP64 = 8, AMEPT_FP32FP64 = 16, AMEPT_I64 = 32,
   AMEPT_SCALE8 = 64, AMEPT_SCALE4 = 128,
   AMEPT_SCALE16_8 = 256, AMEPT_SCALE16_4 = 512,
@@ -596,13 +596,13 @@ amept_requirements (insn_t word)
       if (op < 32)
 	return (op % 8 != 0 && op % 8 != 3) ? AMEPT_GROUPS : 0;
       if (op < 48)
-	return (reg >= 4 ? AMEPT_COMPACT : 0)
+	return (reg >= 4 ? AMEPT_CORE : 0)
 	  | ((op & 3) == 3 ? AMEPT_ANY64 : 0);
       if (op == 48)
 	{
 	  unsigned int sel = amept_field (word, 20, 31);
 	  return (sel == 0 || sel == 6 || sel == 7) && reg >= 4
-	    ? AMEPT_COMPACT : 0;
+	    ? AMEPT_CORE : 0;
 	}
       return op == 49 && amept_field (word, 20, 3) ? AMEPT_GROUPS : 0;
     }
@@ -610,7 +610,7 @@ amept_requirements (insn_t word)
   unsigned int d = amept_field (word, 39, 31), a = amept_field (word, 48, 31);
   unsigned int b = amept_field (word, 53, 31), kc = amept_field (word, 58, 7);
   if (fmt == 3)
-    return (op & 4) ? ((reg >= 4 ? AMEPT_COMPACT : 0)
+    return (op & 4) ? ((reg >= 4 ? AMEPT_CORE : 0)
 	  | (amept_field (word, 41, 7) == AMEPT_ES_E64 ? AMEPT_ANY64 : 0))
 	  : (amept_field (word, 39, 3) ? AMEPT_GROUPS : 0);
   if (fmt == 1)
@@ -618,7 +618,7 @@ amept_requirements (insn_t word)
       if (op == 1)
 	req |= AMEPT_NORMAL;
       if (reg >= 4)
-	req |= AMEPT_COMPACT;
+	req |= AMEPT_CORE;
       if ((amept_type_width (a) << kc) > 16)
 	req |= AMEPT_GROUPS;
       if (d == 10 || d == 11)
@@ -636,7 +636,7 @@ amept_requirements (insn_t word)
 	  || (!sa && (amept_type_width (a) << kc) > 16))
 	req |= AMEPT_GROUPS;
       if ((da && reg >= 4) || (sa && amept_field (word, 15, 31) >= 4))
-	req |= AMEPT_COMPACT;
+	req |= AMEPT_CORE;
       if (amept_type_width (d) == 64 || amept_type_width (a) == 64)
 	req |= AMEPT_ANY64;
     }
@@ -644,7 +644,7 @@ amept_requirements (insn_t word)
     {
       if (op & 1)
 	{
-	  req |= AMEPT_COMPACT;
+	  req |= AMEPT_CORE;
 	  if (kc >= 4 && amept_type_width (b) > 16)
 	    req |= AMEPT_GROUPS;
 	}
@@ -653,7 +653,7 @@ amept_requirements (insn_t word)
     {
       unsigned int kind = amept_field (word, 37, 3);
       if (kind)
-	req |= AMEPT_COMPACT;
+	req |= AMEPT_CORE;
       if ((!(kind & 2) && amept_type_width (d) > 16)
 	  || (!(kind & 1) && amept_type_width (a) > 16))
 	req |= AMEPT_GROUPS;

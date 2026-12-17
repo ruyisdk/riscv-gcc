@@ -1,4 +1,8 @@
 #include <riscv_ame_pt.h>
+#if __riscv_xameptb != 4000 || defined (__riscv_xameptc) || defined (__riscv_xamepte)
+#error "expected Base AME only"
+#endif
+
 extern void helper (void);
 
 void

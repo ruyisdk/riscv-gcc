@@ -238,10 +238,10 @@
 ;; |           | v0-7, v7   |            |          |
 ;; +-----------+------------+------------+----------+
 ;;
-(define_register_constraint "Wam" "TARGET_XAMEPTE ? AMEPT_M_REGS : NO_REGS"
+(define_register_constraint "Wam" "TARGET_XAMEPTB ? AMEPT_M_REGS : NO_REGS"
   "An explicitly typed AME matrix register group.")
 
-(define_register_constraint "Waa" "TARGET_XAMEPTE ? AMEPT_ACC_REGS : NO_REGS"
+(define_register_constraint "Waa" "TARGET_XAMEPTB ? AMEPT_ACC_REGS : NO_REGS"
   "An explicitly typed AME accumulator register group.")
 
 (define_register_constraint "Wvr" "TARGET_VECTOR ? V_REGS : NO_REGS"

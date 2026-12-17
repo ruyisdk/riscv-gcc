@@ -590,6 +590,13 @@ riscv_subset_list::add (const char *subset, int major_version,
 		  m_arch, subset);
       return;
     }
+  else if (strcmp (subset, "xamepte") == 0)
+    {
+      if (m_loc)
+	error_at (*m_loc, "%<-march=%s%>: %<xamepte%> was renamed to %<xameptb%>",
+		  m_arch);
+      return;
+    }
   else if (subset[0] == 'x' && !riscv_ext_is_known_p (subset))
     {
       if (m_loc)
@@ -1173,7 +1180,7 @@ riscv_subset_list::check_conflict_ext ()
 	&& (ext->major_version != 0 || ext->minor_version != 4))
       error_at (*m_loc, "%<-march=%s%>: %s requires experimental encoding version 0.4",
 		m_arch, ext->name.c_str ());
-  if (lookup ("xamepte") && lookup ("ztt"))
+  if (lookup ("xameptb") && lookup ("ztt"))
     error_at (*m_loc, "%<-march=%s%>: xamept and ztt cannot be mixed", m_arch);
 
   if (lookup ("zcf") && m_xlen == 64)

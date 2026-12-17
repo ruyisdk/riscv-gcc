@@ -1,5 +1,5 @@
 /* { dg-do compile } */
-/* { dg-options "-O2 -march=rv32i_zmmul_xamepte0p4 -mabi=ilp32" } */
+/* { dg-options "-O2 -march=rv32i_zmmul_xameptb0p4 -mabi=ilp32" } */
 #include <riscv_ame_pt.h>
 
 #if !defined (__RISCV_AMEPT_TYPED_I16_I32) || defined (__RISCV_AMEPT_TYPED_ACC64)

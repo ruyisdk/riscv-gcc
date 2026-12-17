@@ -4083,7 +4083,7 @@ riscv_amept_add_scaled (machine_mode mode, rtx dest, rtx tmp,
 static void
 riscv_amept_poly_move (machine_mode mode, rtx dest, rtx tmp, poly_int64 value)
 {
-  gcc_assert (TARGET_XAMEPTE && (TARGET_MUL || TARGET_ZMMUL));
+  gcc_assert (TARGET_XAMEPTB && (TARGET_MUL || TARGET_ZMMUL));
   gcc_assert (!reg_overlap_mentioned_p (dest, tmp));
   bool wide = mode != Pmode;
   gcc_assert (!wide || (!TARGET_64BIT && mode == DImode
@@ -4333,9 +4333,9 @@ riscv_legitimize_move (machine_mode mode, rtx dest, rtx src)
 	}
       poly_int64 value = rtx_to_poly_int64 (src);
       if (value.coeffs[2]
-	  && (!TARGET_XAMEPTE || !(TARGET_MUL || TARGET_ZMMUL)))
+	  && (!TARGET_XAMEPTB || !(TARGET_MUL || TARGET_ZMMUL)))
 	{
-	  error ("dynamic AMEPT sizes require %<xamept0p4%> and %<m%> or %<zmmul%>");
+	  error ("dynamic AMEPT sizes require %<xameptb0p4%> and %<m%> or %<zmmul%>");
 	  emit_move_insn (dest, CONST0_RTX (mode));
 	  return true;
 	}
@@ -10433,7 +10433,7 @@ riscv_allocate_and_probe_stack_loop (rtx tmp, enum rtx_code code,
 static bool
 riscv_amept_function_uses_values_p ()
 {
-  if (TARGET_XAMEPTE)
+  if (TARGET_XAMEPTB)
     for (int regno = FIRST_PSEUDO_REGISTER; regno < max_reg_num (); ++regno)
       if (regno_reg_rtx[regno]
 	  && riscv_amept::value_mode_p (GET_MODE (regno_reg_rtx[regno])))
@@ -11910,14 +11910,14 @@ riscv_hard_regno_mode_ok (unsigned int regno, machine_mode mode)
   if (AMEPT_M_REG_P (regno))
     {
       unsigned int nregs = riscv_amept::m_nregs (mode);
-      return TARGET_XAMEPTE && nregs && (nregs == 1 || TARGET_XAMEPTG)
+      return TARGET_XAMEPTB && nregs && (nregs == 1 || TARGET_XAMEPTG)
 	&& regno % nregs == 0
 	&& AMEPT_M_REG_P (regno + nregs - 1);
     }
   if (AMEPT_ACC_REG_P (regno))
     {
       unsigned int nregs = riscv_amept::acc_nregs (mode);
-      return TARGET_XAMEPTE && nregs && regno % nregs == 0
+      return TARGET_XAMEPTB && nregs && regno % nregs == 0
 	&& regno + nregs <= AMEPT_ACC_REG_FIRST + (TARGET_XAMEPTC ? 8 : 4)
 	&& AMEPT_ACC_REG_P (regno + nregs - 1);
     }
@@ -12858,8 +12858,8 @@ riscv_option_override (void)
       error ("%<-mamept-row-bits-per-n=%> must be 2, 4, 8, or 16");
       riscv_amept_row_bits = 16;
     }
-  if (riscv_amept_row_bits != 16 && (!TARGET_XAMEPTE || TARGET_XAMEPTC))
-    error ("short AME rows require the embedded extension without xameptc");
+  if (riscv_amept_row_bits != 16 && (!TARGET_XAMEPTB || TARGET_XAMEPTC))
+    error ("short AME rows require %<xameptb%> without %<xameptc%>");
 #ifdef SUBTARGET_OVERRIDE_OPTIONS
   SUBTARGET_OVERRIDE_OPTIONS;
 #endif
@@ -13127,7 +13127,7 @@ riscv_option_print (FILE *file, int indent, struct cl_target_option *ptr)
 static void
 riscv_conditional_register_usage (void)
 {
-  if (!TARGET_XAMEPTE)
+  if (!TARGET_XAMEPTB)
     for (int regno = AMEPT_M_REG_FIRST; regno <= AMEPT_ACC_REG_LAST; ++regno)
       fixed_regs[regno] = call_used_regs[regno] = 1;
   else if (!TARGET_XAMEPTC)

@@ -11,8 +11,8 @@
 #ifndef _RISCV_AME_PT_H
 #define _RISCV_AME_PT_H
 
-#if !defined (__riscv_xamepte) || __riscv_xamepte != 4000
-#error "riscv_ame_pt.h requires the xamepte0p4 toolchain and target"
+#if !defined (__riscv_xameptb) || __riscv_xameptb != 4000
+#error "riscv_ame_pt.h requires the xameptb0p4 toolchain and target"
 #endif
 #ifdef __riscv_ztt
 #error "explicitly typed AME and AME v0.6 cannot be mixed"

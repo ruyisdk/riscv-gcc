@@ -449,7 +449,7 @@ Mask(XCVSIMD) Var(riscv_xcv_subext)
 
 Mask(XAMEPT) Var(riscv_xamept_subext)
 
-Mask(XAMEPTE) Var(riscv_xamept_subext)
+Mask(XAMEPTB) Var(riscv_xamept_subext)
 
 Mask(XAMEPTC) Var(riscv_xamept_subext)
 

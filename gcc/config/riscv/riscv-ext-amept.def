@@ -6,7 +6,7 @@
 DEFINE_RISCV_EXT(
   /* NAME */ xamept,
   /* UPPERCASE_NAME */ XAMEPT,
-  /* FULL_NAME */ "Explicitly typed AME draft a993880",
+  /* FULL_NAME */ "Explicitly typed AME draft bc3e556",
   /* DESC */ "",
   /* URL */ ,
   /* DEP_EXTS */ ({"xameptg", "xameptn"}),
@@ -20,8 +20,8 @@ DEFINE_RISCV_EXT(
   DEFINE_RISCV_EXT (NAME, UPPER, DESCRIPTION, "", , DEPS, ({{0, 4}}), \
                     xamept, BITMASK_NOT_YET_ALLOCATED, \
                     BITMASK_NOT_YET_ALLOCATED, 0)
-AMEPT_SUBEXT (xamepte, XAMEPTE, "Embedded explicitly typed AME", ({"c", "zicsr"}))
-AMEPT_SUBEXT (xameptc, XAMEPTC, "Compact explicitly typed AME", ({"xamepte"}))
+AMEPT_SUBEXT (xameptb, XAMEPTB, "Base explicitly typed AME", ({"c", "zicsr"}))
+AMEPT_SUBEXT (xameptc, XAMEPTC, "Core explicitly typed AME", ({"xameptb"}))
 AMEPT_SUBEXT (xameptg, XAMEPTG, "AME matrix register groups", ({"xameptc"}))
 AMEPT_SUBEXT (xameptn, XAMEPTN, "AME non-transposed multiply", ({"xameptc", "f"}))
 AMEPT_SUBEXT (xameptfp64mm, XAMEPTFP64MM, "AME FP64 accumulation", ({"xameptg", "d"}))
