@@ -384,6 +384,10 @@ riscv_init_builtins (void)
 					      (i << RISCV_BUILTIN_SHIFT)
 						+ RISCV_BUILTIN_GENERAL,
 					      NULL, NULL_TREE);
+	  /* The four-byte unsigned SAD depends only on its inputs.  It
+	     neither accesses memory nor updates saturation state.  */
+	  if (d->icode == CODE_FOR_riscv_pabdsumu_u8x4_u32)
+	    TREE_READONLY (riscv_builtin_decls[i]) = 1;
 	  riscv_builtin_decl_index[d->icode] = i;
 	}
     }
