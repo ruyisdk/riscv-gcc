@@ -3694,7 +3694,7 @@
 ;; Sign extend SI to DI on RV32
 ;; This pattern is matched by the extendsidi2 expander in riscv.md
 (define_insn "*extendsidi2_rvp"
-  [(set (match_operand:DI 0 "register_operand" "=r")
+  [(set (match_operand:DI 0 "register_operand" "=R")
         (sign_extend:DI (match_operand:SI 1 "register_operand" "r")))]
   "!TARGET_64BIT && TARGET_RVP && !TARGET_BIG_ENDIAN"
   "wadd\t%0, %1, zero"
@@ -3704,7 +3704,7 @@
 ;; Zero extend SI to DI on RV32
 ;; This pattern is matched by the zero_extendsidi2 expander in riscv.md
 (define_insn "*zero_extendsidi2_rvp"
-  [(set (match_operand:DI 0 "register_operand" "=r")
+  [(set (match_operand:DI 0 "register_operand" "=R")
         (zero_extend:DI (match_operand:SI 1 "register_operand" "r")))]
   "!TARGET_64BIT && TARGET_RVP && !TARGET_BIG_ENDIAN"
   "waddu\t%0, %1, zero"
