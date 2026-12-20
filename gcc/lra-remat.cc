@@ -56,6 +56,7 @@ along with GCC; see the file COPYING3.	If not see
 #include "system.h"
 #include "coretypes.h"
 #include "backend.h"
+#include "target.h"
 #include "rtl.h"
 #include "df.h"
 #include "insn-config.h"
@@ -1174,7 +1175,11 @@ do_remat (void)
 		      }
 		}
 
-	      if (reg == NULL)
+	      /* A move can use an ABI register sequence that the target
+		 cannot use to compute a value in this mode.  Leave the
+		 move in place in that case.  */
+	      if (reg == NULL
+		  && targetm.hard_regno_mode_ok (dst_hard_regno, mode))
 		{
 		  *cand_id->operand_loc[cand->nop] = SET_DEST (set);
 		  lra_update_insn_regno_info (cand->insn);
