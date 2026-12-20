@@ -1276,9 +1276,12 @@
   [(set (match_operand:DI 0 "register_operand" "=r")
 	(mult:DI (sign_extend:DI (match_operand:HI 1 "register_operand" "r"))
 		 (sign_extend:DI (match_operand:SI 2 "register_operand" "r"))))]
-  "TARGET_RVP && !TARGET_64BIT && !TARGET_BIG_ENDIAN"
+  ;; After reload, late combine must not recreate this temporary
+  ;; pattern because its fallback split requires a new pseudo.
+  "TARGET_RVP && !TARGET_64BIT && !TARGET_BIG_ENDIAN
+   && can_create_pseudo_p ()"
   "#"
-  "&& can_create_pseudo_p ()"
+  "&& 1"
   [(const_int 0)]
 {
   rtx tmp = gen_reg_rtx (SImode);
