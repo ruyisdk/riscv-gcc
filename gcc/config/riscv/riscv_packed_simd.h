@@ -256,7 +256,7 @@ RVP_OP_ATTRS ty __riscv_##name (ty __rs1, ty __rs2)                       \
   }
 
 #define RVP_LOAD(name, vector_type, element_type, memory_type)              \
-RVP_OP_ATTRS vector_type __riscv_##name (element_type *__p)                 \
+RVP_OP_ATTRS vector_type __riscv_##name (const element_type *__p)           \
   {                                                                        \
     union                                                                  \
     {                                                                      \
