@@ -4265,6 +4265,8 @@ simplify_context::simplify_binary_operation_1 (rtx_code code,
 		  && subreg_lowpart_p (op0)
 		  && !paradoxical_subreg_p (op0)
 		  && GET_CODE (XEXP (op0, 0)) == LSHIFTRT
+		  /* A scalar shift would move bits across vector lanes.  */
+		  && SCALAR_INT_MODE_P (GET_MODE (SUBREG_REG (op0)))
 		  /* simplify_subreg asserts the object being accessed is not
 		     VOIDmode or BLKmode.  We may have a REG_EQUAL note which
 		     is not simplified and the source operand is a constant,
