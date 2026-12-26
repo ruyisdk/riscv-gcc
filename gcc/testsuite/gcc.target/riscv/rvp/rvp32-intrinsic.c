@@ -5656,8 +5656,8 @@ int32x2_t test_pwmulsu_i32x2(int16x2_t a, uint16x2_t b)
 
 /*
 **test_pwmacc_i32x2:
-** pwmacc.h\ta0,a2,a3
-** ...
+** pwmacc\.h\ta0,a2,a3
+** ret
 */
 int32x2_t test_pwmacc_i32x2(int32x2_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5666,8 +5666,8 @@ int32x2_t test_pwmacc_i32x2(int32x2_t rd, int16x2_t a, int16x2_t b)
 
 /*
 **test_pwmaccu_u32x2:
-** pwmaccu.h\ta0,a2,a3
-** ...
+** pwmaccu\.h\ta0,a2,a3
+** ret
 */
 uint32x2_t test_pwmaccu_u32x2(uint32x2_t rd, uint16x2_t a, uint16x2_t b)
 {
@@ -5676,8 +5676,8 @@ uint32x2_t test_pwmaccu_u32x2(uint32x2_t rd, uint16x2_t a, uint16x2_t b)
 
 /*
 **test_pwmaccsu_i32x2:
-** pwmaccsu.h\ta0,a2,a3
-** ...
+** pwmaccsu\.h\ta0,a2,a3
+** ret
 */
 int32x2_t test_pwmaccsu_i32x2(int32x2_t rd, int16x2_t a, uint16x2_t b)
 {
@@ -5689,8 +5689,8 @@ int32x2_t test_pwmaccsu_i32x2(int32x2_t rd, int16x2_t a, uint16x2_t b)
 
 /*
 **test_pmqwacc_i32x2:
-** pmqwacc.h\ta0,a2,a3
-** ...
+** pmqwacc\.h\ta0,a2,a3
+** ret
 */
 int32x2_t test_pmqwacc_i32x2(int32x2_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5699,8 +5699,8 @@ int32x2_t test_pmqwacc_i32x2(int32x2_t rd, int16x2_t a, int16x2_t b)
 
 /*
 **test_pmqrwacc_i32x2:
-** pmqrwacc.h\ta0,a2,a3
-** ...
+** pmqrwacc\.h\ta0,a2,a3
+** ret
 */
 int32x2_t test_pmqrwacc_i32x2(int32x2_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5776,8 +5776,8 @@ int64_t test_pm2waddsu_i64(int16x2_t a, uint16x2_t b)
 
 /*
 **test_pm2wadda_i64:
-** pm2wadda.h\ta4,a2,a3
-** ...
+** pm2wadda\.h\ta0,a2,a3
+** ret
 */
 int64_t test_pm2wadda_i64(int64_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5786,8 +5786,8 @@ int64_t test_pm2wadda_i64(int64_t rd, int16x2_t a, int16x2_t b)
 
 /*
 **test_pm2wadda_x_i64:
-** pm2wadda.hx\ta4,a2,a3
-** ...
+** pm2wadda\.hx\ta0,a2,a3
+** ret
 */
 int64_t test_pm2wadda_x_i64(int64_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5796,8 +5796,8 @@ int64_t test_pm2wadda_x_i64(int64_t rd, int16x2_t a, int16x2_t b)
 
 /*
 **test_pm2waddau_u64:
-** pm2waddau.h\ta4,a2,a3
-** ...
+** pm2waddau\.h\ta0,a2,a3
+** ret
 */
 uint64_t test_pm2waddau_u64(uint64_t rd, uint16x2_t a, uint16x2_t b)
 {
@@ -5806,8 +5806,8 @@ uint64_t test_pm2waddau_u64(uint64_t rd, uint16x2_t a, uint16x2_t b)
 
 /*
 **test_pm2wsuba_i64:
-** pm2wsuba.h\ta4,a2,a3
-** ...
+** pm2wsuba\.h\ta0,a2,a3
+** ret
 */
 int64_t test_pm2wsuba_i64(int64_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5816,8 +5816,8 @@ int64_t test_pm2wsuba_i64(int64_t rd, int16x2_t a, int16x2_t b)
 
 /*
 **test_pm2wsuba_x_i64:
-** pm2wsuba.hx\ta4,a2,a3
-** ...
+** pm2wsuba\.hx\ta0,a2,a3
+** ret
 */
 int64_t test_pm2wsuba_x_i64(int64_t rd, int16x2_t a, int16x2_t b)
 {
@@ -5826,8 +5826,8 @@ int64_t test_pm2wsuba_x_i64(int64_t rd, int16x2_t a, int16x2_t b)
 
 /*
 **test_pm2waddasu_i64:
-** pm2waddasu.h\ta4,a2,a3
-** ...
+** pm2waddasu\.h\ta0,a2,a3
+** ret
 */
 int64_t test_pm2waddasu_i64(int64_t rd, int16x2_t a, uint16x2_t b)
 {

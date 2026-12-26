@@ -685,10 +685,10 @@ riscv_p_expand_dot_product_64 (rtx dest, rtx a, rtx b, rtx acc,
 	rtx lhs = simplify_gen_subreg (PV2HImode, a, PV4HImode, byte);
 	rtx rhs = simplify_gen_subreg (PV2HImode, b, PV4HImode, byte);
 	emit_insn (mixed_p
-		   ? gen_riscv_pm2waddasu_i64_rmw (sum, lhs, rhs)
+		   ? gen_riscv_pm2waddasu_i64_rmw (sum, sum, lhs, rhs)
 		   : unsigned_p
-		   ? gen_riscv_pm2waddau_u64_rmw (sum, lhs, rhs)
-		   : gen_riscv_pm2wadda_i64_rmw (sum, lhs, rhs));
+		   ? gen_riscv_pm2waddau_u64_rmw (sum, sum, lhs, rhs)
+		   : gen_riscv_pm2wadda_i64_rmw (sum, sum, lhs, rhs));
       }
   if (!direct_p)
     emit_move_insn (gen_lowpart (DImode, dest), sum);

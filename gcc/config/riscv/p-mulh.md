@@ -1219,21 +1219,16 @@
                       (match_operand:PV2HI 2 "register_operand")
                       (match_operand:PV2HI 3 "register_operand")]
          UNSPEC_PWMACC_H))]
-  "TARGET_RVP && !TARGET_64BIT"
-{
-  emit_move_insn (operands[0], operands[1]);
-  emit_insn (gen_riscv_pwmacc_i32x2_rmw (operands[0], operands[2], operands[3]));
-  DONE;
-})
+  "TARGET_RVP && !TARGET_64BIT")
 
 (define_insn "riscv_pwmacc_i32x2_rmw"
-  [(set (match_operand:PV2SI 0 "register_operand" "+R")
-        (unspec:PV2SI [(match_dup 0)
-                      (match_operand:PV2HI 1 "register_operand" "r")
-                      (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:PV2SI 0 "register_operand" "=R")
+        (unspec:PV2SI [(match_operand:PV2SI 1 "register_operand" "0")
+                      (match_operand:PV2HI 2 "register_operand" "r")
+                      (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PWMACC_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pwmacc.h\t%0,%1,%2"
+  "pwmacc.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pwmaccu_u32x2"
@@ -1242,21 +1237,16 @@
                       (match_operand:PV2HI 2 "register_operand")
                       (match_operand:PV2HI 3 "register_operand")]
          UNSPEC_PWMACCU_H))]
-  "TARGET_RVP && !TARGET_64BIT"
-{
-  emit_move_insn (operands[0], operands[1]);
-  emit_insn (gen_riscv_pwmaccu_u32x2_rmw (operands[0], operands[2], operands[3]));
-  DONE;
-})
+  "TARGET_RVP && !TARGET_64BIT")
 
 (define_insn "riscv_pwmaccu_u32x2_rmw"
-  [(set (match_operand:PV2SI 0 "register_operand" "+R")
-        (unspec:PV2SI [(match_dup 0)
-                      (match_operand:PV2HI 1 "register_operand" "r")
-                      (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:PV2SI 0 "register_operand" "=R")
+        (unspec:PV2SI [(match_operand:PV2SI 1 "register_operand" "0")
+                      (match_operand:PV2HI 2 "register_operand" "r")
+                      (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PWMACCU_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pwmaccu.h\t%0,%1,%2"
+  "pwmaccu.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pwmaccsu_i32x2"
@@ -1265,21 +1255,16 @@
                       (match_operand:PV2HI 2 "register_operand")
                       (match_operand:PV2HI 3 "register_operand")]
          UNSPEC_PWMACCSU_H))]
-  "TARGET_RVP && !TARGET_64BIT"
-{
-  emit_move_insn (operands[0], operands[1]);
-  emit_insn (gen_riscv_pwmaccsu_i32x2_rmw (operands[0], operands[2], operands[3]));
-  DONE;
-})
+  "TARGET_RVP && !TARGET_64BIT")
 
 (define_insn "riscv_pwmaccsu_i32x2_rmw"
-  [(set (match_operand:PV2SI 0 "register_operand" "+R")
-        (unspec:PV2SI [(match_dup 0)
-                      (match_operand:PV2HI 1 "register_operand" "r")
-                      (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:PV2SI 0 "register_operand" "=R")
+        (unspec:PV2SI [(match_operand:PV2SI 1 "register_operand" "0")
+                      (match_operand:PV2HI 2 "register_operand" "r")
+                      (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PWMACCSU_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pwmaccsu.h\t%0,%1,%2"
+  "pwmaccsu.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 ;-------- Packed "Q-format" Multiply with Widening Accumulate -------------
@@ -1295,21 +1280,16 @@
                       (match_operand:PV2HI 2 "register_operand")
                       (match_operand:PV2HI 3 "register_operand")]
          UNSPEC_PMQWACC_H))]
-  "TARGET_RVP && !TARGET_64BIT"
-{
-  emit_move_insn (operands[0], operands[1]);
-  emit_insn (gen_riscv_pmqwacc_i32x2_rmw (operands[0], operands[2], operands[3]));
-  DONE;
-})
+  "TARGET_RVP && !TARGET_64BIT")
 
 (define_insn "riscv_pmqwacc_i32x2_rmw"
-  [(set (match_operand:PV2SI 0 "register_operand" "+R")
-        (unspec:PV2SI [(match_dup 0)
-                      (match_operand:PV2HI 1 "register_operand" "r")
-                      (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:PV2SI 0 "register_operand" "=R")
+        (unspec:PV2SI [(match_operand:PV2SI 1 "register_operand" "0")
+                      (match_operand:PV2HI 2 "register_operand" "r")
+                      (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PMQWACC_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pmqwacc.h\t%0,%1,%2"
+  "pmqwacc.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pmqrwacc_i32x2"
@@ -1318,21 +1298,16 @@
                       (match_operand:PV2HI 2 "register_operand")
                       (match_operand:PV2HI 3 "register_operand")]
          UNSPEC_PMQRWACC_H))]
-  "TARGET_RVP && !TARGET_64BIT"
-{
-  emit_move_insn (operands[0], operands[1]);
-  emit_insn (gen_riscv_pmqrwacc_i32x2_rmw (operands[0], operands[2], operands[3]));
-  DONE;
-})
+  "TARGET_RVP && !TARGET_64BIT")
 
 (define_insn "riscv_pmqrwacc_i32x2_rmw"
-  [(set (match_operand:PV2SI 0 "register_operand" "+R")
-        (unspec:PV2SI [(match_dup 0)
-                      (match_operand:PV2HI 1 "register_operand" "r")
-                      (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:PV2SI 0 "register_operand" "=R")
+        (unspec:PV2SI [(match_operand:PV2SI 1 "register_operand" "0")
+                      (match_operand:PV2HI 2 "register_operand" "r")
+                      (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PMQRWACC_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pmqrwacc.h\t%0,%1,%2"
+  "pmqrwacc.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 ;-------- Packed Multiplication with Widening Horizontal Addition ----------
@@ -1554,24 +1529,18 @@
 	(lhs_di, gen_rtx_ZERO_EXTEND (DImode, lhs_si)));
       emit_insn (gen_riscv_pm4adda_i16x4
 	(operands[0], operands[1], gen_lowpart (PV4HImode, lhs_di), rhs));
+      DONE;
     }
-  else
-    {
-      emit_move_insn (operands[0], operands[1]);
-      emit_insn (gen_riscv_pm2wadda_i64_rmw
-	(operands[0], operands[2], operands[3]));
-    }
-  DONE;
 })
 
 (define_insn "riscv_pm2wadda_i64_rmw"
-  [(set (match_operand:DI 0 "register_operand" "+R")
-        (unspec:DI [(match_dup 0)
-                    (match_operand:PV2HI 1 "register_operand" "r")
-                    (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:DI 0 "register_operand" "=R")
+        (unspec:DI [(match_operand:DI 1 "register_operand" "0")
+                    (match_operand:PV2HI 2 "register_operand" "r")
+                    (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PM2WADDA_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pm2wadda.h\t%0,%1,%2"
+  "pm2wadda.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pm2wadda_x_i64"
@@ -1594,24 +1563,18 @@
       emit_insn (gen_riscv_pm4adda_i16x4
 	(operands[0], operands[1], gen_lowpart (PV4HImode, lhs_di),
 	 lowpart_subreg (PV4HImode, exchanged, PV2HImode)));
+      DONE;
     }
-  else
-    {
-      emit_move_insn (operands[0], operands[1]);
-      emit_insn (gen_riscv_pm2wadda_x_i64_rmw
-	(operands[0], operands[2], operands[3]));
-    }
-  DONE;
 })
 
 (define_insn "riscv_pm2wadda_x_i64_rmw"
-  [(set (match_operand:DI 0 "register_operand" "+R")
-        (unspec:DI [(match_dup 0)
-                    (match_operand:PV2HI 1 "register_operand" "r")
-                    (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:DI 0 "register_operand" "=R")
+        (unspec:DI [(match_operand:DI 1 "register_operand" "0")
+                    (match_operand:PV2HI 2 "register_operand" "r")
+                    (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PM2WADDA_HX))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pm2wadda.hx\t%0,%1,%2"
+  "pm2wadda.hx\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pm2waddau_u64"
@@ -1631,24 +1594,18 @@
 	(lhs_di, gen_rtx_ZERO_EXTEND (DImode, lhs_si)));
       emit_insn (gen_riscv_pm4addau_u16x4
 	(operands[0], operands[1], gen_lowpart (PV4HImode, lhs_di), rhs));
+      DONE;
     }
-  else
-    {
-      emit_move_insn (operands[0], operands[1]);
-      emit_insn (gen_riscv_pm2waddau_u64_rmw
-	(operands[0], operands[2], operands[3]));
-    }
-  DONE;
 })
 
 (define_insn "riscv_pm2waddau_u64_rmw"
-  [(set (match_operand:DI 0 "register_operand" "+R")
-        (unspec:DI [(match_dup 0)
-                    (match_operand:PV2HI 1 "register_operand" "r")
-                    (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:DI 0 "register_operand" "=R")
+        (unspec:DI [(match_operand:DI 1 "register_operand" "0")
+                    (match_operand:PV2HI 2 "register_operand" "r")
+                    (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PM2WADDAU_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pm2waddau.h\t%0,%1,%2"
+  "pm2waddau.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pm2wsuba_i64"
@@ -1669,24 +1626,18 @@
 	(widened, gen_rtx_ZERO_EXTEND (DImode, difference)));
       emit_insn (gen_riscv_predsum_i32x2_i64
 	(operands[0], gen_lowpart (PV2SImode, widened), operands[1]));
+      DONE;
     }
-  else
-    {
-      emit_move_insn (operands[0], operands[1]);
-      emit_insn (gen_riscv_pm2wsuba_i64_rmw
-	(operands[0], operands[2], operands[3]));
-    }
-  DONE;
 })
 
 (define_insn "riscv_pm2wsuba_i64_rmw"
-  [(set (match_operand:DI 0 "register_operand" "+R")
-        (unspec:DI [(match_dup 0)
-                    (match_operand:PV2HI 1 "register_operand" "r")
-                    (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:DI 0 "register_operand" "=R")
+        (unspec:DI [(match_operand:DI 1 "register_operand" "0")
+                    (match_operand:PV2HI 2 "register_operand" "r")
+                    (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PM2WSUBA_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pm2wsuba.h\t%0,%1,%2"
+  "pm2wsuba.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pm2wsuba_x_i64"
@@ -1707,24 +1658,18 @@
 	(widened, gen_rtx_ZERO_EXTEND (DImode, difference)));
       emit_insn (gen_riscv_predsum_i32x2_i64
 	(operands[0], gen_lowpart (PV2SImode, widened), operands[1]));
+      DONE;
     }
-  else
-    {
-      emit_move_insn (operands[0], operands[1]);
-      emit_insn (gen_riscv_pm2wsuba_x_i64_rmw
-	(operands[0], operands[2], operands[3]));
-    }
-  DONE;
 })
 
 (define_insn "riscv_pm2wsuba_x_i64_rmw"
-  [(set (match_operand:DI 0 "register_operand" "+R")
-        (unspec:DI [(match_dup 0)
-                    (match_operand:PV2HI 1 "register_operand" "r")
-                    (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:DI 0 "register_operand" "=R")
+        (unspec:DI [(match_operand:DI 1 "register_operand" "0")
+                    (match_operand:PV2HI 2 "register_operand" "r")
+                    (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PM2WSUBA_HX))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pm2wsuba.hx\t%0,%1,%2"
+  "pm2wsuba.hx\t%0,%2,%3"
   [(set_attr "type" "simd")])
 
 (define_expand "riscv_pm2waddasu_i64"
@@ -1744,22 +1689,16 @@
 	(lhs_di, gen_rtx_ZERO_EXTEND (DImode, lhs_si)));
       emit_insn (gen_riscv_pm4addasu_i16x4
 	(operands[0], operands[1], gen_lowpart (PV4HImode, lhs_di), rhs));
+      DONE;
     }
-  else
-    {
-      emit_move_insn (operands[0], operands[1]);
-      emit_insn (gen_riscv_pm2waddasu_i64_rmw
-	(operands[0], operands[2], operands[3]));
-    }
-  DONE;
 })
 
 (define_insn "riscv_pm2waddasu_i64_rmw"
-  [(set (match_operand:DI 0 "register_operand" "+R")
-        (unspec:DI [(match_dup 0)
-                    (match_operand:PV2HI 1 "register_operand" "r")
-                    (match_operand:PV2HI 2 "register_operand" "r")]
+  [(set (match_operand:DI 0 "register_operand" "=R")
+        (unspec:DI [(match_operand:DI 1 "register_operand" "0")
+                    (match_operand:PV2HI 2 "register_operand" "r")
+                    (match_operand:PV2HI 3 "register_operand" "r")]
          UNSPEC_PM2WADDASU_H))]
   "TARGET_RVP && !TARGET_64BIT"
-  "pm2waddasu.h\t%0,%1,%2"
+  "pm2waddasu.h\t%0,%2,%3"
   [(set_attr "type" "simd")])
