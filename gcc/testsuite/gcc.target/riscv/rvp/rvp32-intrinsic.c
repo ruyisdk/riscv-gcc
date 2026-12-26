@@ -927,6 +927,7 @@ uint32x2_t test_pasubu_u32x2(uint32x2_t a, uint32x2_t b)
 /*
 **test_psh1add_i16x2:
 ** psh1add.h\ta0,a0,a1
+** ret
 */
 int16x2_t test_psh1add_i16x2(int16x2_t a, int16x2_t b)
 {
@@ -936,6 +937,7 @@ int16x2_t test_psh1add_i16x2(int16x2_t a, int16x2_t b)
 /*
 **test_psh1add_u16x2:
 ** psh1add.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_psh1add_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -958,6 +960,7 @@ int16x2_t test_pssh1sadd_i16x2(int16x2_t a, int16x2_t b)
 /*
 **test_psh1add_u16x4:
 ** psh1add.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_psh1add_u16x4(uint16x4_t a, uint16x4_t b)
 {
@@ -967,6 +970,7 @@ uint16x4_t test_psh1add_u16x4(uint16x4_t a, uint16x4_t b)
 /*
 **test_psh1add_i32x2:
 ** psh1add.dw\ta0,a0,a2
+** ret
 */
 int32x2_t test_psh1add_i32x2(int32x2_t a, int32x2_t b)
 {
@@ -976,6 +980,7 @@ int32x2_t test_psh1add_i32x2(int32x2_t a, int32x2_t b)
 /*
 **test_psh1add_u32x2:
 ** psh1add.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_psh1add_u32x2(uint32x2_t a, uint32x2_t b)
 {
@@ -1335,6 +1340,7 @@ uint32_t test_predsumu_u16x4_u32(uint16x4_t a, uint32_t b)
 /*
 **test_pmin_i8x4:
 ** pmin.b\ta0,a0,a1
+** ret
 */
 int8x4_t test_pmin_i8x4(int8x4_t a, int8x4_t b)
 {
@@ -1344,6 +1350,7 @@ int8x4_t test_pmin_i8x4(int8x4_t a, int8x4_t b)
 /*
 **test_pmin_i16x2:
 ** pmin.h\ta0,a0,a1
+** ret
 */
 int16x2_t test_pmin_i16x2(int16x2_t a, int16x2_t b)
 {
@@ -1353,6 +1360,7 @@ int16x2_t test_pmin_i16x2(int16x2_t a, int16x2_t b)
 /*
 **test_pminu_u8x4:
 ** pminu.b\ta0,a0,a1
+** ret
 */
 uint8x4_t test_pminu_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1362,6 +1370,7 @@ uint8x4_t test_pminu_u8x4(uint8x4_t a, uint8x4_t b)
 /*
 **test_pminu_u16x2:
 ** pminu.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_pminu_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1371,6 +1380,7 @@ uint16x2_t test_pminu_u16x2(uint16x2_t a, uint16x2_t b)
 /*
 **test_pmax_i8x4:
 ** pmax.b\ta0,a0,a1
+** ret
 */
 int8x4_t test_pmax_i8x4(int8x4_t a, int8x4_t b)
 {
@@ -1380,6 +1390,7 @@ int8x4_t test_pmax_i8x4(int8x4_t a, int8x4_t b)
 /*
 **test_pmax_i16x2:
 ** pmax.h\ta0,a0,a1
+** ret
 */
 int16x2_t test_pmax_i16x2(int16x2_t a, int16x2_t b)
 {
@@ -1389,6 +1400,7 @@ int16x2_t test_pmax_i16x2(int16x2_t a, int16x2_t b)
 /*
 **test_pmaxu_u8x4:
 ** pmaxu.b\ta0,a0,a1
+** ret
 */
 uint8x4_t test_pmaxu_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1398,6 +1410,7 @@ uint8x4_t test_pmaxu_u8x4(uint8x4_t a, uint8x4_t b)
 /*
 **test_pmaxu_u16x2:
 ** pmaxu.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_pmaxu_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1409,6 +1422,7 @@ uint16x2_t test_pmaxu_u16x2(uint16x2_t a, uint16x2_t b)
 /*
 **test_pmin_i8x8:
 ** pmin.db\ta0,a0,a2
+** ret
 */
 int8x8_t test_pmin_i8x8(int8x8_t a, int8x8_t b)
 {
@@ -1418,6 +1432,7 @@ int8x8_t test_pmin_i8x8(int8x8_t a, int8x8_t b)
 /*
 **test_pmin_i32x2:
 ** pmin.dw\ta0,a0,a2
+** ret
 */
 int32x2_t test_pmin_i32x2(int32x2_t a, int32x2_t b)
 {
@@ -1427,6 +1442,7 @@ int32x2_t test_pmin_i32x2(int32x2_t a, int32x2_t b)
 /*
 **test_pminu_u8x8:
 ** pminu.db\ta0,a0,a2
+** ret
 */
 uint8x8_t test_pminu_u8x8(uint8x8_t a, uint8x8_t b)
 {
@@ -1436,6 +1452,7 @@ uint8x8_t test_pminu_u8x8(uint8x8_t a, uint8x8_t b)
 /*
 **test_pminu_u16x4:
 ** pminu.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_pminu_u16x4(uint16x4_t a, uint16x4_t b)
 {
@@ -1445,6 +1462,7 @@ uint16x4_t test_pminu_u16x4(uint16x4_t a, uint16x4_t b)
 /*
 **test_pminu_u32x2:
 ** pminu.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_pminu_u32x2(uint32x2_t a, uint32x2_t b)
 {
@@ -1454,6 +1472,7 @@ uint32x2_t test_pminu_u32x2(uint32x2_t a, uint32x2_t b)
 /*
 **test_pmax_i8x8:
 ** pmax.db\ta0,a0,a2
+** ret
 */
 int8x8_t test_pmax_i8x8(int8x8_t a, int8x8_t b)
 {
@@ -1463,6 +1482,7 @@ int8x8_t test_pmax_i8x8(int8x8_t a, int8x8_t b)
 /*
 **test_pmax_i32x2:
 ** pmax.dw\ta0,a0,a2
+** ret
 */
 int32x2_t test_pmax_i32x2(int32x2_t a, int32x2_t b)
 {
@@ -1472,6 +1492,7 @@ int32x2_t test_pmax_i32x2(int32x2_t a, int32x2_t b)
 /*
 **test_pmaxu_u8x8:
 ** pmaxu.db\ta0,a0,a2
+** ret
 */
 uint8x8_t test_pmaxu_u8x8(uint8x8_t a, uint8x8_t b)
 {
@@ -1481,6 +1502,7 @@ uint8x8_t test_pmaxu_u8x8(uint8x8_t a, uint8x8_t b)
 /*
 **test_pmaxu_u16x4:
 ** pmaxu.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_pmaxu_u16x4(uint16x4_t a, uint16x4_t b)
 {
@@ -1490,6 +1512,7 @@ uint16x4_t test_pmaxu_u16x4(uint16x4_t a, uint16x4_t b)
 /*
 **test_pmaxu_u32x2:
 ** pmaxu.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_pmaxu_u32x2(uint32x2_t a, uint32x2_t b)
 {
@@ -1523,6 +1546,7 @@ uint8x4_t test_pmseq_u8x4_u8x4(uint8x4_t a, uint8x4_t b)
 /*
 **test_pmslt_u8x4:
 ** pmslt.b\ta0,a0,a1
+** ret
 */
 uint8x4_t test_pmslt_u8x4(int8x4_t a, int8x4_t b)
 {
@@ -1532,6 +1556,7 @@ uint8x4_t test_pmslt_u8x4(int8x4_t a, int8x4_t b)
 /*
 **test_pmsgt_u8x4:
 ** pmsgt.b\ta0,a0,a1
+** ret
 */
 uint8x4_t test_pmsgt_u8x4(int8x4_t a, int8x4_t b)
 {
@@ -1541,6 +1566,7 @@ uint8x4_t test_pmsgt_u8x4(int8x4_t a, int8x4_t b)
 /*
 **test_pmsltu_u8x4:
 ** pmsltu.b\ta0,a0,a1
+** ret
 */
 uint8x4_t test_pmsltu_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1550,6 +1576,7 @@ uint8x4_t test_pmsltu_u8x4(uint8x4_t a, uint8x4_t b)
 /*
 **test_pmsgtu_u8x4:
 ** pmsgtu.b\ta0,a0,a1
+** ret
 */
 uint8x4_t test_pmsgtu_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1560,6 +1587,7 @@ uint8x4_t test_pmsgtu_u8x4(uint8x4_t a, uint8x4_t b)
 **test_pmsne_i8x4_u8x4:
 ** pmseq.b\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint8x4_t test_pmsne_i8x4_u8x4(int8x4_t a, int8x4_t b)
 {
@@ -1570,6 +1598,7 @@ uint8x4_t test_pmsne_i8x4_u8x4(int8x4_t a, int8x4_t b)
 **test_pmsne_u8x4_u8x4:
 ** pmseq.b\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint8x4_t test_pmsne_u8x4_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1580,6 +1609,7 @@ uint8x4_t test_pmsne_u8x4_u8x4(uint8x4_t a, uint8x4_t b)
 **test_pmsge_u8x4:
 ** pmslt.b\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint8x4_t test_pmsge_u8x4(int8x4_t a, int8x4_t b)
 {
@@ -1590,6 +1620,7 @@ uint8x4_t test_pmsge_u8x4(int8x4_t a, int8x4_t b)
 **test_pmsle_u8x4:
 ** pmsgt.b\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint8x4_t test_pmsle_u8x4(int8x4_t a, int8x4_t b)
 {
@@ -1600,6 +1631,7 @@ uint8x4_t test_pmsle_u8x4(int8x4_t a, int8x4_t b)
 **test_pmsgeu_u8x4:
 ** pmsltu.b\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint8x4_t test_pmsgeu_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1610,6 +1642,7 @@ uint8x4_t test_pmsgeu_u8x4(uint8x4_t a, uint8x4_t b)
 **test_pmsleu_u8x4:
 ** pmsgtu.b\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint8x4_t test_pmsleu_u8x4(uint8x4_t a, uint8x4_t b)
 {
@@ -1641,6 +1674,7 @@ uint16x2_t test_pmseq_u16x2_u16x2(uint16x2_t a, uint16x2_t b)
 /*
 **test_pmslt_u16x2:
 ** pmslt.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_pmslt_u16x2(int16x2_t a, int16x2_t b)
 {
@@ -1650,6 +1684,7 @@ uint16x2_t test_pmslt_u16x2(int16x2_t a, int16x2_t b)
 /*
 **test_pmsgt_u16x2:
 ** pmsgt.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_pmsgt_u16x2(int16x2_t a, int16x2_t b)
 {
@@ -1659,6 +1694,7 @@ uint16x2_t test_pmsgt_u16x2(int16x2_t a, int16x2_t b)
 /*
 **test_pmsltu_u16x2:
 ** pmsltu.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_pmsltu_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1668,6 +1704,7 @@ uint16x2_t test_pmsltu_u16x2(uint16x2_t a, uint16x2_t b)
 /*
 **test_pmsgtu_u16x2:
 ** pmsgtu.h\ta0,a0,a1
+** ret
 */
 uint16x2_t test_pmsgtu_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1678,6 +1715,7 @@ uint16x2_t test_pmsgtu_u16x2(uint16x2_t a, uint16x2_t b)
 **test_pmsne_i16x2_u16x2:
 ** pmseq.h\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint16x2_t test_pmsne_i16x2_u16x2(int16x2_t a, int16x2_t b)
 {
@@ -1688,6 +1726,7 @@ uint16x2_t test_pmsne_i16x2_u16x2(int16x2_t a, int16x2_t b)
 **test_pmsne_u16x2_u16x2:
 ** pmseq.h\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint16x2_t test_pmsne_u16x2_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1698,6 +1737,7 @@ uint16x2_t test_pmsne_u16x2_u16x2(uint16x2_t a, uint16x2_t b)
 **test_pmsge_u16x2:
 ** pmslt.h\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint16x2_t test_pmsge_u16x2(int16x2_t a, int16x2_t b)
 {
@@ -1708,6 +1748,7 @@ uint16x2_t test_pmsge_u16x2(int16x2_t a, int16x2_t b)
 **test_pmsle_u16x2:
 ** pmsgt.h\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint16x2_t test_pmsle_u16x2(int16x2_t a, int16x2_t b)
 {
@@ -1718,6 +1759,7 @@ uint16x2_t test_pmsle_u16x2(int16x2_t a, int16x2_t b)
 **test_pmsgeu_u16x2:
 ** pmsltu.h\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint16x2_t test_pmsgeu_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1728,6 +1770,7 @@ uint16x2_t test_pmsgeu_u16x2(uint16x2_t a, uint16x2_t b)
 **test_pmsleu_u16x2:
 ** pmsgtu.h\ta0,a0,a1
 ** not\ta0,a0
+** ret
 */
 uint16x2_t test_pmsleu_u16x2(uint16x2_t a, uint16x2_t b)
 {
@@ -1761,6 +1804,7 @@ uint8x8_t test_pmseq_u8x8_u8x8(uint8x8_t a, uint8x8_t b)
 /*
 **test_pmslt_u8x8:
 ** pmslt.db\ta0,a0,a2
+** ret
 */
 uint8x8_t test_pmslt_u8x8(int8x8_t a, int8x8_t b)
 {
@@ -1770,6 +1814,7 @@ uint8x8_t test_pmslt_u8x8(int8x8_t a, int8x8_t b)
 /*
 **test_pmsgt_u8x8:
 ** pmsgt.db\ta0,a0,a2
+** ret
 */
 uint8x8_t test_pmsgt_u8x8(int8x8_t a, int8x8_t b)
 {
@@ -1779,6 +1824,7 @@ uint8x8_t test_pmsgt_u8x8(int8x8_t a, int8x8_t b)
 /*
 **test_pmsltu_u8x8:
 ** pmsltu.db\ta0,a0,a2
+** ret
 */
 uint8x8_t test_pmsltu_u8x8(uint8x8_t a, uint8x8_t b)
 {
@@ -1788,6 +1834,7 @@ uint8x8_t test_pmsltu_u8x8(uint8x8_t a, uint8x8_t b)
 /*
 **test_pmsgtu_u8x8:
 ** pmsgtu.db\ta0,a0,a2
+** ret
 */
 uint8x8_t test_pmsgtu_u8x8(uint8x8_t a, uint8x8_t b)
 {
@@ -1897,6 +1944,7 @@ uint16x4_t test_pmseq_u16x4_u16x4(uint16x4_t a, uint16x4_t b)
 /*
 **test_pmslt_u16x4:
 ** pmslt.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_pmslt_u16x4(int16x4_t a, int16x4_t b)
 {
@@ -1906,6 +1954,7 @@ uint16x4_t test_pmslt_u16x4(int16x4_t a, int16x4_t b)
 /*
 **test_pmsgt_u16x4:
 ** pmsgt.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_pmsgt_u16x4(int16x4_t a, int16x4_t b)
 {
@@ -1915,6 +1964,7 @@ uint16x4_t test_pmsgt_u16x4(int16x4_t a, int16x4_t b)
 /*
 **test_pmsltu_u16x4:
 ** pmsltu.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_pmsltu_u16x4(uint16x4_t a, uint16x4_t b)
 {
@@ -1924,6 +1974,7 @@ uint16x4_t test_pmsltu_u16x4(uint16x4_t a, uint16x4_t b)
 /*
 **test_pmsgtu_u16x4:
 ** pmsgtu.dh\ta0,a0,a2
+** ret
 */
 uint16x4_t test_pmsgtu_u16x4(uint16x4_t a, uint16x4_t b)
 {
@@ -2033,6 +2084,7 @@ uint32x2_t test_pmseq_u32x2_u32x2(uint32x2_t a, uint32x2_t b)
 /*
 **test_pmslt_u32x2:
 ** pmslt.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_pmslt_u32x2(int32x2_t a, int32x2_t b)
 {
@@ -2042,6 +2094,7 @@ uint32x2_t test_pmslt_u32x2(int32x2_t a, int32x2_t b)
 /*
 **test_pmsgt_u32x2:
 ** pmsgt.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_pmsgt_u32x2(int32x2_t a, int32x2_t b)
 {
@@ -2051,6 +2104,7 @@ uint32x2_t test_pmsgt_u32x2(int32x2_t a, int32x2_t b)
 /*
 **test_pmsltu_u32x2:
 ** pmsltu.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_pmsltu_u32x2(uint32x2_t a, uint32x2_t b)
 {
@@ -2060,6 +2114,7 @@ uint32x2_t test_pmsltu_u32x2(uint32x2_t a, uint32x2_t b)
 /*
 **test_pmsgtu_u32x2:
 ** pmsgtu.dw\ta0,a0,a2
+** ret
 */
 uint32x2_t test_pmsgtu_u32x2(uint32x2_t a, uint32x2_t b)
 {

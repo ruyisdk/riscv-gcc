@@ -14,7 +14,9 @@ unsigned long zero_copy (unsigned long, unsigned long);
 unsigned long zero_left (unsigned long, unsigned long);
 unsigned long zero_right (unsigned long, unsigned long);
 unsigned long zero_live (unsigned long, unsigned long, unsigned long *);
+#ifdef TEST_ZERO_FLOAT
 result_t zero_float (unsigned long, unsigned long);
+#endif
 
 int __attribute__ ((optimize ("O0")))
 main (void)
@@ -34,10 +36,14 @@ main (void)
 	    sum += x < y ? y - x : x - y;
 	    sum_b += y;
 	  }
+#ifdef TEST_ZERO_FLOAT
 	union { result_t f; unsigned long u; } bits;
 	bits.f = zero_float (a, b);
+	if (bits.u != sum)
+	  __builtin_abort ();
+#endif
 	if (zero_copy (a, b) != sum || zero_left (a, b) != sum_b
-	    || zero_right (a, b) != sum_b || bits.u != sum
+	    || zero_right (a, b) != sum_b
 	    || zero_live (a, b, &saved) != sum || saved != sum)
 	  __builtin_abort ();
       }

@@ -80,6 +80,8 @@ zero_live (unsigned long a, unsigned long b, unsigned long *saved)
   (crtl (return_rtx (reg:DI a0))))
 }
 
+#if defined (__riscv_float_abi_double)
+#define TEST_ZERO_FLOAT 1
 /* A bitwise copy to an FPR cannot become a packed-integer destination.  */
 double __RTL (startwith ("peephole2"))
 zero_float (unsigned long a, unsigned long b)
@@ -99,6 +101,7 @@ zero_float (unsigned long a, unsigned long b)
       (edge-to exit)))
   (crtl (return_rtx (reg:DF fa0))))
 }
+#endif
 
 /* The zero clear remains live when it supplies a packed input.  */
 /* { dg-final { check-function-bodies "**" "" } } */
