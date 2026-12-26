@@ -5270,9 +5270,12 @@ simplify_ashift:
 	    }
 
 	  /* Simplify vec_select of a subreg of X to just a vec_select of X
-	     when X has same component mode as vec_select.  */
+	     when X is a vector with the same component mode.  A
+	     paradoxical subreg of a scalar also has a matching inner
+	     mode, but the scalar cannot be the input of VEC_SELECT.  */
 	  unsigned HOST_WIDE_INT subreg_offset = 0;
 	  if (GET_CODE (trueop0) == SUBREG
+	      && VECTOR_MODE_P (GET_MODE (SUBREG_REG (trueop0)))
 	      && GET_MODE_INNER (mode)
 		 == GET_MODE_INNER (GET_MODE (SUBREG_REG (trueop0)))
 	      && GET_MODE_NUNITS (mode).is_constant (&l1)
