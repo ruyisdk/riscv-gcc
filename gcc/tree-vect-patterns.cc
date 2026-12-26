@@ -1169,6 +1169,108 @@ vect_recog_cond_expr_convert_pattern (vec_info *vinfo,
   return pattern_stmt;
 }
 
+/* Recognize a sum of squared differences of unsigned bytes before the
+   ordinary dot product pattern widens the inputs.  Each signed difference
+   lies in [-255, 255], so its magnitude fits in a byte and its square
+   fits in a signed 32-bit integer.  Use an unsigned dot product of the
+   magnitudes.  Leave the scalar statements and any other uses intact.  */
+
+static gimple *
+vect_recog_byte_ssd_pattern (vec_info *vinfo, stmt_vec_info stmt_info,
+			     tree *type_out)
+{
+  tree prod, acc;
+  if (!targetm.vectorize.prefer_byte_ssd ()
+      || !vect_reassociating_reduction_p (vinfo, stmt_info, PLUS_EXPR,
+				       &prod, &acc))
+    return NULL;
+
+  /* A fully unrolled fixed-size reduction can keep many magnitudes live
+     at once.  Until this pressure is costed, leave constant trip counts
+     to the existing dot product patterns.  */
+  loop_vec_info loop_vinfo = as_a <loop_vec_info> (vinfo);
+  tree niters = LOOP_VINFO_NITERS (loop_vinfo);
+  if (!niters || TREE_CODE (niters) == INTEGER_CST)
+    return NULL;
+
+  tree type = TREE_TYPE (gimple_get_lhs (stmt_info->stmt));
+  if (TREE_CODE (type) != INTEGER_TYPE || TYPE_PRECISION (type) != 32
+      || TYPE_OVERFLOW_TRAPS (type))
+    return NULL;
+
+  /* Follow the original definitions.  A previously recognized widening
+     multiply or narrowing pattern can obscure the shared difference.  */
+  auto def = [vinfo] (tree op) -> gassign *
+    {
+      if (TREE_CODE (op) != SSA_NAME || SSA_NAME_OCCURS_IN_ABNORMAL_PHI (op))
+	return NULL;
+      stmt_vec_info info = vinfo->lookup_def (op);
+      if (!info || STMT_VINFO_DEF_TYPE (info) != vect_internal_def)
+	return NULL;
+      return dyn_cast <gassign *> (info->stmt);
+    };
+  auto signed_int32_p = [] (tree op)
+    {
+      tree t = TREE_TYPE (op);
+      return (TREE_CODE (t) == INTEGER_TYPE && !TYPE_UNSIGNED (t)
+	      && TYPE_PRECISION (t) == 32 && !TYPE_OVERFLOW_TRAPS (t));
+    };
+
+  gassign *mul = def (prod);
+  if (mul && CONVERT_EXPR_CODE_P (gimple_assign_rhs_code (mul)))
+    {
+      prod = gimple_assign_rhs1 (mul);
+      mul = def (prod);
+    }
+  if (!mul || gimple_assign_rhs_code (mul) != MULT_EXPR
+      || !signed_int32_p (prod))
+    return NULL;
+
+  tree diff = gimple_assign_rhs1 (mul);
+  if (diff != gimple_assign_rhs2 (mul) || !signed_int32_p (diff))
+    return NULL;
+  gassign *sub = def (diff);
+  if (!sub || gimple_assign_rhs_code (sub) != MINUS_EXPR)
+    return NULL;
+
+  tree bytes[2];
+  for (unsigned int i = 0; i < 2; ++i)
+    {
+      tree op = gimple_op (sub, i + 1);
+      gassign *conv = def (op);
+      if (!conv || !signed_int32_p (op)
+	  || !CONVERT_EXPR_CODE_P (gimple_assign_rhs_code (conv)))
+	return NULL;
+      tree byte = gimple_assign_rhs1 (conv);
+      tree t = TREE_TYPE (byte);
+      if (TREE_CODE (byte) != SSA_NAME || SSA_NAME_OCCURS_IN_ABNORMAL_PHI (byte)
+	  || TREE_CODE (t) != INTEGER_TYPE || !TYPE_UNSIGNED (t)
+	  || TYPE_PRECISION (t) != 8 || TYPE_VOLATILE (t))
+	return NULL;
+      bytes[i] = byte;
+    }
+
+  tree byte_type = TREE_TYPE (bytes[0]);
+  tree vectype, byte_vectype;
+  if (!types_compatible_p (byte_type, TREE_TYPE (bytes[1]))
+      || !vect_supportable_conv_optab_p (vinfo, type, DOT_PROD_EXPR,
+					 byte_type, &vectype, &byte_vectype,
+					 optab_vector)
+      || !direct_internal_fn_supported_p (IFN_ABD, byte_vectype,
+					  OPTIMIZE_FOR_SPEED))
+    return NULL;
+
+  vect_pattern_detected ("vect_recog_byte_ssd_pattern", stmt_info->stmt);
+  tree mag = vect_recog_temp_ssa_var (byte_type);
+  gcall *abd = gimple_build_call_internal (IFN_ABD, 2, bytes[0], bytes[1]);
+  gimple_call_set_lhs (abd, mag);
+  gimple_set_location (abd, gimple_location (mul));
+  append_pattern_def_seq (vinfo, stmt_info, abd, byte_vectype);
+  *type_out = vectype;
+  tree var = vect_recog_temp_ssa_var (type);
+  return gimple_build_assign (var, DOT_PROD_EXPR, mag, mag, acc);
+}
+
 /* Function vect_recog_dot_prod_pattern
 
    Try to find the following pattern:
@@ -8020,6 +8122,7 @@ static vect_recog_func vect_vect_recog_func_ptrs[] = {
   { vect_recog_mulhs_pattern, "mult_high" },
   { vect_recog_cast_forwprop_pattern, "cast_forwprop" },
   { vect_recog_widen_mult_pattern, "widen_mult" },
+  { vect_recog_byte_ssd_pattern, "byte_ssd" },
   { vect_recog_dot_prod_pattern, "dot_prod" },
   { vect_recog_sad_pattern, "sad" },
   { vect_recog_widen_sum_pattern, "widen_sum" },

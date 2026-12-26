@@ -1880,6 +1880,14 @@ Default is false if @code{can_mult_highpart_p}, otherwise true.",
  bool, (const_tree type),
  default_preferred_div_as_shifts_over_mult)
 
+DEFHOOK
+(prefer_byte_ssd,
+ "Return true if the vectorizer should prefer an unsigned byte absolute\n\
+difference followed by a byte dot product when computing a sum of\n\
+squared differences.  The default is false.",
+ bool, (void),
+ hook_bool_void_false)
+
 /* Return true if vector alignment is reachable (by peeling N
    iterations) for the given scalar type.  */
 DEFHOOK

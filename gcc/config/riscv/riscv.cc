@@ -15679,6 +15679,15 @@ riscv_p_vector_costs::add_stmt_cost (int count, vect_cost_for_stmt kind,
 				    misalign, where);
 }
 
+/* Keep the difference in packed byte lanes for PABDU and PM4ADDAU.
+   Leave the V cost model and vectorization choices unchanged.  */
+
+static bool
+riscv_vectorize_prefer_byte_ssd (void)
+{
+  return TARGET_RVP && !TARGET_VECTOR && !optimize_size;
+}
+
 /* Implement targetm.vectorize.create_costs.  */
 
 static vector_costs *
@@ -18705,6 +18714,9 @@ riscv_output_pli (rtx dest, HOST_WIDE_INT val, int container_bits)
 #undef TARGET_VECTORIZE_BUILTIN_VECTORIZATION_COST
 #define TARGET_VECTORIZE_BUILTIN_VECTORIZATION_COST \
   riscv_builtin_vectorization_cost
+
+#undef TARGET_VECTORIZE_PREFER_BYTE_SSD
+#define TARGET_VECTORIZE_PREFER_BYTE_SSD riscv_vectorize_prefer_byte_ssd
 
 #undef TARGET_VECTORIZE_CREATE_COSTS
 #define TARGET_VECTORIZE_CREATE_COSTS riscv_vectorize_create_costs
