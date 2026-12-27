@@ -51,6 +51,7 @@
 #endif
 #ifdef __riscv_xameptg
 #define __RISCV_AMEPT_TYPED_F32X2 1
+#define __RISCV_AMEPT_TYPED_CVT_PART_F32X2 1
 #define __RISCV_AMEPT_PARTIAL_F32X2 1
 #endif
 #endif
@@ -124,6 +125,9 @@ typedef __amept_acc_f64_t amept_acc_f64_t;
 #endif
 #ifdef __riscv_xameptfp64mm
 typedef __amept_m_f64x4_t amept_m_f64x4_t;
+#if defined (__riscv_m) || defined (__riscv_zmmul)
+#define __RISCV_AMEPT_TYPED_CVT_PART_F64X4 1
+#endif
 #endif
 
 /* Raw APIs require constant register selectors and caller-managed liveness.  */

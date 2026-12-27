@@ -441,6 +441,8 @@ output_typed_cvt (rtx *ops, bool merge)
 		    char *buf) {
     if (GET_MODE (reg) == AMEPTM2mode)
       return "x2";
+    if (GET_MODE (reg) == AMEPTM4mode)
+      return "x4";
     if (index || amept_type_width (type) < 16)
       {
 	snprintf (buf, 4, "[%u]", index & 7);
@@ -669,9 +671,9 @@ partial_descriptor (rtx stride, rtx rows, rtx cols, tile_id id)
 static unsigned int
 cvt_count (tile_id id)
 {
-  if (nominal[id].mode == E_AMEPTA1mode)
+  if (acc_tile_p (id))
     return 16 / riscv_amept_row_bits;
-  return 16 / amept_type_width (nominal[id].datatype);
+  return MAX (1U, 16U / amept_type_width (nominal[id].datatype));
 }
 
 rtx
@@ -719,8 +721,7 @@ expand_builtin (unsigned int code, tree exp, rtx target)
     }
   unsigned int indices = 0;
   if (desc.signature == CVT && riscv_amept_row_bits != 16
-      && ((nominal[desc.value].mode == E_AMEPTA1mode)
-	  != (nominal[desc.lhs].mode == E_AMEPTA1mode)))
+      && acc_tile_p (desc.value) != acc_tile_p (desc.lhs))
     {
       error ("AMEPT whole-tile conversion requires full rows; use a part conversion");
       return gen_reg_rtx (TYPE_MODE (TREE_TYPE (exp)));
@@ -776,16 +777,19 @@ expand_builtin (unsigned int code, tree exp, rtx target)
 	   || (desc.value != NO_TILE && nominal[desc.value].mode == E_AMEPTA2mode))
     {
       const char *missing = NULL;
-      if (desc.signature == WIDE_MM || desc.value == M_F64X4)
+      if (desc.value == M_F64X4 || desc.lhs == M_F64X4)
 	{
-	  tile_id input = desc.signature == WIDE_MM ? desc.lhs : desc.value;
+	  if (!TARGET_XAMEPTFP64MM)
+	    missing = "xameptfp64mm";
+	}
+      else if (desc.signature == WIDE_MM)
+	{
+	  tile_id input = desc.lhs;
 	  if ((input == M_I16 || input == M_U16) && !TARGET_XAMEPTI16I64MM)
 	    missing = "xamepti16i64mm";
 	  else if ((input == M_TF32X2 || input == M_F32X2)
 		   && !TARGET_XAMEPTFP32FP64MM)
 	    missing = "xameptfp32fp64mm";
-	  else if (input == M_F64X4 && !TARGET_XAMEPTFP64MM)
-	    missing = "xameptfp64mm";
 	}
       else if (!TARGET_XAMEPTI16I64MM && !TARGET_XAMEPTFP32FP64MM
 	       && !TARGET_XAMEPTFP64MM)

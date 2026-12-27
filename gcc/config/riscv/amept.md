@@ -473,14 +473,28 @@
   "* return riscv_amept::output_typed_cvt (operands, false);"
   [(set_attr "type" "multi") (set_attr "length" "8")])
 
-(define_mode_attr amept_bank [(AMEPTM1 "m") (AMEPTA1 "a")])
-(define_mode_iterator AMEPT_FROM [AMEPTM1 AMEPTA1])
-(define_insn "riscv_amept_cvt_<AMEPT_FROM:amept_bank>_<AMEPT_ONE:amept_bank>"
-  [(set (match_operand:AMEPT_ONE 0 "register_operand" "=<AMEPT_ONE:amept_reg>")
-        (unspec_volatile:AMEPT_ONE
-          [(match_operand:AMEPT_ONE 1 "register_operand" "0")
-           (match_operand:AMEPT_FROM 2 "register_operand" "<AMEPT_FROM:amept_reg>")
+;; A tile of T columns occupies one M slot, an M register or an M group.
+(define_mode_iterator AMEPT_PART [AMEPTM1 (AMEPTM2 "TARGET_XAMEPTG")
+                                  (AMEPTM4 "TARGET_XAMEPTFP64MM")])
+(define_mode_attr AMEPT_PART_ACC [(AMEPTM1 "AMEPTA1") (AMEPTM2 "AMEPTA1")
+                                  (AMEPTM4 "AMEPTA2")])
+(define_mode_attr amept_bank [(AMEPTM1 "m") (AMEPTM2 "m2") (AMEPTM4 "m4")])
+(define_insn "riscv_amept_cvt_<amept_bank>_a"
+  [(set (match_operand:<AMEPT_PART_ACC> 0 "register_operand" "=Waa")
+        (unspec_volatile:<AMEPT_PART_ACC>
+          [(match_operand:<AMEPT_PART_ACC> 1 "register_operand" "0")
+           (match_operand:AMEPT_PART 2 "register_operand" "Wam")
            (match_operand 3 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_CVT_MERGE))]
-  "TARGET_XAMEPTB && <AMEPT_ONE:MODE>mode != <AMEPT_FROM:MODE>mode"
+  "TARGET_XAMEPTB"
+  "* return riscv_amept::output_typed_cvt (operands, true);"
+  [(set_attr "type" "multi") (set_attr "length" "8")])
+
+(define_insn "riscv_amept_cvt_a_<amept_bank>"
+  [(set (match_operand:AMEPT_PART 0 "register_operand" "=Wam")
+        (unspec_volatile:AMEPT_PART
+          [(match_operand:AMEPT_PART 1 "register_operand" "0")
+           (match_operand:<AMEPT_PART_ACC> 2 "register_operand" "Waa")
+           (match_operand 3 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_CVT_MERGE))]
+  "TARGET_XAMEPTB"
   "* return riscv_amept::output_typed_cvt (operands, true);"
   [(set_attr "type" "multi") (set_attr "length" "8")])

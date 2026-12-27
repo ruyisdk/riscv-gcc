@@ -243,9 +243,10 @@ CVT_PAIR (f16, M_F16, ameptm1, bf16, M_BF16, ameptm1)
 CVT_PAIR (f32, A_F32, amepta1, f32x2, M_F32X2, ameptm2)
 CVT_PAIR (f32x2, M_F32X2, ameptm2, f16, M_F16, ameptm1)
 CVT_PAIR (f32x2, M_F32X2, ameptm2, bf16, M_BF16, ameptm1)
-#define CVT_PART(X, A, Y, B) \
-  TYPED_OP (cvt_part_##X##_##Y, CVT_MERGE, B, A, cvt_m_a) \
-  TYPED_OP (cvt_part_##Y##_##X, CVT_MERGE, A, B, cvt_a_m)
+#define CVT_TILE(X, A, Y, B, M) \
+  TYPED_OP (cvt_part_##X##_##Y, CVT_MERGE, B, A, cvt_##M##_a) \
+  TYPED_OP (cvt_part_##Y##_##X, CVT_MERGE, A, B, cvt_a_##M)
+#define CVT_PART(X, A, Y, B) CVT_TILE (X, A, Y, B, m)
 #define CVT_FULL(X, A, Y, B) \
   CVT_PAIR (X, A, ameptm1, Y, B, amepta1) \
   CVT_PART (X, A, Y, B)
@@ -272,7 +273,6 @@ CVT_PART (e5m2, M_E5M2, f32, A_F32)
 #undef CVT_FULL
 #undef CVT_PART
 #undef CVT_PAIR
-#undef TYPED_OP
 
 /* Complete the memory families without renumbering existing builtins.  */
 #define T_STORES(T, ID) \
@@ -338,3 +338,8 @@ PACKED6 (e2m3, M_E2M3)
 PACKED6 (e3m2, M_E3M2)
 #undef PACKED6
 #undef TILE_MEMORY
+
+CVT_TILE (f32x2, M_F32X2, f32, A_F32, m2)
+CVT_TILE (f64x4, M_F64X4, f64, A_F64, m4)
+#undef CVT_TILE
+#undef TYPED_OP

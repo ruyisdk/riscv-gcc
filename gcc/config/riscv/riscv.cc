@@ -4050,12 +4050,23 @@ riscv_expand_mult_with_const_int (machine_mode mode, rtx dest, rtx multiplicand,
   return false;
 }
 
+/* Q = (amenlenb / divisor)^2 - 1.  With two bits per row per N,
+   divisor 8 would give AMEPTA2 a 65536-bit precision coefficient,
+   which does not fit in mode_precision.  */
+static unsigned int
+riscv_amept_scale_divisor ()
+{
+  return riscv_amept_row_bits == 2 ? 4 : 8;
+}
+
 poly_int64
 riscv_amept_adjust_nunits (bool acc)
 {
   unsigned int factor = 16 / riscv_amept_row_bits;
   if (acc)
     factor *= factor;
+  unsigned int divisor = riscv_amept_scale_divisor ();
+  factor = factor * divisor * divisor / 64;
   return poly_int64 (factor, 0, factor);
 }
 
@@ -4091,7 +4102,8 @@ riscv_amept_poly_move (machine_mode mode, rtx dest, rtx tmp, poly_int64 value)
   rtx base = wide ? gen_reg_rtx (Pmode) : tmp;
   emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (base)
 			: gen_riscv_amept_nlenbsi (base));
-  riscv_expand_op (LSHIFTRT, Pmode, base, base, GEN_INT (3));
+  riscv_expand_op (LSHIFTRT, Pmode, base, base,
+		   GEN_INT (exact_log2 (riscv_amept_scale_divisor ())));
   if (wide)
     emit_insn (gen_umulsidi3 (tmp, base, base));
   else
@@ -10475,7 +10487,7 @@ riscv_amept_frame_size (rtx size, rtx tmp, poly_int64 offset)
     }
   emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (tmp)
 			: gen_riscv_amept_nlenbsi (tmp));
-  emit_move_insn (size, gen_int_mode (low * 8, Pmode));
+  emit_move_insn (size, gen_int_mode (low * riscv_amept_scale_divisor (), Pmode));
   riscv_amept_frame_assert (LEU, tmp, size);
   if (offset.coeffs[1])
     {
@@ -14091,7 +14103,7 @@ riscv_dwarf_poly_indeterminate_value (unsigned int i, unsigned int *factor,
 {
   if (i == 2)
     {
-      *factor = 8;
+      *factor = riscv_amept_scale_divisor ();
       *offset = 1;
       return RISCV_DWARF_AMEPT_NLENB;
     }
