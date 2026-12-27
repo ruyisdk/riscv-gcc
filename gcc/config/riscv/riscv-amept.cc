@@ -635,6 +635,14 @@ partial_descriptor (tree exp, int first, tile_id id, bool &full_tile)
       check_field (stride, ld_max);
     }
 
+  /* ULONG_MAX covers either CSR, but a sub-byte row can have more
+     columns than fit in XLEN.  */
+  unsigned int width = amept_type_width (nominal[id].datatype);
+  if (optimize && rows == constm1_rtx)
+    rows = const0_rtx;
+  if (optimize && cols == constm1_rtx && width >= 8)
+    cols = const0_rtx;
+
   /* Two zero counts select the full tile, but LD must still fit.  */
   full_tile = rows == const0_rtx && cols == const0_rtx;
   if (full_tile)
@@ -653,23 +661,28 @@ partial_descriptor (tree exp, int first, tile_id id, bool &full_tile)
     }
   rtx columns = n;
   int shift = 0;
-  if (check_cols && !acc_tile_p (id))
+  /* A grouped M uses 16 bits per column in each register.  When the
+     tile is square, reuse the row bound instead of reading amenlenb.  */
+  bool square = (unsigned int) riscv_amept_row_bits == MIN (width, 16U);
+  if (check_cols && !acc_tile_p (id) && !(optimize && check_rows && square))
     {
       columns = gen_reg_rtx (Pmode);
       emit_insn (TARGET_64BIT ? gen_riscv_amept_nlenbdi (columns)
 			      : gen_riscv_amept_nlenbsi (columns));
-      /* Grouped FP32/64 use 16 bits per column per M.  P6 uses 8.  */
-      unsigned int width = amept_type_width (nominal[id].datatype);
+      /* P6 uses 8 bits per column in the register.  */
       shift = 3 - exact_log2 (MIN (width, 16U));
     }
+  bool same_count = (optimize && check_rows && check_cols && columns == n
+		     && (REG_P (rows) || CONST_INT_P (rows))
+		     && rtx_equal_p (rows, cols));
   if (check_rows)
     rows = partial_count (rows, n, 0);
   if (check_cols)
-    cols = partial_count (cols, columns, shift);
+    cols = same_count ? rows : partial_count (cols, columns, shift);
 
   /* Both fields are unsigned and equally wide.  Check their union before
      shifting either count into the descriptor.  */
-  if (check_rows && check_cols)
+  if (check_rows && check_cols && !same_count)
     check_field (expand_simple_binop (Pmode, IOR, rows, cols, NULL_RTX,
 				      1, OPTAB_DIRECT), limit);
   else if (check_rows || check_cols)
