@@ -853,6 +853,7 @@ riscv_subset_list::parsing_subset_version (const char *ext,
   unsigned version = 0;
   unsigned major = 0;
   unsigned minor = 0;
+  bool explicit_amept = ISDIGIT (*p) && strncmp (ext, "xamept", 6) == 0;
   *explicit_version_p = false;
 
   /* If we got `p`, that means we are still parsing standard extension.  */
@@ -894,7 +895,7 @@ riscv_subset_list::parsing_subset_version (const char *ext,
   else
     minor = version;
 
-  if (major == 0 && minor == 0)
+  if (!explicit_amept && major == 0 && minor == 0)
     get_default_version (ext, major_version, minor_version);
   else
     {
