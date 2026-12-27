@@ -370,7 +370,7 @@ static inline bool
 amept_valid_acc_ew (insn_t word, unsigned int xlen)
 {
   unsigned int fn = amept_field (word, 26, 63);
-  unsigned int op = fn == AMEPT_EW_MUL2EXP + 1 ? AMEPT_EW_MUL2EXP : fn;
+  unsigned int op = fn == AMEPT_EW_MUL2EXP + 1 ? fn - 1 : fn;
   unsigned int kind = amept_field (word, 58, 7);
   bool bcast = kind == 6 || kind == 7;
   unsigned int slot = amept_field (word, 61, 7);

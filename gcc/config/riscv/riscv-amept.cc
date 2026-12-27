@@ -367,12 +367,63 @@ invalid:
   return const0_rtx;
 }
 
+static void
+format_raw_operand (char (&buf)[24], unsigned int reg, unsigned int type,
+		    unsigned int kc, unsigned int index, bool acc)
+{
+  unsigned int bits = amept_type_width (type) << kc;
+  char slot[4];
+  const char *suffix = "";
+  if (acc ? index != 0 : bits < 16)
+    {
+      snprintf (slot, sizeof (slot), "[%u]", index & 7);
+      suffix = slot;
+    }
+  else if (!acc && bits > 16)
+    suffix = bits == 32 ? "x2" : "x4";
+  snprintf (buf, sizeof (buf), "%s%u%s.%s", acc ? "acc" : "m", reg,
+	    suffix, amept_type_name (type));
+}
+
+/* Use mnemonics so GAS records the dependencies of a function-specific
+   target even after .option pop.  The raw RTL still fixes the length.  */
 const char *
 output_raw_word (rtx value, bool short_p)
 {
-  static char text[80];
-  snprintf (text, sizeof (text), ".insn %u,0x%" PRIx64,
-	    short_p ? 4 : 8, (uint64_t) UINTVAL (value));
+  insn_t word = UINTVAL (value);
+  if (short_p)
+    word = amept_expand_short (word);
+  gcc_checking_assert (amept_valid (word));
+
+  bool cvt = amept_field (word, 12, 7) == 2;
+  unsigned int op = amept_field (word, 25, 3);
+  unsigned int kc = amept_field (word, 58, 7);
+  unsigned int td = amept_field (word, 39, 31);
+  unsigned int ta = amept_field (word, 48, 31);
+  char d[24], a[24], b[24] = "", scales[32] = "";
+  format_raw_operand (d, amept_field (word, 7, 31), td, kc,
+		      cvt ? amept_field (word, 61, 7) : 0, !cvt || (op & 2));
+  format_raw_operand (a, amept_field (word, 15, 31), ta, kc,
+		      cvt ? amept_field (word, 53, 7) : 0, cvt && (op & 1));
+  if (!cvt)
+    {
+      format_raw_operand (b, amept_field (word, 20, 31),
+			  amept_field (word, 53, 31), kc, 0, false);
+      if (op >= 2)
+	{
+	  unsigned int pair = amept_field (word, 63, 1);
+	  snprintf (scales, sizeof (scales), ",sc%ua[%u],sc%ub[%u]",
+		    pair, amept_field (word, 37, 3),
+		    pair, amept_field (word, 61, 3));
+	}
+    }
+  static const char *const names[]
+    = { "mmacc", "mmaccn", "mmaccs", "mmaccs.b16" };
+  static char text[128];
+  snprintf (text, sizeof (text), "%s\t%s,%s%s%s%s,%s%s",
+	    cvt ? "mcvt" : names[op], d, a, cvt ? "" : ",", b, scales,
+	    amept_round_name (amept_field (word, 44, 7), td >= 16 || ta >= 16),
+	    amept_field (word, 47, 1) ? ",sat" : "");
   return text;
 }
 
