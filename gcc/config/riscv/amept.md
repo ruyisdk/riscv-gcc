@@ -125,10 +125,10 @@
   [(unspec_volatile
      [(match_operand:SI 0 "amept_m_selector_operand" "n")
       (match_operand:P 1 "register_operand" "r")
-      (match_operand:P 2 "register_operand" "r")] AMEPT_LOAD)
+      (match_operand:P 2 "reg_or_0_operand" "rJ")] AMEPT_LOAD)
    (clobber (mem:BLK (scratch)))]
   "TARGET_XAMEPTB"
-  "<amept_load_asm>\tm%0,(%1),%2"
+  "<amept_load_asm>\tm%0,(%1),%z2"
   [(set_attr "type" "load")
    (set_attr "length" "4")])
 
@@ -136,10 +136,10 @@
   [(unspec_volatile
      [(match_operand:SI 0 "amept_acc_selector_operand" "n")
       (match_operand:P 1 "register_operand" "r")
-      (match_operand:P 2 "register_operand" "r")] UNSPECV_AMEPT_STORE_I32)
+      (match_operand:P 2 "reg_or_0_operand" "rJ")] UNSPECV_AMEPT_STORE_I32)
    (clobber (mem:BLK (scratch)))]
   "TARGET_XAMEPTB"
-  "msa.st.e32\tacc%0,(%1),%2"
+  "msa.st.e32\tacc%0,(%1),%z2"
   [(set_attr "type" "store")
    (set_attr "length" "4")])
 
@@ -199,7 +199,7 @@
 (define_insn "riscv_amept_raw_memory<mode>"
   [(unspec_volatile [(match_operand 0 "const_int_operand" "n")
                     (match_operand:P 1 "register_operand" "r")
-                    (match_operand:P 2 "register_operand" "r")]
+                    (match_operand:P 2 "reg_or_0_operand" "rJ")]
                    UNSPECV_AMEPT_RAW_MEMORY)
    (clobber (mem:BLK (scratch)))]
   "TARGET_XAMEPTB"
@@ -220,7 +220,7 @@
   [(set (match_operand:AMEPT_MEM 0 "register_operand" "=<amept_reg>")
         (unspec_volatile:AMEPT_MEM
           [(mem:BLK (match_operand:P 1 "register_operand" "r"))
-           (match_operand:P 2 "register_operand" "r")
+           (match_operand:P 2 "reg_or_0_operand" "rJ")
            (match_operand 3 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_LOAD))
    (clobber (mem:BLK (scratch)))]
   "TARGET_XAMEPTB"
@@ -233,7 +233,7 @@
   [(set (mem:BLK (match_operand:P 0 "register_operand" "r"))
         (unspec_volatile:BLK
           [(match_operand:AMEPT_MEM 1 "register_operand" "<amept_reg>")
-           (match_operand:P 2 "register_operand" "r")
+           (match_operand:P 2 "reg_or_0_operand" "rJ")
            (match_operand 3 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_STORE))
    (clobber (mem:BLK (scratch)))]
   "TARGET_XAMEPTB"
@@ -464,12 +464,23 @@
 
 (define_mode_iterator AMEPT_CFROM [AMEPTM1 AMEPTA1 (AMEPTM2 "TARGET_XAMEPTG")])
 (define_mode_iterator AMEPT_CTO [AMEPTM1 AMEPTA1 (AMEPTM2 "TARGET_XAMEPTG")])
-(define_insn "riscv_amept_cvt_<AMEPT_CFROM:mode>_<AMEPT_CTO:mode>"
+(define_insn "@riscv_amept_cvt_<AMEPT_CFROM:mode>_<AMEPT_CTO:mode>"
   [(set (match_operand:AMEPT_CTO 0 "register_operand" "=<AMEPT_CTO:amept_reg>")
         (unspec_volatile:AMEPT_CTO
           [(match_operand:AMEPT_CFROM 1 "register_operand" "<AMEPT_CFROM:amept_reg>")
            (match_operand 2 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_CVT))]
   "TARGET_XAMEPTB"
+  "* return riscv_amept::output_typed_cvt (operands, false);"
+  [(set_attr "type" "multi") (set_attr "length" "8")])
+
+(define_mode_iterator AMEPT_WFROM [AMEPTM4 AMEPTA2])
+(define_mode_iterator AMEPT_WTO [AMEPTM4 AMEPTA2])
+(define_insn "@riscv_amept_cvt_<AMEPT_WFROM:mode>_<AMEPT_WTO:mode>"
+  [(set (match_operand:AMEPT_WTO 0 "register_operand" "=<AMEPT_WTO:amept_reg>")
+        (unspec_volatile:AMEPT_WTO
+          [(match_operand:AMEPT_WFROM 1 "register_operand" "<AMEPT_WFROM:amept_reg>")
+           (match_operand 2 "const_int_operand" "n")] UNSPECV_AMEPT_TYPED_CVT))]
+  "TARGET_XAMEPTFP64MM && <AMEPT_WFROM:MODE>mode != <AMEPT_WTO:MODE>mode"
   "* return riscv_amept::output_typed_cvt (operands, false);"
   [(set_attr "type" "multi") (set_attr "length" "8")])
 

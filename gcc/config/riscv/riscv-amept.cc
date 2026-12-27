@@ -345,7 +345,9 @@ expand_raw (prototype signature, tree exp)
       if (!raw_features (word))
 	return const0_rtx;
       rtx base = force_reg (Pmode, expand_normal (CALL_EXPR_ARG (exp, 4)));
-      rtx stride = force_reg (Pmode, expand_normal (CALL_EXPR_ARG (exp, 5)));
+      rtx stride = expand_normal (CALL_EXPR_ARG (exp, 5));
+      if (stride != const0_rtx)
+	stride = force_reg (Pmode, stride);
       emit_insn (TARGET_64BIT
 	? gen_riscv_amept_raw_memorydi (GEN_INT (word), base, stride)
 	: gen_riscv_amept_raw_memorysi (GEN_INT (word), base, stride));
@@ -525,18 +527,20 @@ acc_tile_p (tile_id id)
 }
 
 static insn_t
-memory_fields (const builtin_description &desc, bool store)
+memory_fields (const builtin_description &desc, bool store, bool full_tile)
 {
   prototype sig = desc.signature;
   bool transpose = sig == TILE_T_LOAD || sig == TILE_T_STORE
     || sig == PARTIAL_T_LOAD || sig == PARTIAL_T_STORE;
   bool packed = sig == TILE_P6_LOAD || sig == TILE_P6_STORE
     || sig == PARTIAL_P6_LOAD || sig == PARTIAL_P6_STORE;
-  unsigned int op = store | (transpose << 1) | (acc_tile_p (desc.value) << 2)
-    | ((sig >= PARTIAL_LOAD) << 3);
   machine_mode mode = nominal[desc.value].mode;
   unsigned int lg = mode == E_AMEPTM4mode ? 2 : mode == E_AMEPTM2mode ? 1 : 0;
   unsigned int width = amept_type_width (nominal[desc.value].datatype);
+  /* Only normal byte-sized or wider transfers have a short full form.  */
+  bool partial = sig >= PARTIAL_LOAD && !(full_tile && !packed && width >= 8);
+  unsigned int op = store | (transpose << 1) | (acc_tile_p (desc.value) << 2)
+    | (partial << 3);
   unsigned int es = packed ? AMEPT_ES_P6 : exact_log2 (width) - 1;
   insn_t word = AMEPT_PARTIAL_MATCH | ((insn_t) op << 25)
     | ((insn_t) lg << 39) | ((insn_t) es << 41);
@@ -558,7 +562,7 @@ output_memory (rtx *operands, bool raw)
 	      amept_field (word, 7, 31));
   const char *tile = raw ? reg : (op & 1) ? "%1" : "%0";
   const char *base = raw || !(op & 1) ? "%1" : "%0";
-  snprintf (text, sizeof (text), "%s.%s%s.%s\t%s%s,(%s),%%2",
+  snprintf (text, sizeof (text), "%s.%s%s.%s\t%s%s,(%s),%%z2",
 	    (op & 4) ? ((op & 1) ? "msa" : "mla") : ((op & 1) ? "mss" : "mls"),
 	    (op & 8) ? "p" : "", (op & 2) ? "tst" : "st",
 	    size[amept_field (word, 41, 7)], tile,
@@ -579,9 +583,12 @@ memory_length (rtx value)
 }
 
 static bool
-fits_field_p (rtx x, unsigned HOST_WIDE_INT limit)
+fits_field_p (tree arg, rtx x, unsigned HOST_WIDE_INT limit)
 {
-  return CONST_INT_P (x) && UINTVAL (x) <= limit;
+  if (CONST_INT_P (x))
+    return UINTVAL (x) <= limit;
+  return optimize && TYPE_MODE (TREE_TYPE (arg)) == Pmode
+    && wi::leu_p (tree_nonzero_bits (arg), limit);
 }
 
 static void
@@ -613,19 +620,30 @@ partial_count (rtx value, rtx dimension, int shift)
 }
 
 static rtx
-partial_descriptor (rtx stride, rtx rows, rtx cols, tile_id id)
+partial_descriptor (tree exp, int first, tile_id id, bool &full_tile)
 {
+  tree ld = CALL_EXPR_ARG (exp, first);
+  tree nr = CALL_EXPR_ARG (exp, first + 1);
+  tree nc = CALL_EXPR_ARG (exp, first + 2);
+  rtx stride = expand_normal (ld);
+  rtx rows = expand_normal (nr);
+  rtx cols = expand_normal (nc);
   unsigned HOST_WIDE_INT ld_max = TARGET_64BIT ? 0xffffffffULL : 65535;
-  if (!fits_field_p (stride, ld_max))
+  if (!fits_field_p (ld, stride, ld_max))
     {
       stride = force_reg (Pmode, stride);
       check_field (stride, ld_max);
     }
 
+  /* Two zero counts select the full tile, but LD must still fit.  */
+  full_tile = rows == const0_rtx && cols == const0_rtx;
+  if (full_tile)
+    return stride;
+
   /* The instruction already clips representable counts, including zero.  */
   unsigned int limit = TARGET_64BIT ? 65535 : 255;
-  bool check_rows = !fits_field_p (rows, limit);
-  bool check_cols = !fits_field_p (cols, limit);
+  bool check_rows = !fits_field_p (nr, rows, limit);
+  bool check_cols = !fits_field_p (nc, cols, limit);
   rtx n = NULL_RTX;
   if (check_rows || (check_cols && acc_tile_p (id)))
     {
@@ -804,15 +822,24 @@ expand_builtin (unsigned int code, tree exp, rtx target)
   unsigned int nops = 0;
   if (output)
     create_output_operand (&ops[nops++], target, TYPE_MODE (TREE_TYPE (exp)));
+  insn_code icode = TARGET_64BIT ? desc.code64 : desc.code32;
   int nargs = desc.signature == CVT_MERGE ? 2 : call_expr_nargs (exp);
-  for (int i = 0; i < nargs; ++i)
+  int first = 0;
+  if (desc.signature == CVT_MERGE && cvt_count (desc.value) == 1)
+    {
+      /* A single slot or part overwrites the entire destination.  Keep
+	 the source index and evaluate the old value for side effects only.  */
+      expand_expr (CALL_EXPR_ARG (exp, 0), const0_rtx, VOIDmode, EXPAND_NORMAL);
+      icode = code_for_riscv_amept_cvt (nominal[desc.lhs].mode,
+					nominal[desc.value].mode);
+      first = 1;
+    }
+  bool full_tile = false;
+  for (int i = first; i < nargs; ++i)
     {
       if (desc.signature >= PARTIAL_LOAD && i == nargs - 3)
 	{
-	  rtx stride = expand_normal (CALL_EXPR_ARG (exp, i));
-	  rtx rows = expand_normal (CALL_EXPR_ARG (exp, i + 1));
-	  rtx cols = expand_normal (CALL_EXPR_ARG (exp, i + 2));
-	  rtx descriptor = partial_descriptor (stride, rows, cols, desc.value);
+	  rtx descriptor = partial_descriptor (exp, i, desc.value, full_tile);
 	  create_input_operand (&ops[nops++], descriptor, Pmode);
 	  break;
 	}
@@ -830,13 +857,12 @@ expand_builtin (unsigned int code, tree exp, rtx target)
 			    | (nominal[desc.lhs].datatype << 5)
 			    | (nominal[desc.rhs].datatype << 10)
 			    | ((desc.signature == FP_TILE_MMN) << 15));
-  insn_code icode = TARGET_64BIT ? desc.code64 : desc.code32;
   if (desc.signature >= TILE_LOAD)
     {
       machine_mode mode = nominal[desc.value].mode;
       icode = output ? code_for_riscv_amept_tile_load (mode, Pmode)
 		     : code_for_riscv_amept_tile_store (mode, Pmode);
-      create_integer_operand (&ops[nops++], memory_fields (desc, !output));
+      create_integer_operand (&ops[nops++], memory_fields (desc, !output, full_tile));
     }
   if (!maybe_expand_insn (icode, nops, ops))
     error ("invalid argument to AMEPT typed operation");
