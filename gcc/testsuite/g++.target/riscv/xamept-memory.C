@@ -8,4 +8,6 @@
 /* { dg-final { scan-assembler {mla\.ptst\.e32\s} } } */
 /* { dg-final { scan-assembler {msa\.tst\.e32\s} } } */
 /* { dg-final { scan-assembler {mss\.tst\.e32\s+m[0-9]+x2,} } } */
-/* { dg-final { scan-assembler-not {ebreak|,amerows|,amenlenb} } } */
+/* { dg-final { scan-assembler-times {,amerows} 1 } } */
+/* { dg-final { scan-assembler-times {,amenlenb} 1 } } */
+/* { dg-final { scan-assembler-times {ebreak} 1 } } */

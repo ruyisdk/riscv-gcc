@@ -1,5 +1,5 @@
 /* { dg-do compile } */
-/* { dg-options "-O2 -march=rv32imf_xameptg0p4 -mabi=ilp32" } */
+/* { dg-options "-O2 -march=rv32imf_xameptc0p4_xameptg0p4 -mabi=ilp32" } */
 #include "xamept-memory.h"
 /* { dg-final { scan-assembler {mls\.ptst\.e4\s} } } */
 /* { dg-final { scan-assembler {mss\.ptst\.e4\s} } } */

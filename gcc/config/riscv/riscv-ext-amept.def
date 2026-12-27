@@ -6,10 +6,10 @@
 DEFINE_RISCV_EXT(
   /* NAME */ xamept,
   /* UPPERCASE_NAME */ XAMEPT,
-  /* FULL_NAME */ "Explicitly typed AME draft bc3e556",
+  /* FULL_NAME */ "Explicitly typed AME draft f3c1ad7",
   /* DESC */ "",
   /* URL */ ,
-  /* DEP_EXTS */ ({"xameptg", "xameptn"}),
+  /* DEP_EXTS */ ({"xameptc", "xameptg", "xameptn"}),
   /* SUPPORTED_VERSIONS */ ({{0, 4}}),
   /* FLAG_GROUP */ xamept,
   /* BITMASK_GROUP_ID */ BITMASK_NOT_YET_ALLOCATED,
@@ -22,13 +22,13 @@ DEFINE_RISCV_EXT(
                     BITMASK_NOT_YET_ALLOCATED, 0)
 AMEPT_SUBEXT (xameptb, XAMEPTB, "Base explicitly typed AME", ({"c", "zicsr"}))
 AMEPT_SUBEXT (xameptc, XAMEPTC, "Core explicitly typed AME", ({"xameptb"}))
-AMEPT_SUBEXT (xameptg, XAMEPTG, "AME matrix register groups", ({"xameptc"}))
+AMEPT_SUBEXT (xameptg, XAMEPTG, "AME matrix register groups", ({"xameptb"}))
 AMEPT_SUBEXT (xameptn, XAMEPTN, "AME non-transposed multiply", ({"xameptc", "f"}))
 AMEPT_SUBEXT (xameptfp64mm, XAMEPTFP64MM, "AME FP64 accumulation", ({"xameptg", "d"}))
 AMEPT_SUBEXT (xameptfp32fp64mm, XAMEPTFP32FP64MM, "AME FP32 to FP64 accumulation", ({"xameptg", "d"}))
-AMEPT_SUBEXT (xamepti16i64mm, XAMEPTI16I64MM, "AME integer 64-bit accumulation", ({"xameptc"}))
-AMEPT_SUBEXT (xameptxofp8fp32mm, XAMEPTXOFP8FP32MM, "AME block-32 scaled FP8", ({"xameptc", "f"}))
-AMEPT_SUBEXT (xameptxofp4fp32mm, XAMEPTXOFP4FP32MM, "AME block-32 scaled FP4", ({"xameptc", "f"}))
+AMEPT_SUBEXT (xamepti16i64mm, XAMEPTI16I64MM, "AME integer 64-bit accumulation", ({"xameptb"}))
+AMEPT_SUBEXT (xameptxofp8fp32mm, XAMEPTXOFP8FP32MM, "AME block-32 scaled FP8", ({"xameptb", "f"}))
+AMEPT_SUBEXT (xameptxofp4fp32mm, XAMEPTXOFP4FP32MM, "AME block-32 scaled FP4", ({"xameptb", "f"}))
 AMEPT_SUBEXT (xameptxnofp8fp32mm, XAMEPTXNOFP8FP32MM, "AME block-16 scaled FP8", ({"xameptxofp8fp32mm"}))
 AMEPT_SUBEXT (xameptxnofp4fp32mm, XAMEPTXNOFP4FP32MM, "AME block-16 scaled FP4", ({"xameptxofp4fp32mm"}))
 #undef AMEPT_SUBEXT

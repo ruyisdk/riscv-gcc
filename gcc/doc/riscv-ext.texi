@@ -684,7 +684,7 @@
 
 @item @samp{xamept}
 @tab 0.4
-@tab Explicitly typed AME draft bc3e556
+@tab Explicitly typed AME draft f3c1ad7
 
 @item @samp{xameptb}
 @tab 0.4
