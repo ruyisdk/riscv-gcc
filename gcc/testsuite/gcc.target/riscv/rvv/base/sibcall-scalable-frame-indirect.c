@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-options "-O2 -march=rv64gcv -mabi=lp64d" } */
+/* { dg-options "-O2" } */
+/* { dg-add-options riscv_v } */
 
 #include <riscv_vector.h>
 

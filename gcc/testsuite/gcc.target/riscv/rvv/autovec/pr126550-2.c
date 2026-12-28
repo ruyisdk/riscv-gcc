@@ -1,5 +1,7 @@
 /* { dg-do compile } */
-/* { dg-options "-O3 -march=rv64gcv_zvl256b -mabi=lp64d" } */
+/* { dg-options "-O3" } */
+/* { dg-additional-options "-march=rv32gcv_zvl256b" { target rv32 } } */
+/* { dg-additional-options "-march=rv64gcv_zvl256b" { target rv64 } } */
 
 #include <stdint.h>
 typedef uint16_t v16 __attribute__((vector_size(32)));
