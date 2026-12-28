@@ -1,6 +1,7 @@
 /* { dg-do run } */
 /* { dg-require-effective-target riscv_v_ok } */
-/* { dg-options "-march=rv64gcv -mabi=lp64d -O2 -ftree-vectorize" } */
+/* { dg-options "-O2 -ftree-vectorize" } */
+/* { dg-add-options riscv_v } */
 
 #define NAN (__builtin_nan(""))
 
